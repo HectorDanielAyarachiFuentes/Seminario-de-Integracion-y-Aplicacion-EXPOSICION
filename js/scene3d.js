@@ -70,8 +70,8 @@ class Presentation3D {
      ═══════════════════════════════════════════════════════════════════════════ */
   init() {
     this.scene = new THREE.Scene();
-    // Atmósfera de galería universitaria en pergamino cálido para recortar el mármol blanco
-    this.scene.fog = new THREE.FogExp2(0xe1d7c4, 0.020);
+    // Atmósfera institucional CURZAS-UNCo en azul-niebla suave para recortar el mármol blanco
+    this.scene.fog = new THREE.FogExp2(0xcddfed, 0.020);
 
     this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
     this.camera.position.copy(this.currentCamPos);
