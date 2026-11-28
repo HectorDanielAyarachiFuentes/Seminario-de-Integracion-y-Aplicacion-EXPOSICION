@@ -798,7 +798,7 @@
       const scale = opts.scale !== undefined ? opts.scale : 1.0;
       const pose = opts.pose || "open";
       const ivoryMat = this.marbleMat(opts.marbleColor || 0xf8f6f0, 0.42);
-      const warmMarbleMat = this.marbleMat(0xf0ece1, 0.48);
+      const warmMarbleMat = this.marbleMat(0xebe5d8, 0.48);
       const goldMat = this.goldMat(0xe0ba56);
       const togaMat = new THREE.MeshStandardMaterial({
         color: opts.togaColor !== undefined ? opts.togaColor : 0x163868,

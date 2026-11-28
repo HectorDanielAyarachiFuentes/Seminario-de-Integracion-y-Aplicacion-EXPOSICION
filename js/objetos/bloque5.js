@@ -866,19 +866,19 @@ window.Presentation3D_Objects["anim_25"] = {
     // 3. 4 Davids del Conocimiento en semicírculo convergiendo hacia el Horizonte Formativo
     const cast25 = [
       {
-        x: -1.04, z: -0.02, scale: 0.47, pose: "raisingOrb", col: 0x1d4ed8, rotY: 0.78, laurel: false,
+        x: -1.04, z: -0.02, baseY: -1.0085, scale: 0.47, pose: "raisingOrb", col: 0x1d4ed8, rotY: 0.78, laurel: false,
         anim: { phase: 0.0, speed: 1.48, breathAmp: 0.048, torsoYawAmp: 0.15, headYawAmp: 0.20, armPitchAmp: 0.17, armRollAmp: 0.12 }
       },
       {
-        x: -0.56, z: 0.46, scale: 0.46, pose: "reaching", col: 0x059669, rotY: 0.42, laurel: false,
+        x: -0.56, z: 0.40, baseY: -0.84, scale: 0.44, pose: "reaching", col: 0x059669, rotY: 0.42, laurel: false,
         anim: { phase: 0.9, speed: 1.52, breathAmp: 0.046, torsoYawAmp: 0.16, headYawAmp: 0.22, armPitchAmp: 0.16, armRollAmp: 0.12 }
       },
       {
-        x: 0.56, z: 0.46, scale: 0.46, pose: "reaching", col: 0x0284c7, rotY: -0.42, laurel: false,
+        x: 0.56, z: 0.40, baseY: -0.84, scale: 0.44, pose: "reaching", col: 0x0284c7, rotY: -0.42, laurel: false,
         anim: { phase: 1.8, speed: 1.50, breathAmp: 0.046, torsoYawAmp: 0.16, headYawAmp: 0.22, armPitchAmp: 0.16, armRollAmp: 0.12 }
       },
       {
-        x: 1.04, z: -0.02, scale: 0.48, pose: "open", col: 0x996515, rotY: -0.78, laurel: true,
+        x: 1.04, z: -0.02, baseY: -1.0085, scale: 0.48, pose: "open", col: 0x996515, rotY: -0.78, laurel: true,
         anim: { phase: 2.6, speed: 1.46, breathAmp: 0.05, torsoYawAmp: 0.15, headYawAmp: 0.20, armPitchAmp: 0.18, armRollAmp: 0.12 }
       }
     ];
@@ -886,10 +886,10 @@ window.Presentation3D_Objects["anim_25"] = {
     engine.anim25_figs = [];
     cast25.forEach((actor) => {
       const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
+        new THREE.CylinderGeometry(0.15, 0.18, 0.055, 28),
+        engine.marbleMat(0xf4f1e8, 0.42)
       );
-      ped.position.set(actor.x, -1.0085, actor.z);
+      ped.position.set(actor.x, actor.baseY, actor.z);
       ped.receiveShadow = true;
       g.add(ped);
 
@@ -899,7 +899,7 @@ window.Presentation3D_Objects["anim_25"] = {
         togaColor: actor.col,
         laurel: actor.laurel
       });
-      fig.position.set(actor.x, -0.9785, actor.z);
+      fig.position.set(actor.x, actor.baseY + 0.0275, actor.z);
       fig.rotation.y = actor.rotY;
       g.add(fig);
       engine.anim25_figs.push({ fig, anim: actor.anim });

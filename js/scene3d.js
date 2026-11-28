@@ -70,8 +70,8 @@ class Presentation3D {
      ═══════════════════════════════════════════════════════════════════════════ */
   init() {
     this.scene = new THREE.Scene();
-    // Atmósfera de galería clásica en blanco marfil con niebla suave para profundidad
-    this.scene.fog = new THREE.FogExp2(0xf4f6f9, 0.025);
+    // Atmósfera de galería clásica en gris-azulado pizarra para recortar el mármol blanco
+    this.scene.fog = new THREE.FogExp2(0xc8d4e5, 0.022);
 
     this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
     this.camera.position.copy(this.currentCamPos);
