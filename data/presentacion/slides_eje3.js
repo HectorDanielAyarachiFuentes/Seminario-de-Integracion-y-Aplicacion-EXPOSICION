@@ -1,76 +1,76 @@
-// Filminas 12-15: Eje 3 · Metodología
+// Filminas 12-15: Eje 3 · Metodología (Estructura TP4)
 window.PRESENTACION_PARTS = window.PRESENTACION_PARTS || {};
 window.PRESENTACION_PARTS.slidesEje3 = [
   {
     "id": "slide_8",
     "numero": 12,
-    "tiempoSugerido": "1:10 min",
+    "tiempoSugerido": "0:55 min",
     "bloque": "EJE 3 · METODOLOGÍA",
-    "esquema": "3.1 Cómo Investigaríamos y Con Quiénes (1:10)",
-    "badge": "Plan de Campo 2027",
-    "titulo": "Cómo Haríamos el Estudio (2027)",
-    "subtitulo": "Primero escuchar en profundidad y luego acompañar con encuestas breves",
+    "esquema": "3.1 Enfoque y Alcance Metodológico (0:55)",
+    "badge": "Paso 1 • Enfoque y Alcance",
+    "titulo": "Enfoque y Alcance Metodológico",
+    "subtitulo": "Método mixto (CUAL → cuan) y estudio de caso situado en el CURZAS",
     "puntosClave": [
-      "<strong>Estrategia mixta:</strong> Peso principal en entrevistas + encuesta descriptiva de apoyo",
-      "<strong>Universo estimado:</strong> ~38 docentes • ~130 alumnos avanzados • 5 referentes",
-      "<strong>Muestras previstas:</strong> 9 entrevistas en profundidad + ~45 encuestas voluntarias"
+      "<strong>Enfoque mixto (CUAL → cuan):</strong> Predominio cualitativo + componente cuantitativo descriptivo",
+      "<strong>Alcance triple:</strong> Descriptivo (normas), exploratorio (factibilidad) y propositivo (pautas)",
+      "<strong>Diseño situado:</strong> Estudio de caso no experimental y transversal (ciclo 2027)"
     ],
-    "metadatosFooter": "Eje 3 • Sampieri • Flyvbjerg • Retamozo (2016)",
-    "escena3D": "anim_19",
-    "guionOrador": "[Cómo trabajaríamos en 2027 • 1:10 min]\nEn la tercera parte traducimos esa posible vacancia del Eje 2 en un diseño metodológico ejecutable. Siguiendo a Hernández-Sampieri, Flyvbjerg y el criterio de acotamiento operativo de Martín Retamozo (2016) —abordar la complejidad del caso manteniendo la viabilidad empírica para un único tesista—, trabajaremos con un estudio de caso mixto de predominio cualitativo (CUAL → cuan).\n\nPartiendo de una estimación aproximada de 38 docentes, 130 estudiantes avanzados y 5 referentes entre gestión y gremio —cifras que confirmaremos con censo real en mayo de 2027—, planeamos 9 entrevistas (a docentes de Viedma y Nodos, autoridades, un representante de ADUNC y estudiantes) hasta saturación teórica, más ~45 cuestionarios breves y voluntarios."
+    "metadatosFooter": "Eje 3 • Hernández-Sampieri (2014) • Flyvbjerg (2005) • Retamozo (2016)",
+    "escena3D": "anim_18",
+    "guionOrador": "[Enfoque y alcance • 0:55 min]\nPara el Eje 3 adoptaríamos un enfoque de método mixto con predominio cualitativo y un componente cuantitativo descriptivo (CUAL → cuan), siguiendo a Hernández-Sampieri y el acotamiento operativo de Retamozo. Lo elegimos así porque lo cualitativo permitiría profundizar en percepciones y acuerdos, mientras que lo cuantitativo sumaría una foto rápida sobre las condiciones de factibilidad.\n\nEl estudio tendría un alcance triple: descriptivo, para relevar normas y prácticas vigentes; exploratorio, para indagar la factibilidad de un 360° en cogobierno y modalidad híbrida; y propositivo, para sugerir pautas prudentes.\n\nTrabajaríamos con un estudio de caso situado, no experimental y transversal."
   },
   {
     "id": "slide_9",
     "numero": 13,
-    "tiempoSugerido": "1:15 min",
+    "tiempoSugerido": "1:05 min",
     "bloque": "EJE 3 · METODOLOGÍA",
-    "esquema": "3.2 Herramientas y Cruce de Datos (1:15)",
-    "badge": "Anexos I y II • Tabla 2",
-    "titulo": "Herramientas y Cruce de Miradas",
-    "subtitulo": "Tres formas de recoger información sobre las mismas 5 dimensiones",
+    "esquema": "3.2 Población, Muestra y Unidades de Análisis (1:05)",
+    "badge": "Paso 2 • Población y Muestra",
+    "titulo": "Población, Muestra y Unidades de Análisis",
+    "subtitulo": "Quienes componen la comunidad educativa del Dpto. de Administración Pública del CURZAS",
     "puntosClave": [
-      "<strong>1. Leer documentos:</strong> Comparar ordenanzas con encuestas SIU y cursos Art. 76",
-      "<strong>2. Entrevistas (Anexo I):</strong> 3 guías flexibles ordenadas por temas (Bardin)",
-      "<strong>3. Encuesta corta (Anexo II):</strong> Menos de 15 preguntas + cruce de toda la información"
+      "<strong>Población estimada (N):</strong> Comunidad del Dpto. de Adm. Pública (~38 doc., ~130 est., 5 ref.) — a ajustar en campo",
+      "<strong>Dos muestreos no probabilísticos:</strong> Cualitativo intencional (n = 9 clave) + cuantitativo voluntario (n = 45: 15 doc., 30 est.)",
+      "<strong>Unidad de análisis vs. observación:</strong> El sistema evaluativo y su factibilidad / quienes componen la unidad académica"
     ],
-    "metadatosFooter": "Eje 3 • Triangulación (Denzin, 1978) • Análisis Temático",
-    "escena3D": "anim_20",
-    "guionOrador": "[Herramientas simples y poco tiempo • 1:15 min]\nPara no molestar ni recargar el tiempo de los colegas, dejamos armadas tres herramientas concretas en los Anexos:\n1. Primero revisaríamos papeles reales: comparar lo que dicen las ordenanzas con los formularios actuales del SIU y los planes de capacitación del Art. 76.\n2. Segundo, realizaríamos entrevistas con guías flexibles (Anexo I), ordenando luego las opiniones por temas en común.\n3. Tercero, enviaríamos formularios digitales muy cortos —menos de 15 preguntas que se responden en pocos minutos (Anexo II)— para cruzar los números con lo escuchado en entrevistas y documentos, buscando no quedarnos con una sola versión."
+    "metadatosFooter": "Eje 3 • Sautu (2005) • Glaser & Strauss (1967) • Wainerman (2011)",
+    "escena3D": "anim_19",
+    "guionOrador": "[1. Población — Dpto. Adm. Pública]\nAbarcaría a quienes componen la comunidad educativa del Dpto. de Administración Pública del CURZAS (Viedma y 10 Nodos): ~38 docentes, ~130 estudiantes avanzados y 5 referentes (gestión y ADUNC). Son cifras preliminares a ajustar con el censo real en campo.\n\n[2. Muestreo no probabilístico]\n• Cualitativo (intencional): 9 clave —4 docentes (saturación), 2 autoridades, 1 ADUNC y 2 estudiantes (sede y nodos).\n• Cuantitativo (voluntario): 45 participantes —15 docentes y 30 estudiantes.\n\n[3. Unidades]\nUnidad de análisis: el sistema evaluativo y su factibilidad.\nUnidades de observación: quienes componen esta comunidad."
   },
   {
     "id": "slide_11",
     "numero": 14,
-    "tiempoSugerido": "1:05 min",
+    "tiempoSugerido": "1:00 min",
     "bloque": "EJE 3 · METODOLOGÍA",
-    "esquema": "3.3 Cuidado de Objetividad y Privacidad (1:05)",
-    "badge": "Ley 25.326 • Anexo IV",
-    "titulo": "Transparencia y Cuidado Ético",
-    "subtitulo": "Cuidar la objetividad del tesista y proteger la identidad de todos",
+    "esquema": "3.3 Técnicas e Instrumentos de Recolección (1:00)",
+    "badge": "Paso 3 • Anexos I y II • Tabla 2",
+    "titulo": "Técnicas e Instrumentos de Recolección",
+    "subtitulo": "Tres herramientas complementarias articuladas sobre las 5 dimensiones",
     "puntosClave": [
-      "<strong>Cuidar mi mirada:</strong> Como soy de este Dpto., pregunto sobre reglas, nunca personas",
-      "<strong>Privacidad real (Ley 25.326):</strong> Encuestas sin IP ni correo; apodos en entrevistas",
-      "<strong>Regla futura sugerida:</strong> Custodia neutral, mínimo 5 respuestas y cero uso en legajos"
+      "<strong>1. Análisis documental:</strong> Ficha comparativa entre Estatuto, CCT, SIU y cursos Art. 76",
+      "<strong>2. Entrevistas (Anexo I):</strong> Guías semiestructuradas por rol + análisis temático (Bardin)",
+      "<strong>3. Sondeo breve (Anexo II):</strong> Formularios A y B (≤15 ítems Likert) + triangulación (Denzin)"
     ],
-    "metadatosFooter": "Eje 3 • Bourdieu & Guber • Resguardo CCT 1246/15",
-    "escena3D": "anim_23",
-    "guionOrador": "[Transparencia, doble rol y privacidad • 1:05 min]\nQuiero detenerme en un punto muy importante para cualquier colega: como soy alumno del CCC y egresado técnico de este mismo Departamento, alguien podría preguntarse si mi cercanía afecta la mirada o genera incomodidad al responder. Siguiendo a Bourdieu y Guber, cuidamos eso preguntando siempre sobre el funcionamiento del sistema y las reglas —nunca calificando personas— y contrastando con documentos escritos.\n\nAdemás, bajo la Ley 25.326 de Protección de Datos: en las encuestas no se guarda correo, IP ni horario; en las entrevistas usamos consentimiento escrito (Anexo IV) y códigos en lugar de nombres propios. Y si algún día el Departamento evaluara usar un 360°, recomendaríamos custodia neutral y al menos 5 respuestas por curso para proteger a quienes dictan materias solos —sin tocar jamás legajos ni concursos."
+    "metadatosFooter": "Eje 3 • Tabla 2 (Operacionalización) • Bardin (2002) • Denzin (1978)",
+    "escena3D": "anim_20",
+    "guionOrador": "[Técnicas e instrumentos • 1:00 min]\nArticularíamos tres técnicas sobre las mismas cinco dimensiones de la Tabla 2:\n\n1. Análisis documental: con una ficha comparativa entre las normas vigentes, las encuestas del SIU y los cursos del Art. 76.\n2. Entrevistas semiestructuradas (Anexo I): con guías adaptadas por rol y análisis de contenido temático.\n3. Cuestionario digital breve (Anexo II): menos de 15 preguntas para docentes y estudiantes, procesadas con estadística descriptiva.\n\nLuego triangularíamos las tres fuentes para contrastar miradas."
   },
   {
     "id": "slide_10",
     "numero": 15,
     "tiempoSugerido": "1:10 min",
     "bloque": "EJE 3 · METODOLOGÍA",
-    "esquema": "3.4–3.5 Cronograma (7 Meses) y Viabilidad del Estudio (1:10)",
-    "badge": "Viabilidad del Estudio • Costo $0 CURZAS",
-    "titulo": "Tiempos (7 Meses) y Viabilidad del Estudio",
-    "subtitulo": "Mayo–noviembre 2027 • Ejecutabilidad del diseño TFG (Res. 266/23; Retamozo, 2016)",
+    "esquema": "3.4 Trabajo de Campo, Ética y Cronograma (1:10)",
+    "badge": "Paso 4 • Ley 25.326 • Tablas 3 y 4",
+    "titulo": "Trabajo de Campo, Ética y Cronograma",
+    "subtitulo": "Logística en 6 fases (May–Nov 2027), resguardo ético y viabilidad operativa",
     "puntosClave": [
-      "<strong>Cronograma (May–Nov 2027):</strong> Avales y piloto (May), campo (Jun–Jul), análisis (Ago) y entrega TFG (Sep–Nov)",
-      "<strong>Aptitudes, institución y acceso:</strong> Formación RR. HH., Moodle/SIU del CURZAS y aval departamental (Anexo III)",
-      "<strong>Recursos y dirección ($0 CURZAS):</strong> $160.000 propios, software libre, Nodos vía remota y Director/a (Res. 266/23)"
+      "<strong>Trabajo de campo (6 fases):</strong> Aval y piloto (May), entrevistas y sondeo Viedma/Nodos (Jun–Jul), análisis y entrega (Ago–Nov)",
+      "<strong>Ética en los datos (Ley 25.326):</strong> Consentimiento (Anexo IV), encuestas sin IP, seudónimos y cero uso en legajos",
+      "<strong>Cronograma y viabilidad ($0 CURZAS):</strong> 7 meses (15–20 h/sem), $160.000 propios, software libre y Director/a (Res. 266/23)"
     ],
-    "metadatosFooter": "Eje 3 • Retamozo (2016) • Tablas 3 y 4 (15–20 h/sem)",
+    "metadatosFooter": "Eje 3 • Tablas 3 y 4 • Ley 25.326 • CCT 1246/15 • Retamozo (2016)",
     "escena3D": "anim_21",
-    "guionOrador": "[Cronograma y viabilidad operativa del proyecto • 1:10 min]\nTodo el trabajo de campo llevaría siete meses continuos durante 2027: en mayo pediríamos avales y haríamos la prueba piloto; en junio y julio las entrevistas y el sondeo en Viedma y Nodos; en agosto la triangulación; y de septiembre a noviembre la redacción y entrega formal.\n\n[Deslinde clave frente al tribunal]\nConviene marcar aquí la diferencia entre ambos planos: todo el estudio indaga la factibilidad del modelo 360° (nuestra pregunta abierta a responder en 2027), mientras que esta filmina acredita la viabilidad operativa de ejecutar la investigación hoy —lo que la Res. 266/23 denomina Viabilidad y Martín Retamozo (2016, p. 283) sistematiza en cinco condiciones de posibilidad para una tesis:\n1) Aptitudes personales: formación técnica en RR. HH. y manejo de herramientas cuali-cuantitativas.\n2) Aspectos institucionales: infraestructura del CURZAS, Moodle y SIU-Guaraní.\n3) Acceso al campo: nota formal de aval departamental (Anexo III) y vínculo situado con Viedma y los 10 Nodos.\n4) Recursos financieros: $160.000 totalmente autofinanciados, software libre y trabajo remoto con Nodos (costo $0 institucional).\n5) Dirección de TFG: a designar conforme al Art. 5° de la Res. CD-CURZA 266/23."
+    "guionOrador": "[Campo, ética y cronograma • 1:10 min]\nEl trabajo de campo se organizaría en seis fases a lo largo de siete meses en 2027: aval institucional y prueba piloto en mayo; entrevistas y sondeo en Viedma y los Nodos entre junio y julio; triangulación en agosto; y redacción y entrega formal de septiembre a noviembre.\n\nEn ética, bajo la Ley 25.326, aseguraríamos consentimiento informado (Anexo IV), anonimato técnico sin IP en encuestas, seudonimización en entrevistas y cero impacto en legajos.\n\nFinalmente, el estudio sería operativamente viable: autofinanciado ($160.000), con costo cero para el CURZAS y software libre."
   }
 ];

@@ -126,6 +126,48 @@ window.Presentation3D_Objects["anim_21"] = {
     group.add(mainTitle);
 
     g.add(group);
+
+    // ── ELENCO DE DAVIDS: Trabajo de Campo (Izq.) y Guardián Ético Ley 25.326 (Der.) ──
+    const cast21 = [
+      {
+        x: -1.06, z: 0.54, scale: 0.45, pose: "raisingOrb", col: 0x0f2d59, rotY: 0.48, laurel: true, shield: false,
+        anim: { phase: 0.2, speed: 1.50, breathAmp: 0.048, torsoYawAmp: 0.16, headYawAmp: 0.22, armPitchAmp: 0.17, armRollAmp: 0.12, leftArmWeight: 0.4, rightArmWeight: 0.9 }
+      },
+      {
+        x: 1.06, z: 0.54, scale: 0.45, pose: "reaching", col: 0x7c2d12, rotY: -0.48, laurel: false, shield: true,
+        anim: { phase: 1.7, speed: 1.46, breathAmp: 0.046, torsoYawAmp: 0.14, headYawAmp: 0.22, armPitchAmp: 0.15, armRollAmp: 0.11 }
+      }
+    ];
+    engine.anim21_figs = [];
+    cast21.forEach((actor) => {
+      const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
+        engine.marbleMat(0xf8f6f0, 0.36)
+      );
+      ped.position.set(actor.x, -1.0085, actor.z);
+      ped.receiveShadow = true;
+      g.add(ped);
+
+      const fig = engine.createClassicalFigure({
+        scale: actor.scale,
+        pose: actor.pose,
+        togaColor: actor.col,
+        laurel: actor.laurel
+      });
+      if (actor.shield && fig.rightArm?.userData?.handPos) {
+        const shield = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.14, 0.025, 6),
+          engine.goldMat(0xe0ba56)
+        );
+        shield.rotation.x = Math.PI / 2;
+        shield.position.copy(fig.rightArm.userData.handPos).add(new THREE.Vector3(0, 0.02, 0.05));
+        fig.rightArm.add(shield);
+      }
+      fig.position.set(actor.x, -0.9785, actor.z);
+      fig.rotation.y = actor.rotY;
+      g.add(fig);
+      engine.anim21_figs.push({ fig, anim: actor.anim });
+    });
   },
 
   animate(engine, t) {
@@ -136,6 +178,9 @@ window.Presentation3D_Objects["anim_21"] = {
       engine.anim21_beacons.forEach((b, i) => {
         b.scale.setScalar(1 + Math.sin(t * 2 + i * 0.8) * 0.15);
       });
+    }
+    if (engine.anim21_figs) {
+      engine.anim21_figs.forEach(({ fig, anim }) => engine.animateClassicalFigure(fig, t, anim));
     }
   }
 };
@@ -722,158 +767,179 @@ window.Presentation3D_Objects["anim_24"] = {
 };
 
 // ──────────────────────────────────────────────────────────────────────────
-// 25. DESPEDIDA FORMAL: Medallón de Graduación UNCo y Atril de Defensa Oral
+// ──────────────────────────────────────────────────────────────────────────
+// 25. SENTIDO Y ALCANCE DEL PROYECTO: 4 Davids del Conocimiento convergiendo
+//     hacia la Brújula Formativa 360° y el Atril Abierto al Tribunal (Filmina 16)
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_25"] = {
   build(engine, g) {
-    engine.createMuseumPlinth(g, 1.6, 0.22, -1.22);
+    engine.createMuseumPlinth(g, 1.62, 0.22, -1.22);
 
-    // Chasis ceremonial de caoba noble con cantoneras de oro
-    const chassis = engine.createMachinedChassis(1.60, 0.10, 1.60, { color: 0x2e1204 });
-    chassis.position.y = -0.92;
+    const chassis = engine.createMachinedChassis(1.66, 0.10, 1.44, { color: 0x1e293b });
+    chassis.position.set(0, -0.92, -0.06);
     g.add(chassis);
 
-    // Placa conmemorativa de oro maestro elevada sobre el pedestal frontal (sin quedar enterrada)
     const plaqueMaster = engine.createEngravedPlaque(
-      1.18,
+      1.20,
       0.22,
-      "UNIVERSIDAD NACIONAL DEL COMAHUE",
-      "¡Muchas Gracias por su Atención! • CURZAS",
-      ["DECRETO 1246/2015", "TESINA DE LICENCIATURA 2026-2027"],
-      { theme: "gold" }
+      "SENTIDO Y ALCANCE DEL ANTEPROYECTO",
+      "Indagar en 2027 sin adelantar conclusiones • Aporte al Art. 76",
+      ["ESTUDIO ABIERTO", "HORIZONTE FORMATIVO 360°"],
+      { theme: "dark" }
     );
-    plaqueMaster.position.set(0, -0.50, 1.10);
-    plaqueMaster.rotation.x = -0.18;
+    plaqueMaster.position.set(0, -0.84, 0.86);
+    plaqueMaster.rotation.x = -0.26;
     g.add(plaqueMaster);
 
     const group = new THREE.Group();
     group.position.set(0, -0.05, 0);
 
-    const podBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.30, 1.40, 0.16, 48),
-      engine.graniteMat(0x0f172a)
+    // 1. Columna central clásica sosteniendo la Brújula / Faro Formativo 360°
+    const centerCol = engine.createClassicalColumn(0.92, 0.10, 0xcfa346, true);
+    centerCol.position.set(0, -0.38, -0.18);
+    group.add(centerCol);
+
+    engine.anim25_compass = new THREE.Group();
+    engine.anim25_compass.position.set(0, 0.36, -0.18);
+
+    const compassRingOuter = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.022, 16, 56),
+      engine.goldMat(0xe0ba56)
     );
-    podBase.position.y = -0.85;
-    group.add(podBase);
+    compassRingOuter.rotation.x = Math.PI / 2;
+    engine.anim25_compass.add(compassRingOuter);
 
-    // 1. Gran Medallón Laureado Central UNCo flotante
-    engine.anim25_medal = new THREE.Group();
-    engine.anim25_medal.position.set(0, 0.18, -0.22);
-
-    const medalDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.68, 0.68, 0.07, 48),
-      engine.brassMat(0xffd700)
-    );
-    medalDisc.rotation.x = Math.PI / 2;
-    engine.anim25_medal.add(medalDisc);
-
-    // Gran Escudo Académico Institucional de la Universidad Nacional del Comahue
-    const seal = engine.createAcademicSeal(0.38);
-    seal.rotation.x = Math.PI / 2;
-    seal.position.set(0, 0, 0.045);
-    engine.anim25_medal.add(seal);
-
-    const wreath = new THREE.Mesh(
-      new THREE.TorusGeometry(0.74, 0.035, 16, 64),
+    const compassRingTilt = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.014, 14, 48),
       engine.brassMat(0xd4af37)
     );
-    wreath.position.set(0, 0, 0.02);
-    engine.anim25_medal.add(wreath);
+    compassRingTilt.rotation.x = Math.PI / 3;
+    engine.anim25_compass.add(compassRingTilt);
 
-    group.add(engine.anim25_medal);
-
-    // 2. Dos Columnas / Pebeteros ceremoniales flanqueando el medallón
-    [-0.92, 0.92].forEach((posX) => {
-      const urnShaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.075, 0.11, 0.82, 24),
-        engine.marbleMat(0xf8fafc)
+    // 4 Puntos cardinales de la mirada 360°
+    [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.036, 0.13, 12),
+        engine.goldMat(0xf59e0b)
       );
-      urnShaft.position.set(posX, -0.4, -0.15);
-      group.add(urnShaft);
-
-      const urnBowl = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.17, 0.08, 0.14, 24),
-        engine.brassMat(0xffd700)
-      );
-      urnBowl.position.set(posX, 0.06, -0.15);
-      group.add(urnBowl);
-
-      const flame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.085, 0.22, 16),
-        new THREE.MeshStandardMaterial({
-          color: 0xffb703,
-          emissive: 0xffb703,
-          emissiveIntensity: 0.85,
-          roughness: 0.2
-        })
-      );
-      flame.position.set(posX, 0.20, -0.15);
-      group.add(flame);
+      tip.position.set(Math.cos(ang) * 0.36, 0, Math.sin(ang) * 0.36);
+      tip.rotation.z = -Math.PI / 2;
+      tip.rotation.y = -ang;
+      engine.anim25_compass.add(tip);
     });
 
-    // 3. Atril ceremonial al frente para el intercambio con el Tribunal Evaluador
-    const lecternGroup = new THREE.Group();
-    lecternGroup.position.set(0, -0.30, 0.48);
+    // Núcleo luminoso de horizonte formativo
+    engine.anim25_beacon = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.15, 1),
+      engine.glassMat(0x38bdf8, { opacity: 0.90, roughness: 0.06 })
+    );
+    engine.anim25_compass.add(engine.anim25_beacon);
+    group.add(engine.anim25_compass);
 
-    const lecternBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.15, 0.20, 0.62, 24),
+    // 2. Atril abierto del anteproyecto frente a la columna (estudio abierto al Tribunal)
+    const lecternGroup = new THREE.Group();
+    lecternGroup.position.set(0, -0.50, 0.34);
+
+    const lecternStem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.10, 0.42, 20),
       engine.graniteMat(0x1e293b)
     );
-    lecternGroup.add(lecternBody);
+    lecternGroup.add(lecternStem);
 
-    const lecternShelf = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 0.035, 0.40),
+    const lecternTop = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.025, 0.28),
       engine.brassMat(0xd4af37)
     );
-    lecternShelf.position.set(0, 0.33, 0);
-    lecternShelf.rotation.x = 0.35;
-    lecternGroup.add(lecternShelf);
+    lecternTop.position.set(0, 0.22, 0);
+    lecternTop.rotation.x = 0.34;
+    lecternGroup.add(lecternTop);
 
-    // Tomo de tesina ceremonial abierto sobre el atril (Minimalista y noble)
-    const bookDesk = new THREE.Group();
-    bookDesk.position.set(0, 0.36, 0.04);
-    bookDesk.rotation.x = 0.35;
-
-    const bookCover = new THREE.Mesh(
-      new THREE.BoxGeometry(0.48, 0.02, 0.34),
-      engine.graniteMat(0x4a0e17)
-    );
-    bookDesk.add(bookCover);
-
-    const bookPages = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.032, 0.32),
+    const openPages = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.024, 0.22),
       engine.marbleMat(0xfdfbf7)
     );
-    bookPages.position.y = 0.024;
-    bookDesk.add(bookPages);
-
-    const ribbon = new THREE.Mesh(
-      new THREE.BoxGeometry(0.03, 0.008, 0.38),
-      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3 })
-    );
-    ribbon.position.set(0, 0.042, 0);
-    bookDesk.add(ribbon);
-
-    lecternGroup.add(bookDesk);
+    openPages.position.set(0, 0.245, 0.01);
+    openPages.rotation.x = 0.34;
+    lecternGroup.add(openPages);
     group.add(lecternGroup);
 
-    // Cartela superior de honor al Tribunal Evaluador (elevada sobre el medallón)
-    const tribunalSprite = engine.createLabelSprite(
-      "ESPACIO DE INTERCAMBIO CON EL TRIBUNAL",
-      "Dra. Deborah Noguera • Esp. Federico Abeiro • Esp. María Cecilia Aguirre",
+    // 3. 4 Davids del Conocimiento en semicírculo convergiendo hacia el Horizonte Formativo
+    const cast25 = [
+      {
+        x: -1.04, z: -0.02, scale: 0.47, pose: "raisingOrb", col: 0x1d4ed8, rotY: 0.78, laurel: false,
+        anim: { phase: 0.0, speed: 1.48, breathAmp: 0.048, torsoYawAmp: 0.15, headYawAmp: 0.20, armPitchAmp: 0.17, armRollAmp: 0.12 }
+      },
+      {
+        x: -0.56, z: 0.46, scale: 0.46, pose: "reaching", col: 0x059669, rotY: 0.42, laurel: false,
+        anim: { phase: 0.9, speed: 1.52, breathAmp: 0.046, torsoYawAmp: 0.16, headYawAmp: 0.22, armPitchAmp: 0.16, armRollAmp: 0.12 }
+      },
+      {
+        x: 0.56, z: 0.46, scale: 0.46, pose: "reaching", col: 0x0284c7, rotY: -0.42, laurel: false,
+        anim: { phase: 1.8, speed: 1.50, breathAmp: 0.046, torsoYawAmp: 0.16, headYawAmp: 0.22, armPitchAmp: 0.16, armRollAmp: 0.12 }
+      },
+      {
+        x: 1.04, z: -0.02, scale: 0.48, pose: "open", col: 0x996515, rotY: -0.78, laurel: true,
+        anim: { phase: 2.6, speed: 1.46, breathAmp: 0.05, torsoYawAmp: 0.15, headYawAmp: 0.20, armPitchAmp: 0.18, armRollAmp: 0.12 }
+      }
+    ];
+
+    engine.anim25_figs = [];
+    cast25.forEach((actor) => {
+      const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
+        engine.marbleMat(0xf8f6f0, 0.36)
+      );
+      ped.position.set(actor.x, -1.0085, actor.z);
+      ped.receiveShadow = true;
+      g.add(ped);
+
+      const fig = engine.createClassicalFigure({
+        scale: actor.scale,
+        pose: actor.pose,
+        togaColor: actor.col,
+        laurel: actor.laurel
+      });
+      fig.position.set(actor.x, -0.9785, actor.z);
+      fig.rotation.y = actor.rotY;
+      g.add(fig);
+      engine.anim25_figs.push({ fig, anim: actor.anim });
+
+      // Arco dorado conectando cada actor con la brújula central
+      const arcCurve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(actor.x * 0.85, -0.30, actor.z * 0.85),
+        new THREE.Vector3(actor.x * 0.40, 0.28, (actor.z - 0.18) * 0.45),
+        new THREE.Vector3(0, 0.36, -0.18)
+      );
+      const arcMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(arcCurve, 20, 0.008, 8, false),
+        engine.brassMat(0xe0ba56)
+      );
+      group.add(arcMesh);
+    });
+
+    const titleSprite = engine.createLabelSprite(
+      "SENTIDO Y ALCANCE DEL PROYECTO",
+      "Horizonte Formativo 360° • Escucha Abierta al Tribunal",
       "#0f2d59",
       true,
-      { x: 1.45, y: 0.28 }
+      { x: 1.38, y: 0.26 }
     );
-    tribunalSprite.position.set(0, 1.65, 0);
-    group.add(tribunalSprite);
+    titleSprite.position.set(0, 1.08, -0.10);
+    group.add(titleSprite);
 
     g.add(group);
   },
 
   animate(engine, t) {
-    if (engine.anim25_medal) {
-      engine.anim25_medal.rotation.y = Math.sin(t * 0.5) * 0.15;
+    if (engine.anim25_compass) {
+      engine.anim25_compass.rotation.y = t * 0.42;
+    }
+    if (engine.anim25_beacon) {
+      engine.anim25_beacon.rotation.x = t * 0.7;
+      engine.anim25_beacon.position.y = Math.sin(t * 1.8) * 0.03;
+    }
+    if (engine.anim25_figs) {
+      engine.anim25_figs.forEach(({ fig, anim }) => engine.animateClassicalFigure(fig, t, anim));
     }
   }
 };
@@ -1033,6 +1099,36 @@ window.Presentation3D_Objects["anim_26"] = {
     group.add(titleSprite);
 
     g.add(group);
+
+    // ── TODOS LOS DAVIDS DEL CONOCIMIENTO SALUDANDO EN CORO DE GRATITUD ──
+    const cast26 = [
+      { x: -0.96, z: 0.56, scale: 0.42, col: 0x1d4ed8, rotY: 0.34, laurel: false, phase: 0.0 },
+      { x: -0.48, z: 0.64, scale: 0.44, col: 0x0f766e, rotY: 0.16, laurel: false, phase: 0.7 },
+      { x: 0.0,   z: 0.68, scale: 0.48, col: 0x0f2d59, rotY: 0.0,  laurel: true,  phase: 1.4 },
+      { x: 0.48,  z: 0.64, scale: 0.44, col: 0xd97706, rotY: -0.16, laurel: false, phase: 2.1 },
+      { x: 0.96,  z: 0.56, scale: 0.42, col: 0xbe123c, rotY: -0.34, laurel: false, phase: 2.8 }
+    ];
+    engine.anim26_figs = [];
+    cast26.forEach((actor) => {
+      const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.17, 0.055, 24),
+        engine.marbleMat(0xf8f6f0, 0.36)
+      );
+      ped.position.set(actor.x, -1.01, actor.z);
+      ped.receiveShadow = true;
+      g.add(ped);
+
+      const fig = engine.createClassicalFigure({
+        scale: actor.scale,
+        pose: "waving",
+        togaColor: actor.col,
+        laurel: actor.laurel
+      });
+      fig.position.set(actor.x, -0.982, actor.z);
+      fig.rotation.y = actor.rotY;
+      g.add(fig);
+      engine.anim26_figs.push({ fig, phase: actor.phase });
+    });
   },
 
   animate(engine, t) {
@@ -1040,6 +1136,25 @@ window.Presentation3D_Objects["anim_26"] = {
       engine.anim26_rings.forEach((ring, idx) => {
         ring.rotation.y = t * (idx % 2 === 0 ? 0.65 : -0.65);
         ring.rotation.z = Math.sin(t * 0.9 + idx) * 0.25;
+      });
+    }
+    if (engine.anim26_figs) {
+      engine.anim26_figs.forEach(({ fig, phase }) => {
+        engine.animateClassicalFigure(fig, t, {
+          phase,
+          speed: 1.6,
+          breathAmp: 0.04,
+          torsoYawAmp: 0.10,
+          headYawAmp: 0.18,
+          armPitchAmp: 0.08,
+          armRollAmp: 0.08,
+          leftArmWeight: 0.45,
+          rightArmWeight: 0.2
+        });
+        // Saludo cálido y expresivo de la mano derecha en alto
+        if (fig.rightArm) {
+          fig.rightArm.rotation.z = Math.sin(t * 4.2 + phase) * 0.28;
+        }
       });
     }
   }
@@ -1156,12 +1271,84 @@ window.Presentation3D_Objects["anim_27"] = {
 
     const titleSprite = engine.createLabelSprite(
       "BIBLIOGRAFÍA DE REFERENCIA",
-      "35 Fuentes Académicas, Jurídicas e Institucionales • APA 7",
+      "36 Fuentes Académicas, Jurídicas e Institucionales • APA 7",
       "#0f2d59",
       true
     );
     titleSprite.position.set(0, 1.24, 0);
     group.add(titleSprite);
+
+    // ── MESA DE LECTURA CON LIBRO ABIERTO + 3 DAVIDS BIBLIOTECARIOS CON LUPA ──
+    const deskGroup = new THREE.Group();
+    deskGroup.position.set(0, -0.68, 0.56);
+    const deskPed = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.12, 0.34, 20),
+      engine.graniteMat(0x1e293b)
+    );
+    deskGroup.add(deskPed);
+    const deskTop = new THREE.Mesh(
+      new THREE.BoxGeometry(0.48, 0.025, 0.30),
+      engine.brassMat(0xcfa346)
+    );
+    deskTop.position.set(0, 0.18, 0);
+    deskTop.rotation.x = 0.28;
+    deskGroup.add(deskTop);
+    const openCodex = new THREE.Mesh(
+      new THREE.BoxGeometry(0.40, 0.032, 0.24),
+      engine.marbleMat(0xfdfbf7)
+    );
+    openCodex.position.set(0, 0.205, 0.01);
+    openCodex.rotation.x = 0.28;
+    deskGroup.add(openCodex);
+    group.add(deskGroup);
+
+    const cast27 = [
+      { x: -0.96, z: 0.44, scale: 0.45, pose: "inspecting", col: 0x0f766e, rotY: 0.58, laurel: false, role: "lupaLeft", phase: 0.3 },
+      { x: 0.0,   z: 0.88, scale: 0.46, pose: "inspecting", col: 0x0f2d59, rotY: Math.PI, laurel: true,  role: "lupaCenter", phase: 1.1 },
+      { x: 0.96,  z: 0.44, scale: 0.45, pose: "dialogue",   col: 0x7c2d12, rotY: -0.58, laurel: false, role: "archivist", phase: 2.0 }
+    ];
+    engine.anim27_figs = [];
+    cast27.forEach((actor) => {
+      const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.18, 0.06, 28),
+        engine.marbleMat(0xf8f6f0, 0.36)
+      );
+      ped.position.set(actor.x, -1.0085, actor.z);
+      ped.receiveShadow = true;
+      g.add(ped);
+
+      const fig = engine.createClassicalFigure({
+        scale: actor.scale,
+        pose: actor.pose,
+        togaColor: actor.col,
+        laurel: actor.laurel,
+        torsoLeanX: actor.role !== "archivist" ? 0.14 : 0
+      });
+
+      if ((actor.role === "lupaLeft" || actor.role === "lupaCenter") && fig.rightArm?.userData?.handPos) {
+        const lupa = engine.createMagnifyingGlass(0.92);
+        lupa.position.copy(fig.rightArm.userData.handPos);
+        lupa.rotation.x = 0.65;
+        lupa.rotation.z = -0.25;
+        fig.rightArm.add(lupa);
+      } else if (actor.role === "archivist" && fig.leftArm?.userData?.handPos) {
+        // Pila de 3 pequeños tomos APA 7 sostenidos por el bibliotecario archivista
+        [0x1d4ed8, 0x0f766e, 0x996515].forEach((bCol, bi) => {
+          const miniBook = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18, 0.036, 0.14),
+            new THREE.MeshStandardMaterial({ color: bCol, roughness: 0.5 })
+          );
+          miniBook.position.copy(fig.leftArm.userData.handPos).add(new THREE.Vector3(0.06, 0.02 + bi * 0.04, 0.04));
+          miniBook.rotation.y = (bi - 1) * 0.12;
+          fig.leftArm.add(miniBook);
+        });
+      }
+
+      fig.position.set(actor.x, -0.9785, actor.z);
+      fig.rotation.y = actor.rotY;
+      g.add(fig);
+      engine.anim27_figs.push({ fig, role: actor.role, phase: actor.phase });
+    });
 
     g.add(group);
   },
@@ -1169,6 +1356,24 @@ window.Presentation3D_Objects["anim_27"] = {
   animate(engine, t) {
     if (engine.anim27_orbit) {
       engine.anim27_orbit.rotation.y = t * 0.35;
+    }
+    if (engine.anim27_figs) {
+      engine.anim27_figs.forEach(({ fig, role, phase }) => {
+        engine.animateClassicalFigure(fig, t, {
+          phase,
+          speed: 1.35,
+          breathAmp: 0.04,
+          torsoYawAmp: 0.10,
+          headYawAmp: 0.20,
+          armPitchAmp: 0.12,
+          armRollAmp: 0.10
+        });
+        // Barrido lento de la lupa examinando citas y tomos
+        if ((role === "lupaLeft" || role === "lupaCenter") && fig.rightArm) {
+          fig.rightArm.rotation.y = Math.sin(t * 1.6 + phase) * 0.24;
+          fig.rightArm.rotation.x = Math.sin(t * 1.1 + phase) * 0.12;
+        }
+      });
     }
   }
 };

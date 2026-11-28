@@ -1,4 +1,4 @@
-// Filminas 16-19: Cierre y Respaldo Bibliográfico
+// Filminas 16-18: Cierre y Respaldo Bibliográfico
 window.PRESENTACION_PARTS = window.PRESENTACION_PARTS || {};
 window.PRESENTACION_PARTS.slidesCierre = [
   {
@@ -6,7 +6,7 @@ window.PRESENTACION_PARTS.slidesCierre = [
     "numero": 16,
     "tiempoSugerido": "0:50 min",
     "bloque": "CIERRE",
-    "esquema": "Sentido y Límite del Anteproyecto (0:50)",
+    "esquema": "Sentido y Alcance del Proyecto (0:50)",
     "badge": "Síntesis Final",
     "titulo": "Sentido y Alcance del Proyecto",
     "subtitulo": "Aportar información seria en 2027 sin adelantar conclusiones",
@@ -20,32 +20,8 @@ window.PRESENTACION_PARTS.slidesCierre = [
     "guionOrador": "[Cierre del proyecto • 0:50 min]\nPara cerrar: el sentido de este proyecto es ir al terreno en 2027 a escuchar a todos los actores para conocer si esta propuesta serviría en años posteriores, qué generaría dudas y qué límites existen en nuestro CURZAS, dejando un insumo claro que ayude —si el Departamento así lo decide— a fortalecer la capacitación docente (Art. 76).\n\n[Pausa de 2 segundos]\n\nQuedo atento a las observaciones y preguntas de la cátedra."
   },
   {
-    "id": "slide_13",
-    "numero": 17,
-    "tiempoSugerido": "0:30 min",
-    "bloque": "CIERRE",
-    "esquema": "Correspondencia con Planilla Oficial (0:30)",
-    "badge": "Diseño UNCo–CURZAS",
-    "titulo": "Alineación con Planilla Oficial",
-    "subtitulo": "Correspondencia completa entre el documento escrito y esta exposición",
-    "puntosClave": [
-      "<strong>Ejes 1 y 2:</strong> El Problema (1.1–1.4) • Estado de la Cuestión y Marco Teórico (2.1–2.4)",
-      "<strong>Eje 3:</strong> Metodología (3.1–3.5) e Instrumentos ya preparados (Anexos I–IV)",
-      "<strong>Respaldo formal:</strong> 36 referencias APA 7 y Cronograma en 6 etapas"
-    ],
-    "metadatosFooter": "Diseño de Investigación Completo 2025",
-    "escena3D": "anim_28",
-    "anexoInteractivo": {
-      "archivo": "Material Catedra/Diseño de Investigación completo 2025.pdf",
-      "titulo": "Planilla Oficial: Diseño de Investigación Completo 2025 (UNCo-CURZAS)",
-      "etiqueta": "📄 Planilla Oficial (PDF)",
-      "atajo": "A"
-    },
-    "guionOrador": "[Validación formal • 0:30 min]\nEl proyecto escrito sigue punto por punto la estructura de la planilla oficial de la cátedra y la Resolución 266/23, incluyendo las guías de entrevista, cuestionarios modelo, consentimiento informado y referencias."
-  },
-  {
     "id": "slide_14",
-    "numero": 18,
+    "numero": 17,
     "tiempoSugerido": "0:20 min",
     "bloque": "CIERRE",
     "esquema": "Agradecimientos (0:20)",
@@ -63,7 +39,7 @@ window.PRESENTACION_PARTS.slidesCierre = [
   },
   {
     "id": "slide_15",
-    "numero": 19,
+    "numero": 18,
     "tiempoSugerido": "0:10 min",
     "bloque": "CIERRE",
     "esquema": "Bibliografía APA 7 (0:10)",

@@ -997,6 +997,14 @@
         // Brazo extendido hacia adelante convergiendo a un objetivo común
         lPts = [[-0.21, 0.36, 0], [-0.26, 0.20, 0.06], [-0.22, 0.08, 0.10]];
         rPts = [[0.21, 0.36, 0], [0.22, 0.34, 0.20], [0.12, 0.38, 0.38]];
+      } else if (pose === "waving") {
+        // Saludo cordial con la mano derecha en alto y brazo izquierdo abierto
+        lPts = [[-0.21, 0.36, 0], [-0.30, 0.24, 0.08], [-0.32, 0.14, 0.14]];
+        rPts = [[0.21, 0.36, 0], [0.35, 0.54, 0.08], [0.30, 0.78, 0.12]];
+      } else if (pose === "inspecting") {
+        // Postura de investigador/bibliotecario inclinado sosteniendo lupa o libro
+        lPts = [[-0.21, 0.36, 0], [-0.26, 0.22, 0.14], [-0.14, 0.18, 0.28]];
+        rPts = [[0.21, 0.36, 0], [0.28, 0.28, 0.18], [0.16, 0.26, 0.34]];
       } else if (pose === "dialogue") {
         // Brazos cordiales en intercambio colegiado horizontal
         lPts = [[-0.21, 0.36, 0], [-0.29, 0.24, 0.10], [-0.22, 0.22, 0.22]];
@@ -1027,6 +1035,7 @@
         const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 14), ivoryMat);
         hand.position.copy(end);
         armPivot.add(hand);
+        armPivot.userData.handPos = end.clone();
 
         upperBody.add(armPivot);
         fig[key] = armPivot;
@@ -1100,6 +1109,44 @@
         fig.rightArm.rotation.x = (opts.rightArmPitchBias || 0) + rPitchWave * armPitchAmp * rArmW;
         fig.rightArm.rotation.z = (opts.rightArmRollBias || 0) + rRollWave * armRollAmp * rArmW;
       }
+    },
+
+    /**
+     * Lupa clásica de latón y cristal (prop para Davids bibliotecarios / investigadores)
+     */
+    createMagnifyingGlass(scale = 1.0) {
+      const lupa = new THREE.Group();
+      const handle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.022, 0.18, 16),
+        this.graniteMat(0x4a2511, 0.45, 0.12)
+      );
+      handle.position.y = 0.06;
+      lupa.add(handle);
+
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.020, 0.03, 16),
+        this.brassMat(0xd4af37)
+      );
+      collar.position.y = 0.16;
+      lupa.add(collar);
+
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.088, 0.014, 14, 36),
+        this.brassMat(0xe0ba56)
+      );
+      rim.position.y = 0.265;
+      lupa.add(rim);
+
+      const lens = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.084, 0.084, 0.014, 28),
+        this.glassMat(0xbae6fd, { opacity: 0.45, roughness: 0.05 })
+      );
+      lens.rotation.x = Math.PI / 2;
+      lens.position.y = 0.265;
+      lupa.add(lens);
+
+      lupa.scale.setScalar(scale);
+      return lupa;
     }
   };
 })();

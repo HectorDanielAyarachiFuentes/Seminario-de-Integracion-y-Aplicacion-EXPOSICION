@@ -550,8 +550,8 @@ class PresentationApp {
         id: "cierre",
         code: "CIERRE",
         shortLabel: "Cierre y Respaldo",
-        title: "Cierre: Sentido del Proyecto, Planilla Oficial, Gratitud y Bibliografía APA 7",
-        range: [15, 18], // Filminas 16 a 19
+        title: "Cierre: Sentido del Proyecto, Gratitud y Bibliografía APA 7",
+        range: [15, 17], // Filminas 16 a 18
         isEje: false
       }
     ];
