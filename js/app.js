@@ -2018,6 +2018,11 @@ class PresentationApp {
         </div>
       `;
 
+      card.dataset.docRuta = doc.ruta;
+      if (this.activeDocRuta && this.activeDocRuta === doc.ruta) {
+        card.classList.add("active-doc");
+      }
+
       card.querySelector(".btn-catedra-read").addEventListener("click", () => {
         this.openDocModal(doc);
       });
@@ -2123,6 +2128,22 @@ class PresentationApp {
       }
     }
 
+    // Si el drawer derecho está abierto, acoplar el visor al lado izquierdo sin chocar ni tapar el catálogo
+    const isDrawerOpen = this.drawerPanel?.classList.contains("open");
+    this.docModal.classList.toggle("docked-left", Boolean(isDrawerOpen));
+    if (this.docModalBackdrop) {
+      this.docModalBackdrop.classList.toggle("docked-left", Boolean(isDrawerOpen));
+    }
+
+    // Resaltar la tarjeta activa en el catálogo para poder cambiar de documento al instante
+    this.activeDocRuta = doc.ruta;
+    document.querySelectorAll(".catedra-doc-card").forEach((el) => {
+      const isCurrent = el.dataset.docRuta === doc.ruta;
+      el.classList.toggle("active-doc", isCurrent);
+      const btn = el.querySelector(".btn-catedra-read");
+      if (btn) btn.textContent = isCurrent ? "✓ Viendo ahora" : "👁️ Ver Documento";
+    });
+
     this.docModal.classList.add("open");
     if (this.docModalBackdrop) {
       this.docModalBackdrop.classList.add("open");
@@ -2131,10 +2152,16 @@ class PresentationApp {
 
   closeDocModal() {
     if (!this.docModal) return;
-    this.docModal.classList.remove("open", "maximized");
+    this.docModal.classList.remove("open", "maximized", "docked-left");
     if (this.docModalBackdrop) {
-      this.docModalBackdrop.classList.remove("open");
+      this.docModalBackdrop.classList.remove("open", "docked-left");
     }
+    this.activeDocRuta = null;
+    document.querySelectorAll(".catedra-doc-card.active-doc").forEach((el) => {
+      el.classList.remove("active-doc");
+      const btn = el.querySelector(".btn-catedra-read");
+      if (btn) btn.textContent = "👁️ Ver Documento";
+    });
     this.isDocMaximized = false;
     if (this.btnDocMaximize) {
       this.btnDocMaximize.textContent = "⛶ Maximizar";
