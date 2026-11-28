@@ -77,9 +77,9 @@ window.PRESENTACION_PARTS.slidesEje1 = [
       "<strong>3. Organización:</strong> Que sirva para armar cursos del Art. 76 sin sumar papeleo",
       "<strong>4 y 5. Clima y Acuerdos:</strong> Confianza entre pares + acuerdo en cogobierno y ADUNC"
     ],
-    "metadatosFooter": "Eje 1 • Estudio en 2027 para evaluar factibilidad futura",
+    "metadatosFooter": "Eje 1 • Indagación de factibilidad futura en 5 dimensiones",
     "escena3D": "anim_10",
-    "guionOrador": "[Pregunta y 5 dimensiones • 0:40 min]\nEn 2027 no implementaríamos el modelo, sino que indagaríamos si existen condiciones para aplicarlo en años posteriores.\n\nEvaluaríamos su factibilidad en cinco dimensiones:\n1) Normativa: compatibilidad con Estatuto y CCT sin tocar estabilidad.\n2) Técnica: encuestas breves y anónimas en Moodle o SIU.\n3) Organizativa: aportar al Art. 76 sin sumar burocracia.\n4) Cultural: confianza real entre actores.\n5) Política: acuerdos en cogobierno y con ADUNC."
+    "guionOrador": "[Pregunta y 5 dimensiones • 0:40 min]\nA partir de ese objeto, no implementaríamos el modelo: se indagaría si existen condiciones para aplicarlo en años posteriores.\n\nEvaluaríamos su factibilidad en cinco dimensiones:\n1) Normativa: compatibilidad con Estatuto y CCT sin tocar estabilidad.\n2) Técnica: encuestas breves y anónimas en Moodle o SIU.\n3) Organizativa: aportar al Art. 76 sin sumar burocracia.\n4) Cultural: confianza real entre actores.\n5) Política: acuerdos en cogobierno y con ADUNC."
   },
   {
     "id": "slide_eje1_objetivos",
