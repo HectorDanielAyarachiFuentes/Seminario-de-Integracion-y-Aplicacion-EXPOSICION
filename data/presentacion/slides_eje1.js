@@ -79,7 +79,7 @@ window.PRESENTACION_PARTS.slidesEje1 = [
     ],
     "metadatosFooter": "Eje 1 • Indagación de factibilidad futura en 5 dimensiones",
     "escena3D": "anim_10",
-    "guionOrador": "[Pregunta y 5 dimensiones • 0:40 min]\nA partir de ese objeto, no implementaríamos el modelo: se indagaría si existen condiciones para aplicarlo en años posteriores.\n\nEvaluaríamos su factibilidad en cinco dimensiones:\n1) Normativa: compatibilidad con Estatuto y CCT sin tocar estabilidad.\n2) Técnica: encuestas breves y anónimas en Moodle o SIU.\n3) Organizativa: aportar al Art. 76 sin sumar burocracia.\n4) Cultural: confianza real entre actores.\n5) Política: acuerdos en cogobierno y con ADUNC."
+    "guionOrador": "[Pregunta y 5 dimensiones • 0:40 min]\nPara responder a ese planteo, se indagaría si existen condiciones reales para aplicar un modelo 360° a futuro.\n\nEvaluaríamos su factibilidad en cinco dimensiones:\n1) Normativa: compatibilidad con Estatuto y CCT sin tocar estabilidad.\n2) Técnica: encuestas breves y anónimas en Moodle o SIU.\n3) Organizativa: aportar al Art. 76 sin sumar burocracia.\n4) Cultural: confianza real entre actores.\n5) Política: acuerdos en cogobierno y con ADUNC."
   },
   {
     "id": "slide_eje1_objetivos",
