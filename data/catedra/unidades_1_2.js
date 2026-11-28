@@ -2,6 +2,18 @@
 window.CATEDRA_PARTS = window.CATEDRA_PARTS || {};
 window.CATEDRA_PARTS.unidades12 = [
   {
+    "nombre": "Final_Proyecto_TFG_Ayarachi_Fuentes.pdf",
+    "titulo": "Proyecto Final TFG — Ayarachi Fuentes (Documento Completo)",
+    "ext": ".pdf",
+    "tamano": "852.6 KB",
+    "bytes": 873062,
+    "ruta": "trabajo_final/Final_Proyecto_TFG_Ayarachi_Fuentes.pdf",
+    "categoriaSlug": "trabajo_final",
+    "categoriaLabel": "Trabajo Final (TFG)",
+    "seccion": "Trabajo Final de Graduación",
+    "subseccion": "Anteproyecto Completo (CURZAS–UNCo)"
+  },
+  {
     "nombre": "Prog-Lic. en Gestión de RRHH -2026.pdf",
     "titulo": "Prog-Lic. en Gestión de RRHH -2026",
     "ext": ".pdf",

@@ -1736,6 +1736,9 @@ class PresentationApp {
   // ─── VISOR Y MODAL SVG INTERACTIVO (ZOOM, PAN Y MAXIMIZAR) ─────────────
   openSvgModal(url, title) {
     if (!this.svgModal) return;
+    if (this.docModal?.classList.contains("open")) {
+      this.closeDocModal();
+    }
     if (this.svgModalTitle) {
       this.svgModalTitle.textContent = title ? `📐 ${title}` : "📐 Diagrama Conceptual SVG";
     }
@@ -1746,11 +1749,19 @@ class PresentationApp {
       this.btnSvgNewTab.href = url;
     }
     this.resetSvgTransform();
+
+    const isDrawerOpen = this.drawerPanel?.classList.contains("open");
+    const wasOpen = this.svgModal.classList.contains("open");
+    this.svgModal.classList.toggle("docked-left", Boolean(isDrawerOpen));
+    if (this.svgModalBackdrop) {
+      this.svgModalBackdrop.classList.toggle("docked-left", Boolean(isDrawerOpen));
+    }
+
     this.svgModal.classList.add("open");
     if (this.svgModalBackdrop) {
       this.svgModalBackdrop.classList.add("open");
     }
-    if (window.gsap) {
+    if (window.gsap && !isDrawerOpen && !wasOpen) {
       gsap.fromTo(this.svgModal,
         { scale: 0.94, opacity: 0 },
         { scale: 1, opacity: 1, duration: 0.30, ease: "power3.out", clearProps: "transform,opacity" }
@@ -1760,9 +1771,9 @@ class PresentationApp {
 
   closeSvgModal() {
     if (!this.svgModal) return;
-    this.svgModal.classList.remove("open", "maximized");
+    this.svgModal.classList.remove("open", "maximized", "docked-left");
     if (this.svgModalBackdrop) {
-      this.svgModalBackdrop.classList.remove("open");
+      this.svgModalBackdrop.classList.remove("open", "docked-left");
     }
     this.isSvgMaximized = false;
     if (this.btnSvgMaximize) {
@@ -1908,6 +1919,7 @@ class PresentationApp {
     // 3. Pastillas de filtrado por Unidad y Área
     const categories = [
       { id: "all", label: "Todos", count: this.catedraData.length },
+      { id: "trabajo_final", label: "Trabajo Final (TFG)", count: this.catedraData.filter(d => d.categoriaSlug === 'trabajo_final').length },
       { id: "u1", label: "Unidad I", count: this.catedraData.filter(d => d.categoriaSlug === 'u1').length },
       { id: "u2", label: "Unidad II", count: this.catedraData.filter(d => d.categoriaSlug === 'u2').length },
       { id: "u3", label: "Unidad III", count: this.catedraData.filter(d => d.categoriaSlug === 'u3').length },
@@ -2048,6 +2060,9 @@ class PresentationApp {
   // ─── MODAL VISOR DE DOCUMENTO (PDF & OFFICE) ───────────────────────────
   openDocModal(doc) {
     if (!this.docModal) return;
+    if (this.svgModal?.classList.contains("open")) {
+      this.closeSvgModal();
+    }
 
     const ext = doc.ext.replace('.', '').toLowerCase();
     const safeUrl = encodeURI(doc.ruta);

@@ -1899,21 +1899,30 @@ body.notes-open .slide-card {
   border: 1px solid #bfdbfe;
 }
 
-/* ─── MODAL VISOR DE DIAGRAMAS SVG (ALTA DEFINICIÓN) ────────────────────── */
+/* ─── MODAL VISOR DE DIAGRAMAS SVG (ALTA DEFINICIÓN + SPLIT-VIEW IZQUIERDO) ─── */
 .svg-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(14px);
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   z-index: 150;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.32s ease, right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .svg-modal-backdrop.open {
   opacity: 1;
   pointer-events: auto;
+}
+
+.svg-modal-backdrop.docked-left {
+  right: 580px;
+  z-index: 99;
+  background: rgba(16, 36, 56, 0.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .svg-modal {
@@ -1926,16 +1935,22 @@ body.notes-open .slide-card {
   height: min(88vh, 820px);
   max-height: 92vh;
   background: #ffffff;
-  border: 1px solid var(--gold-main);
-  border-radius: 10px;
-  box-shadow: 0 25px 65px rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(24, 96, 152, 0.32);
+  border-radius: 12px;
+  box-shadow: 0 28px 70px rgba(16, 36, 56, 0.28);
   z-index: 151;
   display: flex;
   flex-direction: column;
-  padding: 1.1rem 1.4rem;
+  padding: 1.05rem 1.35rem;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 0.3s ease,
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    top 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .svg-modal.open {
@@ -1944,13 +1959,54 @@ body.notes-open .slide-card {
   transform: translate(-50%, -50%) scale(1);
 }
 
-.svg-modal.maximized {
+.svg-modal.docked-left {
+  top: 14px;
+  left: 14px;
+  width: calc(100vw - 580px - 28px);
+  max-width: none;
+  height: calc(100dvh - 28px);
+  max-height: calc(100dvh - 28px);
+  z-index: 102;
+  border-radius: 12px;
+  border: 1px solid rgba(24, 96, 152, 0.35);
+  box-shadow: 0 20px 55px rgba(16, 36, 56, 0.22);
+  transform: translateX(-42px) scale(0.985);
+}
+
+.svg-modal.docked-left.open {
+  transform: translateX(0) scale(1);
+}
+
+.svg-modal.maximized,
+.svg-modal.docked-left.maximized {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
   width: 98vw;
   max-width: 98vw;
   height: 96vh;
   max-height: 96vh;
-  border-radius: 6px;
+  z-index: 162;
+  border-radius: 8px;
   padding: 0.9rem 1.1rem;
+}
+
+@media (max-width: 1080px) {
+  .svg-modal.docked-left {
+    top: 50%;
+    left: 50%;
+    width: 94vw;
+    height: 90dvh;
+    z-index: 151;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  .svg-modal.docked-left.open {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .svg-modal-backdrop.docked-left {
+    right: 0;
+    z-index: 150;
+  }
 }
 
 .svg-modal-header {
