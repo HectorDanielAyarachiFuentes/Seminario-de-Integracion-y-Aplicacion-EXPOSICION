@@ -49,8 +49,8 @@ body {
 
 body {
   font-family: var(--font-body);
-  background: radial-gradient(circle at 70% 46%, #dce4f0 0%, #c8d4e5 52%, #b5c4da 100%);
-  background-color: #c8d4e5;
+  background: radial-gradient(circle at 70% 46%, #efe9dc 0%, #e1d7c4 54%, #d2c5ad 100%);
+  background-color: #e1d7c4;
   color: var(--text-main);
   overflow: hidden;
   user-select: none;

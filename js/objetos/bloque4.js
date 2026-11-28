@@ -728,38 +728,79 @@ window.Presentation3D_Objects["anim_18"] = {
     group.add(standRod);
 
     // 1. Probeta CUALITATIVA (Izquierda, predominante 70%)
-    const cualFlask = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.38, 0.85, 32),
-      engine.glassMat(0xffffff, { roughness: 0.1, transmission: 0.9, opacity: 0.6 })
-    );
-    cualFlask.position.set(-0.45, -0.15, 0);
-    group.add(cualFlask);
+    const glassOuterMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.12,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false
+    });
 
     const cualLiquid = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.3, 0.36, 0.65, 32),
-      engine.glassMat(0x1d4ed8, { roughness: 0.2, transmission: 0.7, opacity: 0.85 })
+      new THREE.CylinderGeometry(0.285, 0.335, 0.60, 32),
+      new THREE.MeshStandardMaterial({
+        color: 0x1d4ed8,
+        emissive: 0x1e40af,
+        emissiveIntensity: 0.22,
+        roughness: 0.22,
+        metalness: 0.08
+      })
     );
-    cualLiquid.position.set(-0.45, -0.25, 0);
+    cualLiquid.position.set(-0.45, -0.23, 0);
+    cualLiquid.renderOrder = 1;
     group.add(cualLiquid);
+
+    const cualFlask = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.38, 0.85, 32),
+      glassOuterMat
+    );
+    cualFlask.position.set(-0.45, -0.15, 0);
+    cualFlask.renderOrder = 2;
+    group.add(cualFlask);
+
+    const cualRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.012, 12, 36),
+      engine.brassMat(0xcfa346)
+    );
+    cualRim.rotation.x = Math.PI / 2;
+    cualRim.position.set(-0.45, 0.275, 0);
+    group.add(cualRim);
 
     const labelCual = engine.createLabelSprite("PREDOMINIO CUALITATIVO", "Sentidos, Acuerdos y Disposiciones", "#1d4ed8", false, { x: 0.65, y: 0.19 });
     labelCual.position.set(-0.55, 0.42, 0);
     group.add(labelCual);
 
     // 2. Probeta CUANTITATIVA (Derecha, complementaria 30%)
+    const cuanLiquid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.168, 0.185, 0.38, 32),
+      new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x047857,
+        emissiveIntensity: 0.22,
+        roughness: 0.22,
+        metalness: 0.08
+      })
+    );
+    cuanLiquid.position.set(0.48, -0.34, 0);
+    cuanLiquid.renderOrder = 1;
+    group.add(cuanLiquid);
+
     const cuanFlask = new THREE.Mesh(
       new THREE.CylinderGeometry(0.2, 0.22, 0.65, 32),
-      engine.glassMat(0xffffff, { roughness: 0.1, transmission: 0.9, opacity: 0.6 })
+      glassOuterMat
     );
     cuanFlask.position.set(0.48, -0.25, 0);
+    cuanFlask.renderOrder = 2;
     group.add(cuanFlask);
 
-    const cuanLiquid = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.2, 0.42, 32),
-      engine.glassMat(0x10b981, { roughness: 0.2, transmission: 0.7, opacity: 0.85 })
+    const cuanRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.20, 0.010, 12, 32),
+      engine.brassMat(0xcfa346)
     );
-    cuanLiquid.position.set(0.48, -0.36, 0);
-    group.add(cuanLiquid);
+    cuanRim.rotation.x = Math.PI / 2;
+    cuanRim.position.set(0.48, 0.075, 0);
+    group.add(cuanRim);
 
     const labelCuan = engine.createLabelSprite("SONDEO CUANTITATIVO", "45 Casos • Escala Likert", "#059669", false, { x: 0.62, y: 0.19 });
     labelCuan.position.set(0.55, 0.3, 0);

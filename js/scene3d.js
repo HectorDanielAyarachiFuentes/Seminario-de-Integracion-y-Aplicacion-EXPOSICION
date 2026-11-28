@@ -70,8 +70,8 @@ class Presentation3D {
      ═══════════════════════════════════════════════════════════════════════════ */
   init() {
     this.scene = new THREE.Scene();
-    // Atmósfera de galería clásica en gris-azulado pizarra para recortar el mármol blanco
-    this.scene.fog = new THREE.FogExp2(0xc8d4e5, 0.022);
+    // Atmósfera de galería universitaria en pergamino cálido para recortar el mármol blanco
+    this.scene.fog = new THREE.FogExp2(0xe1d7c4, 0.020);
 
     this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
     this.camera.position.copy(this.currentCamPos);
@@ -85,7 +85,7 @@ class Presentation3D {
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    this.renderer.setClearColor(0xf4f6f9, 1);
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
