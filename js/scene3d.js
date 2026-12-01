@@ -429,6 +429,13 @@ class Presentation3D {
     group.traverse((obj) => {
       if (!obj.isMesh || !obj.geometry) return;
       const g = obj.geometry;
+      const p = g.parameters;
+      const gType = g.type || "";
+      const matCheck = obj.material;
+      const hasMappedTexture = Array.isArray(matCheck)
+        ? matCheck.some((m) => Boolean(m && m.map))
+        : Boolean(matCheck && matCheck.map);
+
       if (g.userData && (g.userData._isRefinedRoundedBox || g.userData._sharedGeo)) {
         // Las geometrías cacheadas de Davids / cajas redondeadas ya vienen optimizadas; solo chequeamos sombra selectiva
       } else if ((gType === "BoxGeometry" || gType === "BoxBufferGeometry") && p && !hasMappedTexture && !Array.isArray(matCheck)) {
@@ -604,6 +611,7 @@ class Presentation3D {
 
     this.canvas.addEventListener("pointerdown", (e) => {
       this.isDragging = true;
+      this._lastInteractMs = performance.now();
       this.dragButton = e.button;
       this.previousPointerPos = { x: e.clientX, y: e.clientY };
       this.canvas.style.cursor = "grabbing";
@@ -612,6 +620,7 @@ class Presentation3D {
 
     window.addEventListener("pointermove", (e) => {
       if (!this.isDragging) return;
+      this._lastInteractMs = performance.now();
       const deltaX = e.clientX - this.previousPointerPos.x;
       const deltaY = e.clientY - this.previousPointerPos.y;
       this.previousPointerPos = { x: e.clientX, y: e.clientY };
@@ -631,6 +640,7 @@ class Presentation3D {
     const stopDrag = (e) => {
       if (this.isDragging) {
         this.isDragging = false;
+        this._lastInteractMs = performance.now();
         this.canvas.style.cursor = "grab";
         try { if (e && e.pointerId) this.canvas.releasePointerCapture(e.pointerId); } catch (_) { }
       }
@@ -641,6 +651,7 @@ class Presentation3D {
     // Zoom Progresivo con Rueda del Ratón
     this.canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
+      this._lastInteractMs = performance.now();
       const zoomDelta = e.deltaY * 0.0022;
       this.targetUserZoom = Math.max(-3.5, Math.min(4.5, this.targetUserZoom + zoomDelta));
     }, { passive: false });
@@ -654,6 +665,7 @@ class Presentation3D {
     let initialTouchDist = 0;
     this.canvas.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
+        this._lastInteractMs = performance.now();
         initialTouchDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
@@ -663,6 +675,7 @@ class Presentation3D {
 
     this.canvas.addEventListener("touchmove", (e) => {
       if (e.touches.length === 2 && initialTouchDist > 0) {
+        this._lastInteractMs = performance.now();
         const currentDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
@@ -676,6 +689,7 @@ class Presentation3D {
 
   /** Restablece la rotación, desplazamiento y zoom a su pose canónica */
   resetUserControls() {
+    this._lastInteractMs = performance.now();
     if (window.gsap) {
       gsap.to(this.targetUserRotation, { x: 0, y: 0, duration: 0.6, ease: "power2.out" });
       gsap.to(this.targetUserPan, { x: 0, y: 0, duration: 0.6, ease: "power2.out" });
@@ -910,18 +924,17 @@ class Presentation3D {
     if (this.canvas.classList.contains("dimmed")) return;
     if (document.querySelector(".doc-modal.maximized, .svg-modal.maximized")) return;
 
-    // 2. FPS adaptativos: 60 FPS durante arrastre/transiciones, 28 FPS en reposo (reduce CPU/GPU >50%)
+    // 2. FPS adaptativos: tasa nativa del monitor al interactuar/zoomear, ~28 FPS en reposo
     const nowMs = performance.now();
     const isInteractive =
       this.isDragging ||
       Boolean(this.transitionState?.exitingGroup) ||
       (nowMs - (this._lastInteractMs || 0)) < 1400;
-    const minFrameMs = isInteractive ? 15 : 35;
-    if ((nowMs - (this._lastRenderMs || 0)) < minFrameMs) return;
+    if (!isInteractive && (nowMs - (this._lastRenderMs || 0)) < 35) return;
     this._lastRenderMs = nowMs;
 
-    // Recalcular sombras solo al mover/transicionar (evita doble dibujado en reposo)
-    if (isInteractive && this.renderer?.shadowMap) {
+    // Recalcular sombras solo al rotar/arrastrar o transicionar (no al hacer zoom)
+    if ((this.isDragging || Boolean(this.transitionState?.exitingGroup)) && this.renderer?.shadowMap) {
       this.renderer.shadowMap.needsUpdate = true;
     }
 
