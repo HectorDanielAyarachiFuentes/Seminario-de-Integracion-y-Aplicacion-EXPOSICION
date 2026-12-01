@@ -947,16 +947,38 @@ class PresentationApp {
     // Formateo oratorio profesional: párrafos, saltos internos limpios, ámbitos diferenciados y chips visuales
     const ambitosNotesHtml = Array.isArray(slide.notasAmbitos)
       ? `<div class="notes-ambitos-list">
-          ${slide.notasAmbitos.map((item) => `
-            <section class="notes-ambito-card notes-ambito-${item.id}">
-              <div class="notes-ambito-head">
-                <span class="notes-ambito-badge">${item.ambito}</span>
-                <p class="notes-ambito-refs">${item.referentes}</p>
-              </div>
-              <p class="notes-ambito-row"><strong>Qué tratan:</strong> ${item.queTratan}</p>
-              <p class="notes-ambito-row notes-ambito-why"><strong>Por qué los elegimos:</strong> ${item.porQue}</p>
-            </section>
-          `).join("")}
+          ${slide.notasAmbitos.map((item) => {
+            if (Array.isArray(item.estudios) && item.estudios.length > 0) {
+              return `
+                <section class="notes-ambito-card notes-ambito-${item.id}">
+                  <div class="notes-ambito-head">
+                    <span class="notes-ambito-badge">${item.ambito}</span>
+                  </div>
+                  <div class="notes-estudio-list">
+                    ${item.estudios.map((est) => `
+                      <article class="notes-estudio-item">
+                        <div class="notes-estudio-title">${est.titulo}</div>
+                        <div class="notes-estudio-author">${est.autor}</div>
+                        <p class="notes-estudio-row"><strong>Trata:</strong> ${est.trata}</p>
+                        <p class="notes-estudio-row notes-ambito-why"><strong>Por qué lo elegimos:</strong> ${est.porQue}</p>
+                      </article>
+                    `).join("")}
+                  </div>
+                  ${item.notaPotencial ? `<p class="notes-ambito-potencial">${item.notaPotencial}</p>` : ""}
+                </section>
+              `;
+            }
+            return `
+              <section class="notes-ambito-card notes-ambito-${item.id}">
+                <div class="notes-ambito-head">
+                  <span class="notes-ambito-badge">${item.ambito}</span>
+                  <p class="notes-ambito-refs">${item.referentes || ""}</p>
+                </div>
+                <p class="notes-ambito-row"><strong>Qué tratan:</strong> ${item.queTratan || ""}</p>
+                <p class="notes-ambito-row notes-ambito-why"><strong>Por qué los elegimos:</strong> ${item.porQue || ""}</p>
+              </section>
+            `;
+          }).join("")}
         </div>`
       : "";
 
@@ -1105,25 +1127,96 @@ class PresentationApp {
   }
 
   /**
-   * Renderiza la Filmina 11: Estado del Arte en 3 bloques horizontales aireados, vacancia y nota al pie.
+   * Renderiza la Filmina 11: Estado del Arte con estrategia de búsqueda, pestañas por ámbito,
+   * tarjetas jerarquizadas (Título → Autor → Trata → Por qué lo elegimos) y posible vacancia preliminar.
    */
   renderEstadoArteLayout(data) {
-    const rows = document.createElement("div");
-    rows.className = "estado-arte-rows";
-
-    (data.ambitos || []).forEach((amb) => {
-      const row = document.createElement("section");
-      row.className = `ambito-row ambito-${amb.id} cover-anim-item`;
-      row.innerHTML = `
-        <div class="ambito-row-head">
-          <span class="ambito-row-pill">${amb.titulo}</span>
-          <span class="ambito-row-fuentes">${amb.fuentes}</span>
-        </div>
-        <p class="ambito-row-body">${amb.sintesis} — <strong>${amb.porQueLabel || "¿Por qué lo elegimos?"}:</strong> ${amb.porQue}</p>
+    if (data.busqueda) {
+      const searchBar = document.createElement("div");
+      searchBar.className = "estado-arte-search-bar cover-anim-item";
+      searchBar.innerHTML = `
+        <span class="ea-search-kicker">${data.busqueda.etiqueta}</span>
+        <span class="ea-search-text">${data.busqueda.detalle}</span>
       `;
-      rows.appendChild(row);
-    });
-    this.bulletsElement.appendChild(rows);
+      this.bulletsElement.appendChild(searchBar);
+    }
+
+    const ambitos = Array.isArray(data.ambitos) ? data.ambitos : [];
+    if (ambitos.length > 0) {
+      const tabsBar = document.createElement("div");
+      tabsBar.className = "estado-arte-tabs cover-anim-item";
+      tabsBar.setAttribute("role", "tablist");
+      tabsBar.setAttribute("aria-label", "Ámbitos del Estado del Arte");
+
+      const panelsWrap = document.createElement("div");
+      panelsWrap.className = "estado-arte-panels cover-anim-item";
+
+      const activateAmbito = (targetId) => {
+        tabsBar.querySelectorAll(".ea-tab").forEach((btn) => {
+          const active = btn.dataset.ambito === targetId;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        panelsWrap.querySelectorAll(".ea-panel").forEach((panel) => {
+          const active = panel.dataset.ambito === targetId;
+          panel.classList.toggle("is-active", active);
+          panel.hidden = !active;
+        });
+      };
+
+      ambitos.forEach((amb, idx) => {
+        const isFirst = idx === 0;
+        const estudios = Array.isArray(amb.estudios) ? amb.estudios : [];
+
+        const tabBtn = document.createElement("button");
+        tabBtn.type = "button";
+        tabBtn.className = `ea-tab ea-tab-${amb.id}${isFirst ? " is-active" : ""}`;
+        tabBtn.dataset.ambito = amb.id;
+        tabBtn.setAttribute("role", "tab");
+        tabBtn.setAttribute("aria-selected", isFirst ? "true" : "false");
+        tabBtn.innerHTML = `${amb.titulo} <span class="ea-tab-count">(${estudios.length})</span>`;
+        tabBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          activateAmbito(amb.id);
+        });
+        tabsBar.appendChild(tabBtn);
+
+        const panel = document.createElement("section");
+        panel.className = `ea-panel ea-panel-${amb.id}${isFirst ? " is-active" : ""}`;
+        panel.dataset.ambito = amb.id;
+        panel.setAttribute("role", "tabpanel");
+        panel.hidden = !isFirst;
+
+        const grid = document.createElement("div");
+        grid.className = "ea-cards-grid";
+
+        estudios.forEach((est) => {
+          const card = document.createElement("article");
+          card.className = "ea-card";
+          card.innerHTML = `
+            <h4 class="ea-card-title">${est.titulo}</h4>
+            <p class="ea-card-author">${est.autor}</p>
+            <p class="ea-card-desc"><strong>Trata:</strong> ${est.trata}</p>
+            <p class="ea-card-why"><strong>Por qué lo elegimos:</strong> ${est.porQue}</p>
+          `;
+          grid.appendChild(card);
+        });
+
+        panel.appendChild(grid);
+
+        if (amb.notaAmbito) {
+          const note = document.createElement("p");
+          note.className = "ea-ambito-note";
+          note.textContent = amb.notaAmbito;
+          panel.appendChild(note);
+        }
+
+        panelsWrap.appendChild(panel);
+      });
+
+      this.bulletsElement.appendChild(tabsBar);
+      this.bulletsElement.appendChild(panelsWrap);
+    }
 
     if (data.vacancia) {
       const vacBox = document.createElement("div");

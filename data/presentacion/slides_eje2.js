@@ -110,36 +110,84 @@ window.PRESENTACION_PARTS.slidesEje2 = [
     "esquema": "2.2 Estado del Arte en 3 Ámbitos (1:15)",
     "badge": "Estado del Arte • 3 Ámbitos",
     "titulo": "Estado del Arte y Posible Vacancia",
-    "subtitulo": "Antecedentes en tres ámbitos (desarrollo ampliado en Notas del Orador)",
+    "subtitulo": "Relevamiento preliminar en 3 ámbitos • Selección abierta a ampliarse en 2027",
     "estadoArteData": {
+      "busqueda": {
+        "etiqueta": "Búsqueda preliminar",
+        "detalle": "5 descriptores (evaluación 360°, retroalimentación formativa, carrera académica, docencia híbrida y capacidades estatales) en Dialnet, SciELO, Redalyc, EPAA, RDI-UNCo y «bola de nieve». Ampliación 2027: SNRD, Google Académico, SEDICI y RevEle UNCo."
+      },
       "ambitos": [
         {
           "id": "internacional",
           "titulo": "Internacional",
-          "fuentes": "Sifuentes Ocegueda (2016) · Obando Freire (2014) · Reyes & Díaz (2020) · Alvarado & Morales (2019)",
-          "sintesis": "México y Cuba (360°)",
-          "porQueLabel": "Por qué los elegimos",
-          "porQue": ">85 % de aceptación bajo anonimato y resguardo gremial."
+          "estudios": [
+            {
+              "titulo": "La evaluación de 360° aplicada al personal docente de nivel superior",
+              "autor": "Sifuentes Ocegueda, Suárez Flores y Lara González (2016) · RITI / Dialnet (México)",
+              "trata": "Propone un circuito 360° de 4 fuentes (autoevaluación, coordinación, estudiantes y pares) para 49 docentes universitarios.",
+              "porQue": "Aporta la arquitectura multiactoral y pautas de confidencialidad y capacitación previa sin fines sancionatorios."
+            },
+            {
+              "titulo": "Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico",
+              "autor": "Obando Freire et al. (2014) · Medisur / SciELO (Ecuador–Cuba)",
+              "trata": "Revisión pedagógica que articula encuestas estudiantiles, pares, autoridades, autoevaluación y portafolio digital.",
+              "porQue": "Fundamenta soportes informáticos institucionales que atenúan sesgos de encuestas unilaterales."
+            },
+            {
+              "titulo": "Metaevaluación del sistema de evaluación docente en una universidad pública mexicana",
+              "autor": "Hernández-Villafaña y Luna Serrano (2023) · EPAA (México)",
+              "trata": "Estudio mixto (n=1.431 docentes, UABC): 71,7 % usa resultados para mejorar su práctica, pero rechaza usos punitivos o salariales.",
+              "porQue": "Respalda empíricamente el deslinde entre retroalimentación formativa y estabilidad laboral."
+            },
+            {
+              "titulo": "Evaluación 360° de las tutorías presenciales y en línea en universidades públicas",
+              "autor": "Vázquez Cid de León et al. (2021) · UNACIENCIA (México)",
+              "trata": "Aplica el 360° a tutorías presenciales y virtuales en universidades públicas, captando competencias didácticas y relacionales.",
+              "porQue": "Ofrece referencia instrumental pertinente para la modalidad híbrida y la Red de 10 Nodos del CURZAS."
+            }
+          ]
         },
         {
           "id": "nacional",
           "titulo": "Nacional",
-          "fuentes": "Marquina (2012) · Pérez et al. (2021)",
-          "sintesis": "Profesión académica y tutorías híbridas",
-          "porQueLabel": "Por qué los elegimos",
-          "porQue": "Brecha didáctica de grado y validez 360° virtual."
+          "estudios": [
+            {
+              "titulo": "¿Hay una profesión académica argentina? Avances y reflexiones sobre un objeto en construcción",
+              "autor": "Mónica Marquina (2013) · Pensamiento Universitario (Argentina)",
+              "trata": "Analiza la profesión académica nacional, su fragmentación y el predominio de controles burocráticos y concursos sumativos.",
+              "porQue": "Enmarca la debilidad de circuitos colegiados de retroalimentación pedagógica en universidades públicas."
+            },
+            {
+              "titulo": "La profesión académica en Argentina",
+              "autor": "Adriana Chiroleu (2002) · Espacios en Blanco (Argentina)",
+              "trata": "Examina trayectorias históricas y heterogeneidades de acceso, permanencia y regulación laboral en el sistema universitario.",
+              "porQue": "Muestra cómo las reglas estatutarias condicionan el sentido otorgado a todo dispositivo evaluativo."
+            }
+          ],
+          "notaAmbito": "Indicio preliminar: en esta etapa no se habrían relevado aún estudios empíricos sobre modelos 360° en universidades nacionales; se verificará en la revisión ampliada 2027 (SNRD, Google Académico y SEDICI)."
         },
         {
           "id": "local",
-          "titulo": "Local / Institucional",
-          "fuentes": "Estatuto UNCo (Arts. 74–76) · Ord. 0910/97 · CCT 1246/15 · Res. 196/22",
-          "sintesis": "Permanencia, capacitación, paritaria y 10 Nodos",
-          "porQueLabel": "Por qué lo elegimos",
-          "porQue": "Marco jurídico-territorial sin vulnerar estabilidad."
+          "titulo": "Regional y Local",
+          "estudios": [
+            {
+              "titulo": "El rol del docente universitario en las propuestas educativas virtualizadas",
+              "autor": "Romina Cariaga (2019) · Revista Pilquen (CURZA-UNCo / Dialnet)",
+              "trata": "Estudio cualitativo-etnográfico con 10 docentes del CURZA sobre mediación tecnológica y formación continua en virtualidad.",
+              "porQue": "Antecedente empírico local que valida indagar prácticas híbridas, sin abordar aún modelos 360° ni encaje paritario."
+            },
+            {
+              "titulo": "Carrera Docente, Paritaria y Red Híbrida UNCo–CURZAS",
+              "autor": "Estatuto UNCo (Ord. CS 0988/2025, Arts. 74–76) · Ord. 0910/1997 · CCT Dec. 1246/2015 · Res. CD-CURZA 196/2022",
+              "trata": "Normativa vigente sobre informes anuales, permanencia, capacitación gratuita (Art. 76), tutela de ADUNC y 10 Nodos (SIED).",
+              "porQue": "Delimita el marco jurídico-territorial donde cabría explorar un circuito formativo sin vulnerar estabilidad laboral."
+            }
+          ],
+          "notaAmbito": "En el plano local existiría una posible vacancia preliminar de circuitos formalizados y estudios integrales sobre retroalimentación 360°, hipótesis que quedaría a confirmar o ajustar con mayor rigurosidad en el relevamiento documental y el trabajo de campo 2027."
         }
       ],
-      "vacancia": "Indicio preliminar —a contrastar en 2027— de escasos estudios sobre factibilidad de un 360° formativo en universidades patagónicas cogobernadas con red híbrida.",
-      "notaPie": "Selección preliminar sujeta a posibles cambios o agregados."
+      "vacancia": "Indicio preliminar —a confirmar o ajustar con mayor rigurosidad en la revisión ampliada y el trabajo de campo 2027—: no se habrían identificado aún estudios integrales sobre la factibilidad de un 360° formativo en el Dpto. de Administración Pública del CURZAS-UNCo bajo cogobierno y red híbrida.",
+      "notaPie": "Selección preliminar sujeta a posibles cambios o agregados en el TFG 2027."
     },
     "puntosClave": [],
     "metadatosFooter": "Eje 2 • Antecedentes en 3 Ámbitos • Revisión Abierta 2027",
@@ -148,25 +196,72 @@ window.PRESENTACION_PARTS.slidesEje2 = [
       {
         "id": "internacional",
         "ambito": "Ámbito Internacional",
-        "referentes": "Sifuentes (2016) · Obando (2014) · Reyes & Díaz (2020) · Alvarado & Morales (2019)",
-        "queTratan": "Experiencias 360° en universidades públicas de México y Cuba.",
-        "porQue": "Muestran más del 85 % de aceptación con anonimato y resguardo gremial."
+        "estudios": [
+          {
+            "titulo": "La evaluación de 360° aplicada al personal docente de nivel superior",
+            "autor": "Sifuentes Ocegueda et al. (2016) · México",
+            "trata": "Propone un circuito 360° de 4 fuentes para 49 docentes universitarios.",
+            "porQue": "Aporta el esquema multiactoral con confidencialidad y capacitación previa."
+          },
+          {
+            "titulo": "Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico",
+            "autor": "Obando Freire et al. (2014) · Ecuador–Cuba",
+            "trata": "Integra encuestas estudiantiles, pares, autoridades, autoevaluación y portafolio digital.",
+            "porQue": "Sustenta soportes informáticos institucionales sin fines punitivos."
+          },
+          {
+            "titulo": "Metaevaluación del sistema de evaluación docente en una universidad pública mexicana",
+            "autor": "Hernández-Villafaña y Luna Serrano (2023) · México",
+            "trata": "Estudio mixto (n=1.431): 71,7 % mejora su práctica, pero rechaza usos salariales o sancionatorios.",
+            "porQue": "Respalda empíricamente separar la retroalimentación formativa de la permanencia."
+          },
+          {
+            "titulo": "Evaluación 360° de las tutorías presenciales y en línea en universidades públicas",
+            "autor": "Vázquez Cid de León et al. (2021) · México",
+            "trata": "Aplica el 360° a tutorías presenciales y virtuales, captando competencias didácticas.",
+            "porQue": "Ofrece referencia instrumental para la modalidad híbrida y los 10 Nodos."
+          }
+        ]
       },
       {
         "id": "nacional",
         "ambito": "Ámbito Nacional (Argentina)",
-        "referentes": "Marquina (2012) · Pérez et al. (2021)",
-        "queTratan": "Profesión académica universitaria y tutorías presenciales/virtuales.",
-        "porQue": "Señalan la brecha en didáctica de grado y avalan el 360° en modalidad híbrida."
+        "estudios": [
+          {
+            "titulo": "¿Hay una profesión académica argentina?",
+            "autor": "Mónica Marquina (2013)",
+            "trata": "Analiza la fragmentación profesoral y el predominio burocrático-sumativo.",
+            "porQue": "Sitúa la debilidad de circuitos colegiados de mejora pedagógica."
+          },
+          {
+            "titulo": "La profesión académica en Argentina",
+            "autor": "Adriana Chiroleu (2002)",
+            "trata": "Examina trayectorias históricas y heterogeneidades de regulación laboral universitaria.",
+            "porQue": "Advierte cómo la carrera estatutaria condiciona toda evaluación."
+          }
+        ],
+        "notaPotencial": "En esta búsqueda preliminar no se habrían hallado estudios empíricos sobre 360° en universidades nacionales; se contrastará en 2027 en SNRD, Google Académico y SEDICI."
       },
       {
         "id": "local",
-        "ambito": "Ámbito Local / Institucional (UNCo y CURZAS)",
-        "referentes": "Estatuto UNCo (Arts. 74–76) · Ord. 0910/97 · CCT 1246/15 · Res. 196/22",
-        "queTratan": "Reglas de informes anuales, permanencia, capacitación, paritaria y 10 Nodos.",
-        "porQue": "Fijan el marco legal y territorial para pensar un circuito sin afectar estabilidad."
+        "ambito": "Ámbito Regional y Local (UNCo y CURZAS)",
+        "estudios": [
+          {
+            "titulo": "El rol del docente universitario en las propuestas educativas virtualizadas",
+            "autor": "Romina Cariaga (2019) · Revista Pilquen (CURZA-UNCo)",
+            "trata": "Entrevistas a 10 docentes del CURZA sobre virtualización y desarrollo profesional.",
+            "porQue": "Antecedente local empírico sobre prácticas híbridas, sin abordar aún el 360°."
+          },
+          {
+            "titulo": "Carrera Docente, Paritaria y Red Híbrida UNCo–CURZAS",
+            "autor": "Estatuto UNCo (0988/25, Arts. 74–76) · Ord. 0910/97 · CCT 1246/15 · Res. 196/22",
+            "trata": "Regula informes anuales, permanencia, capacitación (Art. 76), ADUNC y 10 Nodos.",
+            "porQue": "Delimita el marco donde cabría explorar un circuito sin afectar estabilidad."
+          }
+        ],
+        "notaPotencial": "En el plano local existiría una posible vacancia preliminar de dispositivos formalizados y estudios integrales de factibilidad 360°, hipótesis que quedaría a confirmar o trabajar con mayor rigurosidad en el relevamiento documental y el campo 2027."
       }
     ],
-    "guionOrador": "[Estado del arte y posible vacancia • 1:15 min]\nCerramos el Eje 2 con una selección preliminar de antecedentes en tres niveles, abierta a ampliarse en 2027:\n\n{{AMBITOS}}\n\nAl cruzarlos aparece una posible vacancia preliminar —a contrastar en 2027—: hay experiencias 360° y marco normativo, pero aún no relevamos estudios integrales sobre su factibilidad formativa en una universidad patagónica cogobernada y con red híbrida."
+    "guionOrador": "[Estado del arte y búsqueda preliminar • 1:15 min]\nCerramos el Eje 2 con nuestro estado del arte preliminar. La búsqueda partió de los objetivos del proyecto combinando cinco descriptores —evaluación docente 360°, retroalimentación formativa universitaria, carrera académica, docencia híbrida y capacidades estatales— en bases con referato (Dialnet, SciELO, Redalyc, EPAA), el RDI-UNCo y rastreo «bola de nieve», priorizando estudios empíricos, revisiones con referato y normativa vigente.\n\n{{AMBITOS}}\n\nEn síntesis, en lo local existiría una posible vacancia preliminar en el cruce de estas variables, que no damos por cerrada: quedaría a confirmar, ajustar o refutar con mayor rigurosidad en 2027, al ampliar la búsqueda (SNRD, Google Académico, SEDICI y RevEle UNCo) y realizar el relevamiento documental y el trabajo de campo en el Departamento."
   }
 ];
