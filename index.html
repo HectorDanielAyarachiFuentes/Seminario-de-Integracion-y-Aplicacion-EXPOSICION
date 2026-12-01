@@ -81,6 +81,16 @@
     <span class="node-radar-desc" id="node-radar-desc">Sede Cabecera</span>
   </div>
 
+  <!-- Boot Loader Institucional (transición suave y serena al iniciar) -->
+  <div class="boot-loader" id="boot-loader" aria-hidden="true">
+    <div class="boot-loader-card">
+      <img src="assets/CURZAS.png" alt="" class="boot-loader-logo">
+      <div class="boot-loader-title">UNCo — CURZAS</div>
+      <div class="boot-loader-sub">Defensa de Anteproyecto TFG</div>
+      <div class="boot-loader-bar"><span class="boot-loader-fill"></span></div>
+    </div>
+  </div>
+
   <!-- Barra de progreso general de la defensa académica (18 filminas) -->
   <div class="presentation-progress-bar" id="presentation-progress-bar" role="progressbar" aria-valuemin="1"
     aria-valuemax="18" aria-valuenow="1"></div>
@@ -173,11 +183,11 @@
     <main class="main-stage" id="main-stage">
       <article class="slide-card" id="slide-card">
         <div class="slide-header-tags">
-          <span class="slide-badge" id="slide-badge">FILMINA 1</span>
-          <span class="slide-bloque-badge" id="slide-bloque-badge">BLOQUE I</span>
+          <span class="slide-badge" id="slide-badge">Proyecto Previo TFG • Res. 266/23</span>
+          <span class="slide-bloque-badge" id="slide-bloque-badge">APERTURA</span>
         </div>
-        <h2 class="slide-title" id="slide-title">Cargando presentación...</h2>
-        <p class="slide-subtitle" id="slide-subtitle">Espere un instante mientras se inicializan los módulos.</p>
+        <h2 class="slide-title" id="slide-title">Evaluación Docente y Factibilidad de un Modelo 360°</h2>
+        <p class="slide-subtitle" id="slide-subtitle">Plan de investigación (2027) • Dpto. de Administración Pública • CURZAS–UNCo</p>
         <ul class="slide-bullets" id="slide-bullets"></ul>
         <footer class="slide-footer-meta" id="slide-footer-meta"></footer>
       </article>
@@ -530,41 +540,26 @@
     </div>
   </aside>
 
-  <!-- Librerías Externas con Fallback Local Automático (100% resiliente offline) -->
-  <!-- 1. Motor Gráfico Three.js (r128) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>window.THREE || document.write('<script src="js/vendor/three.min.js"><\/script>');</script>
-  <!-- 2. Motor de Animación Profesional GSAP (3.12.5) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script>window.gsap || document.write('<script src="js/vendor/gsap.min.js"><\/script>');</script>
-  <!-- 3. Base de Datos Modular (Material de Cátedra + 19 Filminas en 3 Ejes) -->
-  <script src="data/catedra/unidades_1_2.js?v=10.0"></script>
-  <script src="data/catedra/unidades_3_4.js?v=10.0"></script>
-  <script src="data/catedra/tfg_reglamentacion.js?v=10.0"></script>
-  <script src="data/catedra/redaccion_actividades.js?v=10.0"></script>
-  <script src="data/catedra_data.js?v=10.0"></script>
-  <script src="data/presentacion/meta.js?v=10.0"></script>
-  <script src="data/presentacion/respaldo_fichas.js?v=10.0"></script>
-  <script src="data/presentacion/respaldo_bibliografia.js?v=10.0"></script>
-  <script src="data/presentacion/slides_apertura.js?v=10.0"></script>
-  <script src="data/presentacion/slides_eje1.js?v=10.0"></script>
-  <script src="data/presentacion/slides_eje2.js?v=10.0"></script>
-  <script src="data/presentacion/slides_eje3.js?v=10.0"></script>
-  <script src="data/presentacion/slides_cierre.js?v=10.0"></script>
-  <script src="data/presentacion_data.js?v=10.0"></script>
-  <!-- 4. Módulos de Esculturas 3D y Utilitarios -->
-  <script src="js/objetos/materials.js?v=6.7"></script>
-  <script src="js/objetos/helpers.js?v=8.2"></script>
-  <script src="js/objetos/camera_config.js?v=8.2"></script>
-  <script src="js/objetos/bloque1.js?v=8.7"></script>
-  <script src="js/objetos/bloque2.js?v=8.5"></script>
-  <script src="js/objetos/bloque3.js?v=8.7"></script>
-  <script src="js/objetos/bloque4.js?v=7.3"></script>
-  <script src="js/objetos/bloque5.js?v=7.3"></script>
+  <!-- Librerías Locales Directas (cero latencia CDN y 100% cacheables por el navegador) -->
+  <script src="js/vendor/three.min.js?v=128"></script>
+  <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
+  <!-- 3. Núcleo Liviano de Filminas (Respaldo, Cátedra y Bloques 3D 2-5 se cargan escalonados en 2do plano) -->
+  <script src="data/presentacion/meta.js?v=10.1"></script>
+  <script src="data/presentacion/slides_apertura.js?v=10.1"></script>
+  <script src="data/presentacion/slides_eje1.js?v=10.1"></script>
+  <script src="data/presentacion/slides_eje2.js?v=10.1"></script>
+  <script src="data/presentacion/slides_eje3.js?v=10.1"></script>
+  <script src="data/presentacion/slides_cierre.js?v=10.1"></script>
+  <script src="data/presentacion_data.js?v=10.1"></script>
+  <!-- 4. Núcleo 3D Inicial (solo Bloque 1 para arranque instantáneo) -->
+  <script src="js/objetos/materials.js?v=10.1"></script>
+  <script src="js/objetos/helpers.js?v=10.1"></script>
+  <script src="js/objetos/camera_config.js?v=10.1"></script>
+  <script src="js/objetos/bloque1.js?v=10.1"></script>
   <!-- 5. Motor Orquestador 3D (Three.js + GSAP) -->
-  <script src="js/scene3d.js?v=6.8"></script>
-  <!-- 6. Controlador de Navegación, Temporizador y Eventos -->
-  <script src="js/app.js?v=8.9"></script>
+  <script src="js/scene3d.js?v=10.2"></script>
+  <!-- 6. Controlador de Navegación, Temporizador y Carga Progresiva -->
+  <script src="js/app.js?v=10.2"></script>
 
 </body>
 

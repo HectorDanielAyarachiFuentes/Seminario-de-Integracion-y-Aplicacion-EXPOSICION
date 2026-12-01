@@ -62,6 +62,88 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ─── BOOT LOADER INSTITUCIONAL CURZAS–UNCo ─────────────────────────────── */
+.boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #e8f1f9 0%, #cddfed 58%, #b5cee1 100%);
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s ease;
+}
+
+.boot-loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(24, 96, 152, 0.22);
+  border-radius: 14px;
+  padding: 1.65rem 2.3rem;
+  box-shadow: 0 22px 50px rgba(17, 71, 114, 0.14);
+  transform: scale(1) translateY(0);
+  opacity: 1;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.boot-loader.hidden .boot-loader-card {
+  transform: scale(1.03) translateY(-6px);
+  opacity: 0;
+}
+
+.boot-loader-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.boot-loader-title {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--curzas-blue-deep);
+}
+
+.boot-loader-sub {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.boot-loader-bar {
+  width: 170px;
+  height: 3px;
+  background: rgba(24, 96, 152, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.35rem;
+}
+
+.boot-loader-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #114772 0%, #186098 55%, #38bdf8 100%);
+  border-radius: 999px;
+  animation: bootFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bootFill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
 /* ─── BARRA DE PROGRESO DE LA PRESENTACIÓN (18 FILMINAS) ───────────────── */
 .presentation-progress-bar {
   position: fixed;

@@ -61,14 +61,6 @@ class PresentationApp {
     // Elementos del DOM
     this.initDOMElements();
 
-    // Inicializar Motor 3D
-    const canvas = document.getElementById("webgl-canvas");
-    this.engine3D = new window.Presentation3D(canvas);
-
-    // Configurar Eventos e Inicializar
-    this.bindEvents();
-    this.renderStationsIndicator();
-
     // Restaurar última filmina vista al reiniciar o recargar la página
     let initialSlide = 0;
     try {
@@ -81,10 +73,87 @@ class PresentationApp {
       }
     } catch (_) { }
 
+    // Inicializar Motor 3D (ahora solo construye la escena inicial bajo demanda -> arranque rápido)
+    const canvas = document.getElementById("webgl-canvas");
+    this.engine3D = new window.Presentation3D(canvas);
+
+    // Configurar Eventos y pintar de inmediato la filmina activa (antes de hidratar drawers pesados)
+    this.bindEvents();
+    this.renderStationsIndicator();
     this.renderSlide(initialSlide);
-    this.populateDrawerContent();
-    this.renderSlidesIndex();
     this.updateTimerDisplay();
+
+    // Ocultar Boot Loader con transición suave respetando ~900ms (1ra carga) o ~450ms (recarga)
+    let minBootMs = 900;
+    try {
+      if (sessionStorage.getItem("sia_booted") === "1") minBootMs = 450;
+      sessionStorage.setItem("sia_booted", "1");
+    } catch (_) { }
+
+    const waitMs = Math.max(0, minBootMs - performance.now());
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        const loader = document.getElementById("boot-loader");
+        if (loader) {
+          loader.classList.add("hidden");
+          setTimeout(() => loader.remove(), 520);
+        }
+      });
+    }, waitMs);
+
+    // Hidratar índice en tiempo libre y lanzar carga progresiva escalonada en segundo plano
+    const deferIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 60));
+    deferIdle(() => {
+      this.renderSlidesIndex();
+    });
+    this.startProgressivePreload();
+  }
+
+  /** Carga en segundo plano los módulos diferidos por oleadas (~0.45s, 1.1s, 1.75s, 2.4s) */
+  startProgressivePreload() {
+    if (!window.loadScriptOnce) return;
+    setTimeout(() => window.loadScriptOnce("js/objetos/bloque2.js?v=10.1"), 450);
+    setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=10.1"), 1100);
+    setTimeout(() => {
+      window.loadScriptOnce("js/objetos/bloque4.js?v=10.1");
+      window.loadScriptOnce("js/objetos/bloque5.js?v=10.1");
+    }, 1750);
+    setTimeout(() => this.ensureRespaldoLoaded(), 2400);
+  }
+
+  /** Carga bajo demanda (una sola vez) las fichas de respaldo, bibliografía y catálogo de docs */
+  ensureRespaldoLoaded() {
+    if (this._respaldoLoaded) return Promise.resolve();
+    if (this._respaldoPromise) return this._respaldoPromise;
+    if (!window.loadScriptOnce) return Promise.resolve();
+
+    const files = [
+      "data/presentacion/respaldo_fichas.js?v=10.1",
+      "data/presentacion/respaldo_bibliografia.js?v=10.1",
+      "data/catedra/unidades_1_2.js?v=10.1",
+      "data/catedra/unidades_3_4.js?v=10.1",
+      "data/catedra/tfg_reglamentacion.js?v=10.1",
+      "data/catedra/redaccion_actividades.js?v=10.1"
+    ];
+
+    this._respaldoPromise = Promise.all(files.map((f) => window.loadScriptOnce(f))).then(() => {
+      const P = window.PRESENTACION_PARTS || {};
+      this.data.fichasRespaldo = Object.assign({}, P.fichasRespaldoBase || {}, {
+        bibliografia: P.bibliografia || []
+      });
+      const C = window.CATEDRA_PARTS || {};
+      window.CATEDRA_MATERIAL_DATA = [].concat(
+        C.unidades12 || [],
+        C.unidades34 || [],
+        C.tfg || [],
+        C.redaccionActividades || []
+      );
+      this.catedraData = window.CATEDRA_MATERIAL_DATA;
+      this._respaldoLoaded = true;
+      this.populateDrawerContent();
+    }).catch(() => { });
+
+    return this._respaldoPromise;
   }
 
   initDOMElements() {
@@ -1132,6 +1201,16 @@ class PresentationApp {
     // Notificar al motor 3D con la dirección exacta (1 = adelante, -1 = atrás)
     this.engine3D.switchScene(slide.escena3D, direction);
 
+    // Preconstruir silenciosamente la próxima filmina en tiempo libre para 0ms de lag al avanzar
+    const nextSlideObj = this.data.slides[index + 1];
+    if (nextSlideObj?.escena3D && this.engine3D?.prefetchScene) {
+      clearTimeout(this._prefetchTimer);
+      this._prefetchTimer = setTimeout(() => {
+        const idle = window.requestIdleCallback || ((cb) => cb());
+        idle(() => this.engine3D.prefetchScene(nextSlideObj.escena3D));
+      }, 140);
+    }
+
     if (!window.gsap) {
       this.applySlideDOM(slide, index);
       return;
@@ -1219,82 +1298,53 @@ class PresentationApp {
       return;
     }
 
-    // MODO NAVEGACIÓN ESTÁNDAR: Transición cinematográfica elegante
-    gsap.to(exitTargets, {
-      x: outX,
-      opacity: 0,
-      duration: 0.08,
-      ease: "power2.in",
-      onComplete: () => {
-        this.applySlideDOM(slide, index);
-        gsap.set(this.bulletsElement, { x: 0, opacity: 1, clearProps: "transform,opacity" });
+    // MODO INSTANTÁNEO Y FLUIDO: cambio de DOM inmediato sin esperar fase de salida
+    this.applySlideDOM(slide, index);
+    gsap.set(this.bulletsElement, { x: 0, opacity: 1, clearProps: "transform,opacity" });
 
-        const coverCrestNow = this.cardElement?.querySelector(".cover-crest-banner");
-        const headerTargets = [
-          ...(coverCrestNow ? [coverCrestNow] : []),
-          this.badgeElement,
-          this.bloqueBadgeElement,
-          this.titleElement,
-          this.subtitleElement,
-          this.footerMetaElement
-        ];
-        gsap.set(headerTargets, { x: inX, opacity: 0 });
+    const coverCrestNow = this.cardElement?.querySelector(".cover-crest-banner");
+    const headerTargets = [
+      ...(coverCrestNow ? [coverCrestNow] : []),
+      this.badgeElement,
+      this.bloqueBadgeElement,
+      this.titleElement,
+      this.subtitleElement,
+      this.footerMetaElement
+    ];
+    gsap.set(headerTargets, { x: inX * 0.45, opacity: 0 });
 
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        this.currentSlideTimeline = tl;
+    const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+    this.currentSlideTimeline = tl;
 
-        tl.to([...(coverCrestNow ? [coverCrestNow] : []), this.badgeElement, this.bloqueBadgeElement], {
-          x: 0,
-          opacity: 1,
-          duration: 0.25,
-          stagger: 0.03
-        })
-          .to(this.titleElement, {
-            x: 0,
-            opacity: 1,
-            duration: 0.28
-          }, "-=0.18")
-          .to(this.subtitleElement, {
-            x: 0,
-            opacity: 1,
-            duration: 0.25
-          }, "-=0.20");
-
-        const bullets = this.bulletsElement.querySelectorAll("li, .cover-anim-item");
-        if (bullets.length > 0) {
-          gsap.set(bullets, { x: inX * 0.85, opacity: 0 });
-          tl.to(bullets, {
-            x: 0,
-            opacity: 1,
-            duration: 0.26,
-            stagger: 0.035,
-            ease: "power2.out",
-            clearProps: "transform"
-          }, "-=0.15");
-        }
-
-        const svgBtn = this.bulletsElement.querySelector(".slide-svg-action");
-        if (svgBtn) {
-          gsap.set(svgBtn, { scale: 0.95, opacity: 0 });
-          tl.to(svgBtn, {
-            scale: 1,
-            opacity: 1,
-            duration: 0.22,
-            ease: "power2.out"
-          }, "-=0.08");
-        }
-
-        tl.to(this.footerMetaElement, {
-          x: 0,
-          opacity: 1,
-          duration: 0.20
-        }, "-=0.12");
-
-        if (this.slideCounter) {
-          gsap.fromTo(this.slideCounter, { y: direction >= 0 ? -6 : 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22 });
-        }
-      }
+    tl.to(headerTargets, {
+      x: 0,
+      opacity: 1,
+      duration: 0.18,
+      stagger: 0.014,
+      clearProps: "transform"
     });
+
+    const bullets = this.bulletsElement.querySelectorAll("li, .cover-anim-item");
+    if (bullets.length > 0) {
+      gsap.set(bullets, { x: inX * 0.35, opacity: 0 });
+      tl.to(bullets, {
+        x: 0,
+        opacity: 1,
+        duration: 0.18,
+        stagger: 0.018,
+        clearProps: "transform"
+      }, "-=0.12");
+    }
+
+    const svgBtn = this.bulletsElement.querySelector(".slide-svg-action");
+    if (svgBtn) {
+      gsap.set(svgBtn, { scale: 0.96, opacity: 0 });
+      tl.to(svgBtn, { scale: 1, opacity: 1, duration: 0.16, clearProps: "transform" }, "-=0.10");
+    }
+
+    if (this.slideCounter) {
+      gsap.fromTo(this.slideCounter, { y: direction >= 0 ? -4 : 4, opacity: 0 }, { y: 0, opacity: 1, duration: 0.16 });
+    }
   }
 
   nextSlide() {
@@ -1500,6 +1550,9 @@ class PresentationApp {
     this.drawerPanel.classList.toggle("open", newState);
     this.drawerBackdrop.classList.toggle("open", newState);
     this.btnToggleDrawer.classList.toggle("active", newState);
+    if (newState && !this._respaldoLoaded) {
+      this.ensureRespaldoLoaded();
+    }
   }
 
 

@@ -18,6 +18,27 @@
  * - bloque4.js       -> Esculturas 16 a 20 (Tensegridad, Teodolito, Pentagrama, Faro, Medallón)
  */
 
+// Cargador con caché en memoria (si un módulo ya se descargó, resuelve en 0ms y aprovecha caché HTTP)
+window._loadedScriptPromises = window._loadedScriptPromises || {};
+window.loadScriptOnce = function (src) {
+  if (window._loadedScriptPromises[src]) return window._loadedScriptPromises[src];
+  const p = new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+      resolve();
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = (e) => reject(e);
+    document.body.appendChild(s);
+  });
+  window._loadedScriptPromises[src] = p;
+  return p;
+};
+
 class Presentation3D {
   constructor(canvas) {
     this.canvas = canvas;
@@ -81,10 +102,10 @@ class Presentation3D {
       canvas: this.canvas,
       antialias: true,
       alpha: true,
-      powerPreference: "high-performance"
+      powerPreference: "default"
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -98,11 +119,10 @@ class Presentation3D {
     // Motes sutiles de polvo dorado de biblioteca bajo la luz del sol
     this.createAtmosphericMotes();
 
-    // Construcción de las 25 esculturas académicas desde los módulos en js/objetos/
-    this.buildAllScenes();
-
-    // Pre-calentamiento y compilación GPU anticipada de shaders (elimina stutter en primera transición)
-    this.precompileAllScenes();
+    // Carga perezosa (Lazy Build + caché LRU máx. 4 escenas) para reducir RAM >50% al inicio
+    this.sceneLRU = [];
+    this.maxCachedScenes = 4;
+    this.buildInitialSceneOnly();
 
     // Controles interactivos de rotación 360°, pan y zoom con ratón o táctil
     this.setupInteractiveControls();
@@ -110,6 +130,8 @@ class Presentation3D {
     window.addEventListener("resize", () => this.onWindowResize());
     this.onWindowResize();
     this.clock = new THREE.Clock();
+    this._lastRenderMs = 0;
+    this._lastInteractMs = performance.now();
     this.animate();
   }
 
@@ -165,6 +187,11 @@ class Presentation3D {
 
       const envRT = pmrem.fromScene(envScene, 0.04);
       this.scene.environment = envRT.texture;
+      // Liberar geometrías y materiales temporales de envScene
+      envScene.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+      });
       pmrem.dispose();
     } catch (err) {
       console.warn("Entorno IBL omitido:", err);
@@ -183,7 +210,7 @@ class Presentation3D {
     const skylight = new THREE.DirectionalLight(0xfff9f0, 1.22);
     skylight.position.set(1.1, 13.5, 1.8);
     skylight.castShadow = true;
-    skylight.shadow.mapSize.set(1024, 1024);
+    skylight.shadow.mapSize.set(512, 512);
     skylight.shadow.camera.left = -4.5;
     skylight.shadow.camera.right = 6.5;
     skylight.shadow.camera.top = 4.5;
@@ -341,6 +368,17 @@ class Presentation3D {
     }
   }
 
+  getBlockScriptForScene(id) {
+    if (!id) return null;
+    const num = parseInt(String(id).replace("anim_", ""), 10);
+    if (num >= 1 && num <= 5) return "js/objetos/bloque1.js?v=10.1";
+    if (num >= 6 && num <= 10) return "js/objetos/bloque2.js?v=10.1";
+    if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=10.1";
+    if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=10.1";
+    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=10.1";
+    return null;
+  }
+
   /* ═══════════════════════════════════════════════════════════════════════════
      CONSTRUCCIÓN MODULAR DE LAS ESCULTURAS ACADÉMICAS ACTIVAS (CON FALLBACK LAZY)
      ═══════════════════════════════════════════════════════════════════════════ */
@@ -353,10 +391,26 @@ class Presentation3D {
     this.scenes[id] = group;
     this.scene.add(group);
 
-    const objDef = window.Presentation3D_Objects?.[id];
-    if (objDef && typeof objDef.build === "function") {
-      objDef.build(this, group);
-      this.refineSceneGeometry(group);
+    const buildIntoGroup = () => {
+      const objDef = window.Presentation3D_Objects?.[id];
+      if (objDef && typeof objDef.build === "function" && !group.userData._built) {
+        group.userData._built = true;
+        objDef.build(this, group);
+        this.refineSceneGeometry(group);
+        this._lastInteractMs = performance.now();
+        if (this.currentSceneId === id) {
+          group.visible = true;
+        }
+      }
+    };
+
+    if (window.Presentation3D_Objects?.[id]) {
+      buildIntoGroup();
+    } else {
+      const blockSrc = this.getBlockScriptForScene(id);
+      if (blockSrc && window.loadScriptOnce) {
+        window.loadScriptOnce(blockSrc).then(buildIntoGroup).catch(() => { });
+      }
     }
     return group;
   }
@@ -451,6 +505,11 @@ class Presentation3D {
   applyGroupOpacity(group, factor = 1) {
     if (!group) return;
     const clamped = Math.max(0, Math.min(1, factor));
+    // Evitar recorrer todo el árbol de meshes en cada frame si la opacidad no cambió
+    if (group.userData._lastOpacity !== undefined && Math.abs(group.userData._lastOpacity - clamped) < 0.002) {
+      return;
+    }
+    group.userData._lastOpacity = clamped;
     group.traverse((obj) => {
       if (!obj.material) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -466,76 +525,72 @@ class Presentation3D {
     });
   }
 
-  buildAllScenes() {
-    const activeIds = new Set();
+  buildInitialSceneOnly() {
     const slides = window.PRESENTACION_DATA?.slides;
-    if (Array.isArray(slides) && slides.length > 0) {
-      slides.forEach((s) => {
-        if (s?.escena3D) activeIds.add(s.escena3D);
-      });
-    }
-    if (activeIds.size === 0) {
-      for (let i = 1; i <= 25; i++) {
-        activeIds.add(`anim_${String(i).padStart(2, "0")}`);
-      }
-    }
+    let initialIdx = 0;
+    try {
+      const saved = parseInt(localStorage.getItem("sia_current_slide_index"), 10);
+      if (!isNaN(saved) && slides && saved >= 0 && saved < slides.length) initialIdx = saved;
+    } catch (_) { }
+    const firstId = slides?.[initialIdx]?.escena3D || slides?.[0]?.escena3D || "anim_01";
+    this.currentSceneId = firstId;
+    const group = this.ensureSceneBuilt(firstId);
+    group.visible = true;
+    this.touchSceneLRU(firstId);
 
-    const firstId = slides?.[0]?.escena3D || "anim_01";
-    activeIds.forEach((id) => {
-      const group = this.ensureSceneBuilt(id);
-      group.visible = id === firstId;
-    });
+    const firstCam = this.cameraTargets[firstId] || { pos: [2.3, 1.4, 6.8], lookAt: [1.4, 0.2, 0] };
+    this.targetCamPos.set(...firstCam.pos);
+    this.targetLookAt.set(...firstCam.lookAt);
+    this.currentCamPos.copy(this.targetCamPos);
+    this.currentLookAt.copy(this.targetLookAt);
   }
 
-  /**
-   * Precompila exhaustivamente los shaders, texturas y geometrías en la GPU
-   * de forma individual por escena activa, garantizando 0ms de stutter en primera transición.
-   */
-  precompileAllScenes() {
-    try {
-      const sceneIds = Object.keys(this.scenes);
+  touchSceneLRU(sceneId) {
+    if (!this.sceneLRU) this.sceneLRU = [];
+    this.sceneLRU = this.sceneLRU.filter((id) => id !== sceneId);
+    this.sceneLRU.push(sceneId);
+    this.pruneOldScenes();
+  }
 
-      // 1. Ocultar todas las escenas inicialmente
-      sceneIds.forEach((k) => {
-        this.scenes[k].visible = false;
-      });
-
-      // 2. Calentar y compilar cada escena activa individualmente
-      sceneIds.forEach((id) => {
-        const grp = this.scenes[id];
-        if (!grp) return;
-
-        grp.visible = true;
-
-        const camCfg = this.cameraTargets[id] || { pos: [2.3, 1.4, 6.8], lookAt: [1.4, 0.2, 0] };
-        this.camera.position.set(camCfg.pos[0], camCfg.pos[1], camCfg.pos[2]);
-        this.camera.lookAt(camCfg.lookAt[0], camCfg.lookAt[1], camCfg.lookAt[2]);
-        this.camera.updateMatrixWorld();
-
-        this.renderer.compile(this.scene, this.camera);
-        this.renderer.render(this.scene, this.camera);
-
-        grp.visible = false;
-      });
-
-      // 3. Restaurar escena canónica inicial
-      const firstId = window.PRESENTACION_DATA?.slides?.[0]?.escena3D || "anim_01";
-      this.currentSceneId = firstId;
-      if (this.scenes[firstId]) {
-        this.scenes[firstId].visible = true;
+  pruneOldScenes() {
+    const maxCached = this.maxCachedScenes || 4;
+    while (this.sceneLRU.length > maxCached) {
+      const oldestId = this.sceneLRU[0];
+      const grp = this.scenes[oldestId];
+      // No liberar la escena activa ni la que está saliendo en animación
+      if (oldestId === this.currentSceneId || grp === this.transitionState?.exitingGroup) {
+        this.sceneLRU.shift();
+        this.sceneLRU.push(oldestId);
+        break;
       }
-      const firstCam = this.cameraTargets[firstId] || { pos: [2.3, 1.4, 6.8], lookAt: [1.4, 0.2, 0] };
-      this.targetCamPos.set(...firstCam.pos);
-      this.targetLookAt.set(...firstCam.lookAt);
-      this.currentCamPos.copy(this.targetCamPos);
-      this.currentLookAt.copy(this.targetLookAt);
-      this.camera.position.copy(this.currentCamPos);
-      this.camera.lookAt(this.currentLookAt);
-      this.camera.updateMatrixWorld();
-      this.renderer.render(this.scene, this.camera);
-    } catch (err) {
-      console.warn("Warmup WebGL individual:", err);
+      this.sceneLRU.shift();
+      if (grp) {
+        this.disposeSceneGroup(grp);
+        this.scene.remove(grp);
+        delete this.scenes[oldestId];
+      }
     }
+  }
+
+  disposeSceneGroup(group) {
+    const sharedMats = new Set(this._matCache ? Object.values(this._matCache) : []);
+    group.traverse((obj) => {
+      if (obj.geometry && typeof obj.geometry.dispose === "function") {
+        obj.geometry.dispose();
+      }
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((mat) => {
+          if (!mat || sharedMats.has(mat)) return;
+          if (mat.map && mat.map.isCanvasTexture) {
+            mat.map.dispose();
+          }
+          if (typeof mat.dispose === "function") {
+            mat.dispose();
+          }
+        });
+      }
+    });
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -629,11 +684,23 @@ class Presentation3D {
     }
   }
 
+  /** Preconstruye silenciosamente la próxima escena en tiempo libre para 0ms de lag al avanzar */
+  prefetchScene(sceneId) {
+    if (!sceneId || this.scenes[sceneId]) return;
+    const grp = this.ensureSceneBuilt(sceneId);
+    if (grp && sceneId !== this.currentSceneId) {
+      grp.visible = false;
+    }
+    this.touchSceneLRU(sceneId);
+  }
+
   /* ═══════════════════════════════════════════════════════════════════════════
-     TRANSICIÓN CINEMATOGRÁFICA ENTRE FILMINAS (GSAP)
+     TRANSICIÓN CINEMATOGRÁFICA ENTRE FILMINAS (GSAP — ÁGIL Y FLUIDA)
      ═══════════════════════════════════════════════════════════════════════════ */
   switchScene(targetId, direction = 1) {
     this.ensureSceneBuilt(targetId);
+    this.touchSceneLRU(targetId);
+    this._lastInteractMs = performance.now();
     if (targetId === this.currentSceneId && this.scenes[targetId]?.visible) return;
 
     const oldId = this.currentSceneId;
@@ -680,9 +747,9 @@ class Presentation3D {
     this.resetUserControls();
 
     const isForward = direction >= 0;
-    const exitDuration = isRapid ? 0.22 : (isForward ? 0.92 : 0.70);
-    const enterDuration = isRapid ? 0.28 : 0.96;
-    const camDuration = isRapid ? 0.35 : 1.05;
+    const exitDuration = isRapid ? 0.16 : 0.34;
+    const enterDuration = isRapid ? 0.20 : 0.42;
+    const camDuration = isRapid ? 0.24 : 0.48;
 
     // 2. Interpolación de Cámara Cinemática al nuevo ángulo canónico
     const camTarget = this.cameraTargets[targetId] || { pos: [2.3, 1.4, 6.8], lookAt: [1.4, 0.2, 0] };
@@ -835,8 +902,20 @@ class Presentation3D {
   animate() {
     requestAnimationFrame(() => this.animate());
 
-    // Suspender renderizado GPU si la pestaña está oculta o minimizada
+    // 1. Suspender renderizado GPU si la pestaña está oculta, en modo Solo Texto o bajo un visor maximizado
     if (document.hidden) return;
+    if (this.canvas.classList.contains("dimmed")) return;
+    if (document.querySelector(".doc-modal.maximized, .svg-modal.maximized")) return;
+
+    // 2. FPS adaptativos: 60 FPS durante arrastre/transiciones, 28 FPS en reposo (reduce CPU/GPU >50%)
+    const nowMs = performance.now();
+    const isInteractive =
+      this.isDragging ||
+      Boolean(this.transitionState?.exitingGroup) ||
+      (nowMs - (this._lastInteractMs || 0)) < 1400;
+    const minFrameMs = isInteractive ? 15 : 35;
+    if ((nowMs - (this._lastRenderMs || 0)) < minFrameMs) return;
+    this._lastRenderMs = nowMs;
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.getElapsedTime();
