@@ -1614,107 +1614,53 @@ body.notes-open .slide-card {
 }
 
 .drawer-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
-  margin-bottom: 1.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.15rem;
+  padding: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
 }
 
 .drawer-tab {
   position: relative;
-  padding: 0.58rem 0.45rem;
+  flex: 1 1 auto;
+  padding: 0.44rem 0.72rem;
   text-align: center;
-  background: #fef3c7;
-  border: 1.5px solid #d97706;
-  color: #451a03;
-  border-radius: 10px;
-  font-family: var(--font-serif);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  border-radius: 8px;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
-  box-shadow: 0 3px 0 rgba(180, 83, 9, 0.28), 0 4px 10px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Paleta Mid-Century Pop años 60 para las 9 pestañas del Respaldo */
-.drawer-tab[data-tab="autores"] {
-  background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
-  border-color: #ca8a04;
-  color: #422006;
-  box-shadow: 0 3px 0 #b45309;
-}
-
-.drawer-tab[data-tab="normativa"] {
-  background: linear-gradient(180deg, #a5f3fc 0%, #67e8f9 100%);
-  border-color: #0891b2;
-  color: #083344;
-  box-shadow: 0 3px 0 #0e7490;
-}
-
-.drawer-tab[data-tab="objetivos"] {
-  background: linear-gradient(180deg, #fed7aa 0%, #fdba74 100%);
-  border-color: #ea580c;
-  color: #431407;
-  box-shadow: 0 3px 0 #c2410c;
-}
-
-.drawer-tab[data-tab="dimensiones"] {
-  background: linear-gradient(180deg, #d9f99d 0%, #bef264 100%);
-  border-color: #65a30d;
-  color: #1a2e05;
-  box-shadow: 0 3px 0 #4d7c0f;
-}
-
-.drawer-tab[data-tab="territorio"] {
-  background: linear-gradient(180deg, #fecdd3 0%, #fda4af 100%);
-  border-color: #e11d48;
-  color: #4c0519;
-  box-shadow: 0 3px 0 #be123c;
-}
-
-.drawer-tab[data-tab="faq"] {
-  background: linear-gradient(180deg, #e9d5ff 0%, #d8b4fe 100%);
-  border-color: #9333ea;
-  color: #2e1065;
-  box-shadow: 0 3px 0 #7e22ce;
-}
-
-.drawer-tab[data-tab="svgs"] {
-  background: linear-gradient(180deg, #bfdbfe 0%, #93c5fd 100%);
-  border-color: #2563eb;
-  color: #172554;
-  box-shadow: 0 3px 0 #1d4ed8;
-}
-
-.drawer-tab[data-tab="bibliografia"] {
-  background: linear-gradient(180deg, #a7f3d0 0%, #6ee7b7 100%);
-  border-color: #059669;
-  color: #022c22;
-  box-shadow: 0 3px 0 #047857;
-}
-
-.drawer-tab[data-tab="catedra"] {
-  background: linear-gradient(180deg, #fbcfe8 0%, #f9a8d4 100%);
-  border-color: #db2777;
-  color: #500724;
-  box-shadow: 0 3px 0 #be185d;
 }
 
 .drawer-tab:hover {
-  transform: translateY(-2px);
-  filter: saturate(1.12) brightness(1.02);
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 
 .drawer-tab.active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.35), 0 0 0 2.5px #0f172a;
-  font-weight: 800;
-  filter: saturate(1.18);
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18), inset 0 -2px 0 #d97706;
+}
+
+.drawer-tab:focus-visible {
+  outline: 2px solid #d97706;
+  outline-offset: 1px;
 }
 
 .drawer-content-box {
@@ -3991,41 +3937,45 @@ body.notes-open .slide-card {
 
 /* Material Cátedra en el Drawer */
 .catedra-header-box {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #ffffff;
-  padding: 1.1rem 1.3rem;
-  border-radius: 8px;
-  margin-bottom: 1.1rem;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 0.72rem 0.9rem;
+  border-radius: 10px;
+  margin-bottom: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #0f172a;
+  box-shadow: none;
 }
 
 .catedra-header-title {
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-size: 0.84rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #f8fafc;
+  letter-spacing: -0.01em;
+  color: #0f172a;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.4rem;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
 }
 
 .catedra-total-badge {
-  background: var(--gold-main);
-  color: #ffffff;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 0.15rem 0.5rem;
-  border-radius: 12px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.67rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .catedra-header-desc {
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: #cbd5e1;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #64748b;
   margin: 0;
 }
 
@@ -4033,144 +3983,146 @@ body.notes-open .slide-card {
   position: relative;
   display: flex;
   align-items: center;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.65rem;
 }
 
 .catedra-search-icon {
   position: absolute;
-  left: 0.85rem;
+  left: 0.75rem;
   color: #94a3b8;
   pointer-events: none;
 }
 
 .catedra-search-input {
   width: 100%;
-  padding: 0.65rem 2.2rem 0.65rem 2.4rem;
-  background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  color: var(--oxford-blue);
-  font-family: var(--font-sans);
-  transition: all 0.2s ease;
+  padding: 0.52rem 2rem 0.52rem 2.2rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  font-size: 0.79rem;
+  color: #0f172a;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .catedra-search-input:focus {
   outline: none;
-  border-color: var(--gold-main);
-  box-shadow: 0 0 0 3px rgba(180, 131, 36, 0.15);
+  background: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
 }
 
 .catedra-search-clear {
   position: absolute;
-  right: 0.7rem;
+  right: 0.55rem;
   background: transparent;
   border: none;
   color: #94a3b8;
   cursor: pointer;
-  font-size: 0.95rem;
-  padding: 0.2rem 0.4rem;
+  font-size: 0.85rem;
+  padding: 0.15rem 0.35rem;
   border-radius: 4px;
   display: none;
 }
 
 .catedra-search-clear:hover {
-  color: var(--oxford-blue);
+  color: #0f172a;
 }
 
 .catedra-filter-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.1rem;
+  gap: 0.32rem;
+  margin-bottom: 0.75rem;
 }
 
 .catedra-pill {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   color: #475569;
-  padding: 0.35rem 0.65rem;
-  border-radius: 20px;
-  font-size: 0.74rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.71rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.28rem;
 }
 
 .catedra-pill:hover {
-  background: #e2e8f0;
-  color: var(--oxford-blue);
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 
 .catedra-pill.active {
-  background: var(--oxford-blue);
-  border-color: var(--oxford-blue);
+  background: #0f172a;
+  border-color: #0f172a;
   color: #ffffff;
 }
 
 .catedra-pill-count {
-  font-size: 0.68rem;
-  opacity: 0.85;
+  font-size: 0.66rem;
+  opacity: 0.78;
 }
 
 .catedra-results-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: #64748b;
-  margin-bottom: 0.75rem;
-  padding: 0 0.2rem;
+  margin-bottom: 0.55rem;
+  padding: 0 0.15rem;
 }
 
 .catedra-docs-list {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .catedra-doc-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-left: 3px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0.95rem 1.1rem;
-  transition: all 0.2s ease;
+  border-radius: 10px;
+  padding: 0.68rem 0.8rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .catedra-doc-card:hover {
-  border-color: var(--gold-main);
-  border-left-color: var(--gold-main);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-  transform: translateY(-1px);
+  border-color: #cbd5e1;
+  background: #fcfdff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
 }
 
 .catedra-doc-card.pdf {
-  border-left-color: #ef4444;
+  border-left-color: #dc2626;
 }
 
 .catedra-doc-card.docx,
 .catedra-doc-card.doc {
-  border-left-color: #0284c7;
+  border-left-color: #2563eb;
 }
 
 .catedra-doc-header {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
 .catedra-card-icon {
-  font-size: 1.35rem;
+  font-size: 1.05rem;
   line-height: 1;
   flex-shrink: 0;
-  margin-top: 0.1rem;
+  margin-top: 0.12rem;
+  opacity: 0.9;
 }
 
 .catedra-card-main {
@@ -4179,103 +4131,106 @@ body.notes-open .slide-card {
 }
 
 .catedra-doc-title {
-  font-family: var(--font-serif);
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--oxford-blue);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: #0f172a;
   line-height: 1.35;
-  margin: 0 0 0.35rem 0;
+  margin: 0 0 0.3rem 0;
   word-break: break-word;
+  text-transform: none;
+  font-variant: normal;
 }
 
 .catedra-doc-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .catedra-meta-tag {
-  font-size: 0.68rem;
-  padding: 0.12rem 0.45rem;
-  border-radius: 3px;
+  font-size: 0.67rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 5px;
   background: #f1f5f9;
   color: #475569;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .catedra-meta-tag.cat {
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid #7dd3fc;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
   font-weight: 600;
 }
 
 .catedra-meta-tag.sub {
-  background: #f1f5f9;
-  color: #334155;
+  background: #f8fafc;
+  color: #64748b;
   border: 1px solid #e2e8f0;
 }
 
 .catedra-meta-tag.size {
-  background: #f8fafc;
-  color: #475569;
-  font-family: monospace;
+  background: transparent;
+  color: #94a3b8;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  padding-left: 0.15rem;
 }
 
 .catedra-doc-card.active-doc {
-  background: linear-gradient(135deg, #f0f7ff 0%, #e6f2fc 100%) !important;
-  border-color: #186098 !important;
-  box-shadow: 0 6px 18px rgba(24, 96, 152, 0.16), 0 0 0 2px rgba(24, 96, 152, 0.14) !important;
+  background: #f8fafc !important;
+  border-color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.09) !important;
 }
 
 .catedra-doc-actions {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid #f1f5f9;
 }
 
 .btn-catedra-read {
-  flex: 1;
-  background: linear-gradient(135deg, #1d74bc 0%, #186098 100%);
-  border: 1px solid #145384;
+  background: #0f172a;
+  border: 1px solid #0f172a;
   color: #ffffff;
-  padding: 0.48rem 0.72rem;
-  border-radius: 6px;
-  font-size: 0.77rem;
-  font-weight: 700;
+  padding: 0.34rem 0.75rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(24, 96, 152, 0.22);
-  transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease;
-  font-family: var(--font-sans);
+  box-shadow: none;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+  font-family: var(--font-sans, system-ui, sans-serif);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.38rem;
+  gap: 0.32rem;
 }
 
 .btn-catedra-read:hover {
-  background: linear-gradient(135deg, #2282d1 0%, #1b6cae 100%);
-  box-shadow: 0 5px 14px rgba(24, 96, 152, 0.32);
-  transform: translateY(-1px);
+  background: #1e293b;
   color: #ffffff;
 }
 
 .catedra-doc-card.active-doc .btn-catedra-read {
-  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-  border-color: #0369a1;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.30);
+  background: #d97706;
+  border-color: #d97706;
+  box-shadow: none;
 }
 
 .btn-catedra-ext {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #186098;
-  padding: 0.48rem 0.68rem;
-  border-radius: 6px;
-  font-size: 0.74rem;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  padding: 0.34rem 0.62rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
   font-weight: 600;
   text-decoration: none;
   display: inline-flex;
@@ -4285,9 +4240,9 @@ body.notes-open .slide-card {
 }
 
 .btn-catedra-ext:hover {
-  background: #eff6ff;
-  border-color: #186098;
-  color: #114772;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 
 @media (max-width: 768px) {

@@ -130,6 +130,8 @@ class PresentationApp {
     const files = [
       "data/presentacion/respaldo_fichas.js?v=10.3",
       "data/presentacion/respaldo_bibliografia.js?v=10.3",
+      "data/catedra/normativa.js?v=10.1",
+      "data/catedra/estado_del_arte.js?v=10.1",
       "data/catedra/unidades_1_2.js?v=10.1",
       "data/catedra/unidades_3_4.js?v=10.1",
       "data/catedra/tfg_reglamentacion.js?v=10.1",
@@ -142,7 +144,11 @@ class PresentationApp {
         bibliografia: P.bibliografia || []
       });
       const C = window.CATEDRA_PARTS || {};
+      this.normativaData = C.normativa || [];
+      this.estadoArteData = C.estadoDelArte || [];
       window.CATEDRA_MATERIAL_DATA = [].concat(
+        C.normativa || [],
+        C.estadoDelArte || [],
         C.unidades12 || [],
         C.unidades34 || [],
         C.tfg || [],
@@ -1764,7 +1770,8 @@ class PresentationApp {
   }
 
   populateDrawerContent() {
-    this.renderDrawerTab("autores");
+    const activeTab = document.querySelector(".drawer-tab.active")?.dataset.tab || "objetivos";
+    this.renderDrawerTab(activeTab);
   }
 
   renderDrawerTab(tabType) {
@@ -1782,13 +1789,30 @@ class PresentationApp {
         this.drawerContent.appendChild(card);
       });
     } else if (tabType === "normativa" && f.normativa) {
-      f.normativa.forEach((item) => {
+      const normDocs = this.normativaData || (window.CATEDRA_PARTS && window.CATEDRA_PARTS.normativa) || [];
+      f.normativa.forEach((item, idx) => {
+        const doc = normDocs[idx];
         const card = document.createElement("div");
         card.className = "ref-card";
         card.innerHTML = `
           <h4>📜 ${item.norma}</h4>
           <p>${item.descripcion}</p>
+          ${doc ? `
+            <div class="catedra-doc-actions" style="margin-top: 0.65rem;">
+              <button class="btn-catedra-read" title="Abrir norma en el visor interactivo">
+                👁️ ${doc.ext === ".pdf" ? "Ver PDF" : "Ver Norma"}
+              </button>
+              <a class="btn-catedra-ext" href="${encodeURI(doc.ruta)}" target="_blank" title="Abrir en pestaña nueva">
+                ↗ Pestaña
+              </a>
+            </div>
+          ` : ""}
         `;
+        if (doc) {
+          card.querySelector(".btn-catedra-read").addEventListener("click", () => {
+            this.openDocModal(doc);
+          });
+        }
         this.drawerContent.appendChild(card);
       });
     } else if (tabType === "objetivos" && (f.objetivos || f.matrizObjetivos)) {
@@ -1851,6 +1875,8 @@ class PresentationApp {
       });
     } else if (tabType === "catedra") {
       this.renderCatedraMaterialTab();
+    } else if (tabType === "estado_arte") {
+      this.renderEstadoArteTab();
     } else if (tabType === "bibliografia" && f.bibliografia) {
       const uniqueCount = new Set(f.bibliografia.map((item) => item.fuenteId || item.cita)).size;
       const summary = document.createElement("div");
@@ -2074,6 +2100,8 @@ class PresentationApp {
     // 3. Pastillas de filtrado por Unidad y Área
     const categories = [
       { id: "all", label: "Todos", count: this.catedraData.length },
+      { id: "normativa", label: "Normativa", count: this.catedraData.filter(d => d.categoriaSlug === 'normativa').length },
+      { id: "estado_arte", label: "Estado del Arte", count: this.catedraData.filter(d => d.categoriaSlug === 'estado_arte').length },
       { id: "trabajo_final", label: "Trabajo Final (TFG)", count: this.catedraData.filter(d => d.categoriaSlug === 'trabajo_final').length },
       { id: "u1", label: "Unidad I", count: this.catedraData.filter(d => d.categoriaSlug === 'u1').length },
       { id: "u2", label: "Unidad II", count: this.catedraData.filter(d => d.categoriaSlug === 'u2').length },
@@ -2178,6 +2206,180 @@ class PresentationApp {
         <div class="catedra-doc-actions">
           <button class="btn-catedra-read" title="Abrir en el visor interactivo de la defensa">
             👁️ Ver Documento
+          </button>
+          <a class="btn-catedra-ext" href="${encodeURI(doc.ruta)}" target="_blank" title="Abrir en pestaña nueva">
+            ↗ Pestaña
+          </a>
+        </div>
+      `;
+
+      card.dataset.docRuta = doc.ruta;
+      if (this.activeDocRuta && this.activeDocRuta === doc.ruta) {
+        card.classList.add("active-doc");
+      }
+
+      card.querySelector(".btn-catedra-read").addEventListener("click", () => {
+        this.openDocModal(doc);
+      });
+
+      listContainer.appendChild(card);
+    });
+  }
+
+  // ─── SECCIÓN DEDICADA: ESTADO DEL ARTE (CON VISOR PDF INTEGRADO) ────────
+  renderEstadoArteTab() {
+    this.drawerContent.innerHTML = "";
+
+    if (!this.estadoArteData || this.estadoArteData.length === 0) {
+      this.estadoArteData = (window.CATEDRA_PARTS && window.CATEDRA_PARTS.estadoDelArte) || [];
+    }
+    if (!this.currentEstadoArteFilter) {
+      this.currentEstadoArteFilter = "all";
+    }
+
+    const pdfCount = this.estadoArteData.filter((d) => d.ext === ".pdf").length;
+
+    const headerBox = document.createElement("div");
+    headerBox.className = "catedra-header-box";
+    headerBox.innerHTML = `
+      <div class="catedra-header-title">
+        <span>🧭 Estado del Arte — Antecedentes</span>
+        <span class="catedra-total-badge">${pdfCount} PDFs • ${this.estadoArteData.length} Docs</span>
+      </div>
+      <p class="catedra-header-desc">
+        Corpus de antecedentes internacionales, nacionales y regionales/locales (UNCo - CURZAS) con visor PDF integrado y fichas de enlace para consulta inmediata.
+      </p>
+    `;
+    this.drawerContent.appendChild(headerBox);
+
+    const searchWrapper = document.createElement("div");
+    searchWrapper.className = "catedra-search-wrapper";
+    searchWrapper.innerHTML = `
+      <svg class="catedra-search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="8.5" cy="8.5" r="5"/>
+        <path d="M17.5 17.5l-3.8-3.8"/>
+      </svg>
+      <input type="search" class="catedra-search-input" id="estado-arte-search-input" placeholder="Buscar por autor, año, norma (ej: Sifuentes, Marquina, 0988, 196)...">
+      <button class="catedra-search-clear" id="estado-arte-search-clear" title="Borrar búsqueda">✕</button>
+    `;
+    this.drawerContent.appendChild(searchWrapper);
+
+    const searchInput = searchWrapper.querySelector("#estado-arte-search-input");
+    const searchClear = searchWrapper.querySelector("#estado-arte-search-clear");
+    searchInput.value = this.currentEstadoArteSearch || "";
+    if (this.currentEstadoArteSearch) {
+      searchClear.style.display = "block";
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      this.currentEstadoArteSearch = e.target.value.trim().toLowerCase();
+      searchClear.style.display = this.currentEstadoArteSearch ? "block" : "none";
+      this.updateEstadoArteList();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      this.currentEstadoArteSearch = "";
+      searchClear.style.display = "none";
+      this.updateEstadoArteList();
+      searchInput.focus();
+    });
+
+    const niveles = [
+      { id: "all", label: "Todos", count: this.estadoArteData.length },
+      { id: "pdf", label: "Solo PDFs", count: pdfCount },
+      { id: "internacional", label: "Internacional", count: this.estadoArteData.filter((d) => d.nivelSlug === "internacional").length },
+      { id: "nacional", label: "Nacional", count: this.estadoArteData.filter((d) => d.nivelSlug === "nacional").length },
+      { id: "regional", label: "Regional y Local", count: this.estadoArteData.filter((d) => d.nivelSlug === "regional").length },
+      { id: "indice", label: "Índice", count: this.estadoArteData.filter((d) => d.nivelSlug === "indice").length }
+    ];
+
+    const pillsWrapper = document.createElement("div");
+    pillsWrapper.className = "catedra-filter-pills";
+    niveles.forEach((niv) => {
+      const btn = document.createElement("button");
+      btn.className = `catedra-pill ${this.currentEstadoArteFilter === niv.id ? "active" : ""}`;
+      btn.dataset.nivel = niv.id;
+      btn.innerHTML = `${niv.label} <span class="catedra-pill-count">(${niv.count})</span>`;
+      btn.addEventListener("click", () => {
+        pillsWrapper.querySelectorAll(".catedra-pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        this.currentEstadoArteFilter = niv.id;
+        this.updateEstadoArteList();
+      });
+      pillsWrapper.appendChild(btn);
+    });
+    this.drawerContent.appendChild(pillsWrapper);
+
+    const resultsInfo = document.createElement("div");
+    resultsInfo.className = "catedra-results-info";
+    resultsInfo.id = "estado-arte-results-info";
+    this.drawerContent.appendChild(resultsInfo);
+
+    const listContainer = document.createElement("div");
+    listContainer.className = "catedra-docs-list";
+    listContainer.id = "estado-arte-docs-list";
+    this.drawerContent.appendChild(listContainer);
+
+    this.updateEstadoArteList();
+  }
+
+  updateEstadoArteList() {
+    const listContainer = document.getElementById("estado-arte-docs-list");
+    const resultsInfo = document.getElementById("estado-arte-results-info");
+    if (!listContainer || !resultsInfo) return;
+
+    listContainer.innerHTML = "";
+
+    const filtered = this.estadoArteData.filter((doc) => {
+      if (this.currentEstadoArteFilter === "pdf") {
+        if (doc.ext.toLowerCase() !== ".pdf") return false;
+      } else if (this.currentEstadoArteFilter !== "all" && doc.nivelSlug !== this.currentEstadoArteFilter) {
+        return false;
+      }
+      if (this.currentEstadoArteSearch) {
+        const text = `${doc.titulo} ${doc.nombre} ${doc.nivelLabel} ${doc.subseccion}`.toLowerCase();
+        if (!text.includes(this.currentEstadoArteSearch)) return false;
+      }
+      return true;
+    });
+
+    resultsInfo.innerHTML = `
+      <span>Mostrando <strong>${filtered.length}</strong> de ${this.estadoArteData.length} documentos</span>
+      <span>${this.currentEstadoArteFilter !== "all" ? "Filtro activo" : "Estado del Arte completo"}</span>
+    `;
+
+    if (filtered.length === 0) {
+      listContainer.innerHTML = `
+        <div style="text-align: center; padding: 2.5rem 1rem; color: #64748b; background: #f8fafc; border-radius: 6px; border: 1px dashed #cbd5e1;">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔍</div>
+          <p style="font-size: 0.9rem; font-weight: 600; color: var(--oxford-blue); margin-bottom: 0.25rem;">No se encontraron antecedentes</p>
+          <p style="font-size: 0.78rem;">Probá buscando con otros términos o seleccionando otro nivel.</p>
+        </div>
+      `;
+      return;
+    }
+
+    filtered.forEach((doc) => {
+      const ext = doc.ext.replace(".", "").toLowerCase();
+      const icon = ext === "pdf" ? "📕" : "📘";
+
+      const card = document.createElement("div");
+      card.className = `catedra-doc-card ${ext}`;
+      card.innerHTML = `
+        <div class="catedra-doc-header">
+          <div class="catedra-card-icon">${icon}</div>
+          <div class="catedra-card-main">
+            <h4 class="catedra-doc-title" title="${doc.nombre}">${doc.titulo}</h4>
+            <div class="catedra-doc-meta">
+              <span class="catedra-meta-tag cat">${doc.nivelLabel || doc.subseccion}</span>
+              <span class="catedra-meta-tag size">${doc.tamano}</span>
+            </div>
+          </div>
+        </div>
+        <div class="catedra-doc-actions">
+          <button class="btn-catedra-read" title="Abrir en el visor interactivo de la defensa">
+            👁️ ${ext === "pdf" ? "Ver PDF" : "Ver Documento"}
           </button>
           <a class="btn-catedra-ext" href="${encodeURI(doc.ruta)}" target="_blank" title="Abrir en pestaña nueva">
             ↗ Pestaña

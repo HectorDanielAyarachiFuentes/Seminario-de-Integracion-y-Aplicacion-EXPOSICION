@@ -5,6 +5,8 @@
 (function () {
   const C = window.CATEDRA_PARTS || {};
   window.CATEDRA_MATERIAL_DATA = [].concat(
+    C.normativa || [],
+    C.estadoDelArte || [],
     C.unidades12 || [],
     C.unidades34 || [],
     C.tfg || [],
