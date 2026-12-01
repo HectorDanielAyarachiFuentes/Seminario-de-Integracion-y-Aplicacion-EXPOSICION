@@ -203,7 +203,7 @@ Siguiendo las pautas del SIA, el objeto de estudio se delimita en cuatro dimensi
 En el marco de la gestión pública [@longo2006; @matus1993], la factibilidad representa el grado de adecuación y compatibilidad real entre una innovación propuesta y las condiciones contextuales donde pretende operar. En el CURZAS-UNCo, esta evaluación preliminar abarca cinco dimensiones analíticas:
 
 1. *Factibilidad normativa y estatutaria:* Compatibilidad con el Estatuto UNCo, el Reglamento de Carrera Docente y el Convenio Colectivo de Trabajo Docente (Decreto N° 1246/2015), asegurando la no sumatividad y la preservación de la estabilidad laboral.
-2. *Factibilidad técnica e instrumental:* Disponibilidad de plataformas digitales institucionales (Moodle, SIU-Guaraní) e instrumentos breves capaces de procesar la retroalimentación multiactoral resguardando rigurosamente el anonimato técnico.
+2. *Factibilidad técnica e instrumental:* Disponibilidad de plataformas digitales institucionales (PEDCO, SIU-Guaraní o Google Drive) e instrumentos breves capaces de procesar la retroalimentación multiactoral resguardando rigurosamente el anonimato técnico.
 3. *Factibilidad organizacional y procedimental:* Capacidad de gestión del Departamento para canalizar los diagnósticos hacia el Programa Anual de Capacitación Docente (Art. 76 del Estatuto) sin sobrecargar los circuitos administrativos.
 4. *Factibilidad cultural y actitudinal:* Clima de confianza institucional y disposición de docentes y estudiantes ante la coevaluación y la autorreflexión pedagógica.
 5. *Factibilidad de gobernanza multinivel:* Viabilidad política para deliberar y consensuar la propuesta en los órganos colegiados de gobierno y con la representación gremial docente (ADUNC).
@@ -243,9 +243,9 @@ La investigación se justifica en tres planos complementarios. Cada uno de ellos
 | Nivel de Objetivo | Dimensión Analítica | Subsistema de RR.HH. (Longo, 2006) | Fuentes e Instrumentos Previstos |
 | :--- | :--- | :--- | :--- |
 | **General** | **Factibilidad integral:** Análisis de las condiciones normativas, técnicas, organizacionales, culturales y de gobernanza para la retroalimentación 360°. | **Gestión del rendimiento** (*Evaluación formativa y desarrollo continuo*) | Comunidad académica del Departamento de Administración Pública (CURZAS-UNCo). |
-| **Específico 1** | **Dimensión normativa-institucional:** Relevamiento de ordenanzas, reglamentos de carrera docente y prácticas efectivas de evaluación. | **Gestión del rendimiento y Organización del trabajo** (*Perfiles y funciones docentes según Estatuto y Ord. 0910/1997*) | Estatuto UNCo (Ord. CS N° 0988/2025), Ord. CS N° 0910/1997, CCT Docente (Decreto N° 1246/2015), modelos de informes anuales de cátedra, encuestas en SIU-Guaraní y planes ejecutados de capacitación. *Fichas documentales y entrevistas a actores clave.* |
+| **Específico 1** | **Dimensión normativa y organizacional:** Relevamiento de ordenanzas, reglamentos de carrera docente, circuitos administrativos y prácticas efectivas de evaluación. | **Gestión del rendimiento y Organización del trabajo** (*Perfiles y funciones docentes según Estatuto y Ord. 0910/1997*) | Estatuto UNCo (Ord. CS N° 0988/2025), Ord. CS N° 0910/1997, CCT Docente (Decreto N° 1246/2015), modelos de informes anuales de cátedra, encuestas en SIU-Guaraní y planes ejecutados de capacitación. *Fichas documentales y entrevistas a actores clave.* |
 | **Específico 2** | **Dimensión intersubjetiva-cultural:** Exploración de percepciones, disposiciones y expectativas ante la autoevaluación y la mirada de pares y estudiantes. | **Gestión de las relaciones humanas y sociales** (*Clima laboral, confianza intersubjetiva y diálogo institucional*) | Docentes, estudiantes y autoridades del Departamento. *Entrevistas y cuestionarios.* |
-| **Específico 3** | **Dimensión de gobernanza multinivel:** Identificación de condicionantes de cogobierno, acuerdos paritarios y resguardos técnicos de confidencialidad. | **Gestión del empleo y Gestión de las relaciones humanas y sociales** (*Condiciones de trabajo, estabilidad y negociación paritaria*) | Representantes docentes y paritarios gremiales (ADUNC). *Entrevistas temáticas y actas de cogobierno.* |
+| **Específico 3** | **Dimensión de gobernanza multinivel y técnica-instrumental:** Identificación de condicionantes de cogobierno, acuerdos paritarios, plataformas disponibles y resguardos técnicos de confidencialidad. | **Gestión del empleo y Gestión de las relaciones humanas y sociales** (*Condiciones de trabajo, estabilidad y negociación paritaria*) | Representantes docentes y paritarios gremiales (ADUNC). *Entrevistas temáticas y actas de cogobierno.* |
 | **Específico 4** | **Dimensión propositiva-orientativa:** Elaboración de lineamientos para una eventual aplicación formativa adaptada al caso. | **Gestión del desarrollo** (*Capacitación continua y articulación con el Art. 76 del Estatuto*) | Síntesis analítica del proyecto articulada con las demandas diagnosticadas. *Propuesta de lineamientos.* |
 
 *Nota.* Elaboración propia a partir de Longo (2006) y la normativa del CURZAS-UNCo.
@@ -318,7 +318,7 @@ A partir de una propuesta analítica propia fundamentada en los aportes de @agui
 Al interior de esta trama convergen los aportes conceptuales de Carlos Matus y Oscar Oszlak. Ambos autores proveen categorías analíticas fundamentales para ponderar la viabilidad política y las capacidades estatales requeridas en procesos de innovación pública:
 
 * *Carlos Matus y la viabilidad en arenas de poder compartido:* Desde la Planificación Estratégica Situacional, @matus1993 demuestra que en organizaciones complejas ningún actor concentra el monopolio del poder decisional. En el CURZAS, un modelo de retroalimentación solo es viable si se construye sobre variables de control compartido, concertando con la representación docente reglas claras de voluntariedad, confidencialidad y desvinculación de los jurados de permanencia sumativa.
-* *Oscar Oszlak y las capacidades estatales en la era digital:* @oszlak2020 fundamenta que las plataformas digitales institucionales (Moodle y SIU-Guaraní) deben ponerse al servicio del desarrollo de capacidades de gestión de personas [@longo2006], evitando la fiscalización tecno-burocrática y garantizando el procesamiento anónimo de información para nutrir la capacitación continua.
+* *Oscar Oszlak y las capacidades estatales en la era digital:* @oszlak2020 fundamenta que las plataformas digitales institucionales (PEDCO y SIU-Guaraní) deben ponerse al servicio del desarrollo de capacidades de gestión de personas [@longo2006], evitando la fiscalización tecno-burocrática y garantizando el procesamiento anónimo de información para nutrir la capacitación continua.
 
 ### Precisión Categorial: "Claustro" frente a "Actores Situados"
 
@@ -466,7 +466,7 @@ Se articulan tres técnicas complementarias:
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Normativa y Estatutaria** | Compatibilidad jurídica | Adecuación al Estatuto UNCo, Carrera Docente y CCT Docente (Decreto N° 1246/2015). | • Articulación con informes anuales y evaluaciones cuatrienales.<br>• Preservación de la estabilidad y libertad de cátedra. | Estatuto UNCo, Ord. CS N° 0910/1997 y CCT.<br>*Ficha de análisis documental.* |
 | | No sumatividad estatutaria | Resguardo de que el dispositivo carezca de consecuencias punitivas o contractuales. | • Cláusula de destino formativo exclusivo.<br>• Desvinculación de jurados de permanencia. | Normativa de carrera y actas paritarias.<br>*Ficha documental y entrevista gremial.* |
-| **2. Técnica e Instrumental** | Plataforma y usabilidad | Accesibilidad de plataformas institucionales (Moodle/SIU) para formularios estructurados. | • Disponibilidad de servidores en Viedma y Nodos.<br>• Tiempo de respuesta menor a 15 minutos. | Personal informático y usuarios.<br>*Ficha técnica y sondeo exploratorio.* |
+| **2. Técnica e Instrumental** | Plataforma y usabilidad | Accesibilidad de plataformas institucionales (PEDCO/SIU o Google Drive) para formularios estructurados. | • Disponibilidad de servidores en Viedma y Nodos.<br>• Tiempo de respuesta menor a 15 minutos. | Personal informático y usuarios.<br>*Ficha técnica y sondeo exploratorio.* |
 | | Confidencialidad y reserva de identidad | Salvaguardas del estudio y criterios ético-técnicos para el modelo futuro. | *Protocolos de la investigación:*<br>• Anonimización en origen (tokens sin IP) en sondeos.<br>• Seudonimización alfanumérica y atribución funcional agregada en entrevistas.<br>*Criterios para el diseño del modelo 360° futuro:*<br>• Custodia técnica neutral externa a la Dirección.<br>• Umbral mínimo de reportes por curso ($n \ge 5$). | Plataforma digital, prueba piloto y protocolos éticos.<br>*Auditoría técnica y matriz de resguardo.* |
 | | Mitigación de fatiga | Criterios de brevedad para evitar sobrecarga en asignaturas compartidas. | • Límite estricto de reactivos (hasta 15 ítems).<br>• Frecuencia diagnóstica anual. | Respondientes en prueba piloto.<br>*Cuestionario exploratorio.* |
 
@@ -574,7 +574,7 @@ La investigación no requiere financiamiento institucional ni subsidios externos
 ### Recursos Técnicos y Materiales
 
 * Computadora personal con copias de seguridad sincronizadas en la nube.
-* Acceso institucional a plataformas virtuales del CURZAS (Campus Moodle y SIU-Guaraní).
+* Acceso institucional a plataformas virtuales del CURZAS (Campus PEDCO y SIU-Guaraní).
 * Entorno de redacción *Docs-as-Code* (Quarto, Typst, Pandoc) con estándares de formato APA 7ma Edición.
 
 ### Viabilidad Institucional y Acceso al Campo
@@ -622,7 +622,7 @@ De acuerdo con las condiciones institucionales y de acceso a fuentes señaladas 
 
 1. *Experiencia con la evaluación actual:* En base a su trayectoria, ¿cómo describe su experiencia con las encuestas de evaluación docente que se completan en SIU-Guaraní al término de cada cursada? ¿Percibe que sus opiniones inciden efectivamente en cambios o mejoras en la enseñanza?
 2. *Condiciones para la participación:* ¿Qué condiciones considera necesarias para que una retroalimentación estudiantil sea sincera y constructiva? ¿Qué aspectos de la enseñanza (ej. claridad didáctica, acompañamiento tutorial virtual en Nodos, criterios de evaluación y devoluciones) considera más relevantes de incorporar?
-3. *Confianza en el anonimato digital:* Al responder encuestas en plataformas universitarias (SIU o Moodle), ¿sienten plena seguridad sobre la reserva de su identidad o perciben temores a posibles consecuencias académicas?
+3. *Confianza en el anonimato digital:* Al responder encuestas en plataformas universitarias (PEDCO, SIU o Google Drive), ¿sienten plena seguridad sobre la reserva de su identidad o perciben temores a posibles consecuencias académicas?
 4. *Fatiga de respuesta y devolución pedagógica:* ¿Qué factores desmotivan la participación en encuestas al cierre de cursada y de qué manera una devolución institucional de los resultados incentivaría un mayor compromiso estudiantil?
 
 {{< pagebreak >}}
@@ -640,7 +640,7 @@ De acuerdo con las condiciones institucionales y de acceso a fuentes señaladas 
 |:----:|:----------------------------------------------------------|:---:|:---:|:---:|:---:|:---:|:--------:|
 | 1 | La evaluación docente debería orientarse prioritariamente a la retroalimentación formativa y no al control formal. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 2 | Los reportes de retroalimentación docente no deben utilizarse con consecuencias de permanencia laboral. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 3 | Las plataformas institucionales (Moodle/SIU) son adecuadas para administrar cuestionarios confidenciales. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 3 | Las plataformas institucionales (PEDCO/SIU) son adecuadas para administrar cuestionarios confidenciales. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 4 | Desconfío de que los sistemas informáticos del CURZAS puedan garantizar la reserva técnica de las respuestas. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 5 | La administración de cuestionarios breves no generaría una sobrecarga en las tareas habituales de cátedra. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 6 | La incorporación de un dispositivo evaluativo adicional aumentaría innecesariamente la sobrecarga de trabajo del Departamento. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
@@ -671,7 +671,7 @@ De acuerdo con las condiciones institucionales y de acceso a fuentes señaladas 
 | N° | Reactivo Adaptado para Estudiantes | 1 | 2 | 3 | 4 | 5 | NS/NC |
 |:----:|:----------------------------------------------------------|:---:|:---:|:---:|:---:|:---:|:--------:|
 | 1 | La evaluación docente debería orientarse a la mejora de la enseñanza y no a un mero control formal. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 2 | Las plataformas institucionales (Moodle/SIU) resultan accesibles para responder consultas pedagógicas. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 2 | Las plataformas institucionales (PEDCO/SIU) resultan accesibles para responder consultas pedagógicas. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 3 | Desconfío de que el sistema informático de la universidad garantice la reserva de mis respuestas. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 4 | Los cuestionarios evaluativos habituales resultan extensos y desmotivan la participación estudiantil. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 5 | Los estudiantes contamos con criterio para opinar con seriedad sobre el acompañamiento pedagógico recibido. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
