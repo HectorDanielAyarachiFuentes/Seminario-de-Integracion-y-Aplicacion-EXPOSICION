@@ -309,11 +309,14 @@ class Presentation3D {
     if (w > 1024) {
       const offsetX = isNotesOpen ? -w * 0.08 : -w * 0.18;
       this.camera.setViewOffset(w, h, offsetX, 0, w, h);
-    } else if (w > 768) {
-      const offsetX = isNotesOpen ? -w * 0.04 : -w * 0.10;
-      this.camera.setViewOffset(w, h, offsetX, 0, w, h);
+    } else if (w > 640) {
+      // Tablet (641px–1024px): escultura centrada horizontalmente en la mitad superior (escenario dividido)
+      const offsetY = Math.round(h * 0.22);
+      this.camera.setViewOffset(w, h, 0, offsetY, w, h);
     } else {
-      this.camera.clearViewOffset();
+      // Celular (≤640px): escultura centrada en la franja superior sobre la tarjeta editorial
+      const offsetY = Math.round(h * 0.27);
+      this.camera.setViewOffset(w, h, 0, offsetY, w, h);
     }
   }
 
@@ -337,10 +340,11 @@ class Presentation3D {
     let targetOffsetY = 0;
 
     if (mode === "object") {
+      const w = window.innerWidth;
       targetOffsetX = 0;
-      targetScale = 1.52;
+      targetScale = w <= 640 ? 1.18 : (w <= 1024 ? 1.35 : 1.52);
       targetObjectBlend = 1;
-      targetOffsetY = 0.18;
+      targetOffsetY = w <= 1024 ? 0.08 : 0.18;
     } else if (mode === "text") {
       targetOffsetX = 4.0; // Desplazar fuera del viewport
       targetScale = 0.01;  // Reducir a 0 para que no asome detrás de la filmina
@@ -980,12 +984,17 @@ class Presentation3D {
     }
 
     // 4. Aplicar rotación orbital y desplazamiento interactivo a la escultura 3D activa
+    const viewportW = window.innerWidth;
+    const isStackedViewport = viewportW <= 1024;
     const centerOffset = this.focusAnim?.centerXOffset || 0;
-    const objectBlend = this.focusAnim?.objectBlend || 0;
+    const objectBlend = isStackedViewport ? 1 : (this.focusAnim?.objectBlend || 0);
     const focusOffsetY = this.focusAnim?.offsetY || 0;
     const scaleMult = this.focusAnim?.scaleMultiplier || 1.0;
     const basePosX = (this.baseGroupX !== undefined) ? this.baseGroupX : 1.85;
-    const baseScaleMult = (this.baseGroupScale !== undefined) ? this.baseGroupScale : 0.72;
+    const responsiveScaleAdj = (this.focusMode === "default")
+      ? (viewportW <= 640 ? 0.78 : (viewportW <= 1024 ? 0.94 : 1.0))
+      : 1.0;
+    const baseScaleMult = ((this.baseGroupScale !== undefined) ? this.baseGroupScale : 0.72) * responsiveScaleAdj;
     const splitPosX = basePosX + centerOffset;
     const lookCenterX = this.currentLookAt ? this.currentLookAt.x : basePosX;
     const focusPosX = splitPosX + (lookCenterX - splitPosX) * objectBlend;
