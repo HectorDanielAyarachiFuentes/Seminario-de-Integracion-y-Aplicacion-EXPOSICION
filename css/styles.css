@@ -3110,6 +3110,11 @@ body.notes-open .slide-card {
     font-size: 0.78rem;
   }
 
+  /* Evitar que el botón flotante "Volver a la Filmina" asome detrás del Atril del Orador */
+  body.notes-open.view-focus-object #btn-floating-card-toggle {
+    display: none !important;
+  }
+
   .notes-body {
     font-size: 0.82rem;
     line-height: 1.45;
@@ -5280,6 +5285,49 @@ body.view-focus-text .canvas-3d-hint,
     border-color: #0f172a !important;
     color: #ffffff !important;
   }
+
+  /* ── MODO PRESENTER VIEW DIVIDIDO (Notas + Filmina/Ver Texto sin solaparse) ── */
+  .notes-modal {
+    top: auto !important;
+    transform: none !important;
+    border-radius: 16px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 2.5px solid #d97706 !important;
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.12) !important;
+    animation: none !important;
+  }
+
+  .notes-header {
+    padding: 0.5rem 0.85rem !important;
+    gap: 0.45rem !important;
+  }
+
+  .notes-badge-tag {
+    font-size: 0.58rem !important;
+    margin-bottom: 0.08rem !important;
+  }
+
+  .notes-header h3 {
+    font-size: 0.78rem !important;
+  }
+
+  .notes-toolbar,
+  .notes-controls-bar {
+    padding: 0.35rem 0.85rem !important;
+  }
+
+  /* Evitar que el botón flotante "Volver a la Filmina" asome detrás del Atril del Orador */
+  body.notes-open.view-focus-object #btn-floating-card-toggle {
+    display: none !important;
+  }
+
+  .notes-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.65rem 0.85rem !important;
+  }
 }
 
 /* ── 1. VISTA TABLET (641px – 1024px) ──────────────────────────────────────── */
@@ -5393,9 +5441,32 @@ body.view-focus-text .canvas-3d-hint,
 
   /* Modo Ver Texto en Tablet */
   body.view-focus-text .main-stage,
-  body.view-focus-text:not(.notes-open) .main-stage,
-  body.notes-open.view-focus-text .main-stage {
+  body.view-focus-text:not(.notes-open) .main-stage {
     padding: 0.9rem 1.25rem !important;
+  }
+
+  /* Presenter View dividido en Tablet: Tarjeta arriba + Atril del Orador abajo sin taparse */
+  body.notes-open .main-stage,
+  body.notes-open.view-focus-text .main-stage,
+  body.notes-open .main-stage:has(.slide-card.focus-text) {
+    padding: 0.75rem 1.25rem calc(36dvh + 1.15rem) 1.25rem !important;
+    align-items: stretch !important;
+  }
+
+  body.notes-open .slide-card {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+
+  .notes-modal {
+    bottom: calc(60px + env(safe-area-inset-bottom)) !important;
+    left: 1.25rem !important;
+    right: 1.25rem !important;
+    width: min(760px, calc(100vw - 2.5rem)) !important;
+    margin: 0 auto !important;
+    height: 36dvh !important;
+    max-height: 36dvh !important;
   }
 
   body.view-focus-text .slide-card,
@@ -5531,9 +5602,9 @@ body.view-focus-text .canvas-3d-hint,
   }
 
   .brand-info h1 {
-    font-size: 0.76rem !important;
+    font-size: 0.7rem !important;
     white-space: nowrap !important;
-    letter-spacing: 0.04em !important;
+    letter-spacing: 0.02em !important;
   }
 
   .brand-subtitle {
@@ -5650,9 +5721,32 @@ body.view-focus-text .canvas-3d-hint,
 
   /* Modo "Ver Texto" en Celular: encaje perfecto sin recortes arriba ni abajo */
   body.view-focus-text .main-stage,
-  body.view-focus-text:not(.notes-open) .main-stage,
-  body.notes-open.view-focus-text .main-stage {
+  body.view-focus-text:not(.notes-open) .main-stage {
     padding: 0.55rem 0.65rem !important;
+  }
+
+  /* Presenter View dividido en Celular: Tarjeta arriba (~50%) + Atril del Orador abajo (36dvh) sin solaparse */
+  body.notes-open .main-stage,
+  body.notes-open.view-focus-text .main-stage,
+  body.notes-open .main-stage:has(.slide-card.focus-text) {
+    padding: 0.5rem 0.65rem calc(36dvh + 1rem) 0.65rem !important;
+    align-items: stretch !important;
+  }
+
+  body.notes-open .slide-card {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+
+  .notes-modal {
+    bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+    left: 0.65rem !important;
+    right: 0.65rem !important;
+    width: auto !important;
+    height: 36dvh !important;
+    max-height: 36dvh !important;
+    padding: 0 !important;
   }
 
   body.view-focus-text .slide-card,

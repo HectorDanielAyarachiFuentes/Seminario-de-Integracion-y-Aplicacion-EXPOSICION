@@ -298,13 +298,18 @@ class Presentation3D {
   updateCameraViewOffset() {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const isNotesOpen = typeof document !== 'undefined' && document.body.classList.contains("notes-open");
+
     if (this.focusMode === "object") {
-      this.camera.clearViewOffset();
+      if (w <= 1024 && isNotesOpen) {
+        // En Tablet/Celular con Ver Objeto + Notas abiertos: elevar la escultura al espacio libre superior
+        const offsetY = Math.round(h * (w <= 640 ? 0.21 : 0.19));
+        this.camera.setViewOffset(w, h, 0, offsetY, w, h);
+      } else {
+        this.camera.clearViewOffset();
+      }
       return;
     }
-
-    // Si las notas están abiertas, centrar la cámara entre la filmina y el atril de notas
-    const isNotesOpen = typeof document !== 'undefined' && document.body.classList.contains("notes-open");
 
     if (w > 1024) {
       const offsetX = isNotesOpen ? -w * 0.08 : -w * 0.18;
@@ -991,9 +996,12 @@ class Presentation3D {
     const focusOffsetY = this.focusAnim?.offsetY || 0;
     const scaleMult = this.focusAnim?.scaleMultiplier || 1.0;
     const basePosX = (this.baseGroupX !== undefined) ? this.baseGroupX : 1.85;
+    const isNotesOpenNow = typeof document !== 'undefined' && document.body.classList.contains("notes-open");
     const responsiveScaleAdj = (this.focusMode === "default")
       ? (viewportW <= 640 ? 0.78 : (viewportW <= 1024 ? 0.94 : 1.0))
-      : 1.0;
+      : (this.focusMode === "object" && isStackedViewport && isNotesOpenNow
+        ? (viewportW <= 640 ? 0.78 : 0.80)
+        : 1.0);
     const baseScaleMult = ((this.baseGroupScale !== undefined) ? this.baseGroupScale : 0.72) * responsiveScaleAdj;
     const splitPosX = basePosX + centerOffset;
     const lookCenterX = this.currentLookAt ? this.currentLookAt.x : basePosX;
