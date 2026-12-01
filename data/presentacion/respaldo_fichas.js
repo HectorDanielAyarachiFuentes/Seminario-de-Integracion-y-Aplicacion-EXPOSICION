@@ -16,7 +16,7 @@ window.PRESENTACION_PARTS.fichasRespaldoBase = {
     },
     {
       "autor": "Oscar Oszlak (2020)",
-      "concepto": "El Estado en la era exponencial: incorporación inteligente de plataformas digitales (Moodle/SIU) para expandir capacidades institucionales, garantizando anonimato técnico y evitando el tecno-autoritarismo."
+      "concepto": "El Estado en la era exponencial: fortalecimiento de capacidades estatales mediante la transformación digital al servicio de la gestión, evitando el tecno-autoritarismo (aplicado al CURZAS: uso formativo y anónimo de PEDCO, SIU o Google Drive)."
     },
     {
       "autor": "Horacio Cao & Gustavo Blutman (2023)",
@@ -106,7 +106,7 @@ window.PRESENTACION_PARTS.fichasRespaldoBase = {
     },
     {
       "dim": "2. Factibilidad Técnica e Instrumental",
-      "detalle": "Disponibilidad potencial de plataformas institucionales (Moodle/SIU), usabilidad en menos de 15 minutos, inhabilitación de logs/IP y protocolos de anonimato para mitigar la fatiga evaluativa."
+      "detalle": "Disponibilidad potencial de plataformas institucionales (PEDCO, SIU o Google Drive), usabilidad en menos de 15 minutos, inhabilitación de logs/IP y protocolos de anonimato para mitigar la fatiga evaluativa."
     },
     {
       "dim": "3. Factibilidad Organizacional y Procedimental",
@@ -182,7 +182,7 @@ window.PRESENTACION_PARTS.fichasRespaldoBase = {
     },
     {
       "pregunta": "¿Por qué la Red de Nodos Territoriales requiere una mirada evaluativa diferente?",
-      "respuesta": "Bajo la Res. 196/2022, el docente del CURZAS asume labores de diseño en Moodle, clases sincrónicas y tutorías remotas a parajes alejados. Los cuestionarios tradicionales en papel no contemplan estas competencias pedagógicas híbridas."
+      "respuesta": "Bajo la Res. 196/2022, el docente del CURZAS asume labores de diseño en PEDCO, clases sincrónicas y tutorías remotas a parajes alejados. Los cuestionarios tradicionales en papel no contemplan estas competencias pedagógicas híbridas."
     },
     {
       "pregunta": "¿Cuál es el aporte esperado que este TFG busca brindar al CURZAS?",

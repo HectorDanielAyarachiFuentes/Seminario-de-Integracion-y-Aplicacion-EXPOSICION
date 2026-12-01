@@ -83,10 +83,10 @@ window.PRESENTACION_PARTS.slidesEje2 = [
       {
         "id": "oszlak",
         "nombre": "Oscar Oszlak (2020)",
-        "etiqueta": "Era Digital",
-        "temario": "PEDCO y SIU con anonimato técnico, sin fiscalización punitiva.",
+        "etiqueta": "Capacidades Estatales",
+        "temario": "Capacidades estatales y transformación digital al servicio de la gestión, sin fiscalización tecno-burocrática.",
         "porQueLabel": "¿Por qué lo elegimos?",
-        "porQue": "Aprovecha la infraestructura propia con confidencialidad útil."
+        "porQue": "Aplicado al CURZAS, orienta el uso de PEDCO, SIU o Google Drive con fines formativos y anónimos."
       },
       {
         "id": "matus",
@@ -100,7 +100,7 @@ window.PRESENTACION_PARTS.slidesEje2 = [
     "puntosClave": [],
     "metadatosFooter": "Eje 2 • Cao y Blutman (2021, 2023) • Oszlak (2020) • Matus (1993)",
     "escena3D": "anim_15",
-    "guionOrador": "[Autores complementarios • 0:55 min]\nPara situar a Longo en la UNCo sumamos tres aportes:\n\n1. Cao y Blutman (2021, 2023): la poligobernanza nos permite leer cuatro planos —UNCo, CURZAS, Nodos y ADUNC— y pensar una evaluación en red.\n2. Oscar Oszlak (2020): aporta criterios para usar Moodle y SIU con anonimato técnico, sin fiscalización.\n3. Carlos Matus (1993): recuerda que en poder compartido nada se impone; solo sería factible acordando voluntariedad, anonimato y cero impacto en legajos."
+    "guionOrador": "[Autores complementarios • 0:55 min]\nPara situar a Longo en la UNCo sumamos tres aportes:\n\n1. Cao y Blutman (2021, 2023): la poligobernanza nos permite leer cuatro planos —UNCo, CURZAS, Nodos y ADUNC— y pensar una evaluación en red.\n2. Oscar Oszlak (2020): analiza las capacidades estatales en la era digital; aplicado al CURZAS, nos orienta a usar PEDCO, SIU o Google Drive para mejorar la gestión, sin fiscalización.\n3. Carlos Matus (1993): recuerda que en poder compartido nada se impone; solo sería factible acordando voluntariedad, anonimato y cero impacto en legajos."
   },
   {
     "id": "slide_eje2_estado_arte",
