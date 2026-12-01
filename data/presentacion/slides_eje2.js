@@ -22,9 +22,9 @@ window.PRESENTACION_PARTS.slidesEje2 = [
   {
     "id": "slide_eje2_longo",
     "numero": 9,
-    "tiempoSugerido": "1:05 min",
+    "tiempoSugerido": "0:45 min",
     "bloque": "EJE 2 · ESTADO DE LA CUESTIÓN Y MARCO TEÓRICO",
-    "esquema": "2.1 Enfoque Neural: Francisco Longo (1:05)",
+    "esquema": "2.1 Enfoque Neural: Francisco Longo (0:45)",
     "badge": "Enfoque Neural • Empleo Público",
     "titulo": "Gestión Estratégica del Rendimiento",
     "subtitulo": "Francisco Longo (2006) • Gestión de personas en el empleo público",
@@ -40,27 +40,27 @@ window.PRESENTACION_PARTS.slidesEje2 = [
       "satelites": [
         {
           "id": "organizacion",
-          "titulo": "Organización del Trabajo",
-          "detalle": "Diseño de puestos, tareas y perfiles"
+          "titulo": "Organización del trabajo",
+          "detalle": "Diseño de puestos • Definición de perfiles"
         },
         {
           "id": "desarrollo",
-          "titulo": "Gestión del Desarrollo",
-          "detalle": "Formación, capacitación y carrera"
+          "titulo": "Gestión del desarrollo",
+          "detalle": "Promoción y carrera • Aprendizaje individual y colectivo"
         },
         {
           "id": "relaciones",
-          "titulo": "Relaciones Humanas",
-          "detalle": "Clima laboral y diálogo sindical"
+          "titulo": "Gestión de las relaciones humanas y sociales",
+          "detalle": "Clima laboral • Relaciones laborales • Políticas sociales"
         }
       ],
-      "porQue": "Marco propio del empleo público que nos permitiría indagar en 2027 si un 360° formativo podría articularse con los Nodos (Res. 196/22), la capacitación (Art. 76) y ADUNC (CCT 1246/15)."
+      "porQue": "Por su importancia práctica en el empleo público: permitiría indagar en 2027 cómo articular un 360° formativo con los Nodos, la capacitación (Art. 76) y ADUNC."
     },
     "puntosClave": [],
     "metadatosFooter": "Eje 2 • Francisco Longo (2006) • Enfoque Neural",
     "escena3D": "anim_12",
     "diagramaSVG": "assets/Sistemas-longo.svg",
-    "guionOrador": "[Enfoque neural: Longo • 1:05 min]\nNuestro marco central es el modelo sistémico de empleo público de Francisco Longo (2006), que propone pasar de la burocracia rígida al mérito y la flexibilidad.\n\nEn su arquitectura, la Gestión del Rendimiento no opera aislada, sino articulada con tres subsistemas:\n1. Organización del Trabajo: puestos y tareas reales.\n2. Gestión del Desarrollo: formación y capacitación.\n3. Relaciones Humanas: clima y diálogo sindical.\n\nElegimos a Longo porque es propio del sector público y nos permitiría indagar cómo articular un eventual 360° formativo con los 10 Nodos (Res. 196/22), la capacitación (Art. 76) y el acuerdo paritario con ADUNC."
+    "guionOrador": "[Enfoque neural: Longo • 0:45 min]\nNuestro eje teórico es Francisco Longo (2006), quien propone pasar de la burocracia rígida al mérito y la flexibilidad en el empleo público.\n\nEn su modelo, la Gestión del rendimiento se articula con tres subsistemas clave:\n1. Organización del trabajo: puestos y perfiles.\n2. Gestión del desarrollo: carrera y aprendizaje.\n3. Gestión de las relaciones humanas y sociales: clima y diálogo sindical.\n\nLo elegimos por su importancia práctica en el sector público: nos permitiría indagar cómo enlazar un eventual 360° con los Nodos, la capacitación (Art. 76) y ADUNC."
   },
   {
     "id": "slide_eje2_poligobernanza",
@@ -84,7 +84,7 @@ window.PRESENTACION_PARTS.slidesEje2 = [
         "id": "oszlak",
         "nombre": "Oscar Oszlak (2020)",
         "etiqueta": "Era Digital",
-        "temario": "Moodle y SIU con anonimato técnico, sin fiscalización punitiva.",
+        "temario": "PEDCO y SIU con anonimato técnico, sin fiscalización punitiva.",
         "porQueLabel": "¿Por qué lo elegimos?",
         "porQue": "Aprovecha la infraestructura propia con confidencialidad útil."
       },

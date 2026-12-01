@@ -280,11 +280,11 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(basePanel);
 
     const labelBase = engine.createLabelSprite(
-      "7. RELACIONES HUMANAS Y SOCIALES",
-      "Clima Laboral • Diálogo Gremial (CCT) • Políticas Sociales",
+      "GESTIÓN DE LAS RELACIONES HUMANAS Y SOCIALES",
+      "Clima laboral • Relaciones laborales • Políticas sociales",
       "#0a2540",
       false,
-      { x: 1.05, y: 0.19 }
+      { x: 1.18, y: 0.19 }
     );
     labelBase.position.set(0, baseY, panelDepth + 0.03);
     longoGroup.add(labelBase);
@@ -298,7 +298,7 @@ window.Presentation3D_Objects["anim_12"] = {
 
     const labelOrg = engine.createLabelSprite(
       "ORGANIZACIÓN DEL TRABAJO",
-      "Diseño de Puestos • Perfiles de Competencia",
+      "Diseño de puestos • Definición de perfiles",
       "#0369a1",
       false,
       { x: 0.54, y: 0.18 }
@@ -347,7 +347,7 @@ window.Presentation3D_Objects["anim_12"] = {
 
     const labelRend = engine.createLabelSprite(
       "GESTIÓN DEL RENDIMIENTO",
-      "Planificación y Evaluación Formativa 360°",
+      "Planificación • Evaluación",
       "#b45309",
       false,
       { x: 0.56, y: 0.20 }
@@ -360,11 +360,11 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(pComp);
 
     const labelComp = engine.createLabelSprite(
-      "COMPENSACIÓN",
-      "Retribución Monetaria y No Monetaria",
+      "GESTIÓN DE LA COMPENSACIÓN",
+      "Retribución monetaria y no monetaria",
       "#059669",
       false,
-      { x: 0.52, y: 0.16 }
+      { x: 0.56, y: 0.16 }
     );
     labelComp.position.set(colX[3], colY + colH * 0.27, panelDepth + 0.03);
     longoGroup.add(labelComp);
@@ -373,11 +373,11 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(pDes);
 
     const labelDes = engine.createLabelSprite(
-      "DESARROLLO (ART. 76)",
-      "Carrera • Capacitación y Aprendizaje",
+      "GESTIÓN DEL DESARROLLO",
+      "Promoción y carrera • Aprendizaje individual y colectivo",
       "#7c3aed",
       false,
-      { x: 0.52, y: 0.16 }
+      { x: 0.58, y: 0.17 }
     );
     labelDes.position.set(colX[3], colY - colH * 0.27, panelDepth + 0.03);
     longoGroup.add(labelDes);
@@ -388,8 +388,8 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(dintelPanel);
 
     const labelPlan = engine.createLabelSprite(
-      "PLANIFICACIÓN DE RECURSOS HUMANOS",
-      "Estimación de Necesidades y Escenarios Cuanti/Cualitativos",
+      "PLANIFICACIÓN",
+      "Articulación con la Estrategia",
       "#0a2540",
       false,
       { x: 1.05, y: 0.19 }
@@ -400,8 +400,8 @@ window.Presentation3D_Objects["anim_12"] = {
     // Cúspide: Estrategia Institucional
     const stratY = 0.88;
     const labelStrat = engine.createLabelSprite(
-      "ESTRATEGIA INSTITUCIONAL",
-      "Misión • Visión • Mandato Universitario",
+      "ESTRATEGIA",
+      "Orientación Estratégica",
       "#b91c1c",
       false,
       { x: 0.76, y: 0.19 }
@@ -458,8 +458,8 @@ window.Presentation3D_Objects["anim_12"] = {
     });
 
     const mainTitle = engine.createLabelSprite(
-      "7 SUBSISTEMAS DE RECURSOS HUMANOS",
-      "Francisco Longo (2006) • Marco Teórico Canónico de Empleo Público",
+      "SUBSISTEMAS DE LA GESTIÓN DE RECURSOS HUMANOS",
+      "Francisco Longo (2006) • Modelo Integrado de Gestión de RR.HH.",
       "#0a2540",
       true,
       { x: 1.80, y: 0.26 }
