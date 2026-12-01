@@ -77,9 +77,9 @@ window.PRESENTACION_PARTS.slidesEje1 = [
       "<strong>3. Organización:</strong> Que sirva para armar cursos del Art. 76 sin sumar papeleo",
       "<strong>4 y 5. Clima y Acuerdos:</strong> Confianza entre pares + acuerdo en cogobierno y ADUNC"
     ],
-    "metadatosFooter": "Eje 1 • Indagación de factibilidad futura en 5 dimensiones",
+    "metadatosFooter": "Eje 1 • Matriz propia en 5 dimensiones (Longo, Matus y Oszlak)",
     "escena3D": "anim_10",
-    "guionOrador": "[Pregunta y 5 dimensiones • 0:40 min]\nPara responder a ese planteo, se indagaría si existen condiciones reales para aplicar un modelo 360° a futuro.\n\nApoyándonos en Longo (2006) y Matus (1993) —en diálogo con Oszlak y Cao y Blutman—, evaluaríamos su factibilidad en cinco dimensiones:\n1) Normativa: compatibilidad con Estatuto y CCT sin tocar estabilidad.\n2) Técnica: encuestas breves y anónimas en PEDCO, SIU o Google Drive.\n3) Organizativa: aportar al Art. 76 sin sumar burocracia.\n4) Cultural: confianza real entre actores.\n5) Política: acuerdos en cogobierno y con ADUNC."
+    "guionOrador": "[Pregunta y 5 dimensiones • 0:40 min]\nPara responder a ese planteo, se indagaría si existen condiciones reales para aplicar un modelo 360° a futuro.\n\nCon una matriz de elaboración propia —integrando a Longo (2006), Matus (1993) y Oszlak—, evaluaríamos su factibilidad en cinco dimensiones:\n1) Normativa: compatibilidad con Estatuto y CCT sin tocar estabilidad.\n2) Técnica: encuestas breves y anónimas en PEDCO, SIU o Google Drive.\n3) Organizativa: aportar al Art. 76 sin sumar burocracia.\n4) Cultural: confianza real entre actores.\n5) Política: acuerdos en cogobierno y con ADUNC."
   },
   {
     "id": "slide_eje1_objetivos",
