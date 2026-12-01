@@ -5212,6 +5212,13 @@ body.view-focus-text .canvas-3d-hint,
     display: none !important;
   }
 
+  .stations-wrapper {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
   /* Píldora de radar territorial: siempre arriba dentro del escenario 3D, jamás sobre la tarjeta */
   .node-radar-pill {
     top: 62px !important;
