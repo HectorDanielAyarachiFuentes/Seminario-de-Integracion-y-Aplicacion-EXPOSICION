@@ -128,8 +128,8 @@ class PresentationApp {
     if (!window.loadScriptOnce) return Promise.resolve();
 
     const files = [
-      "data/presentacion/respaldo_fichas.js?v=10.1",
-      "data/presentacion/respaldo_bibliografia.js?v=10.1",
+      "data/presentacion/respaldo_fichas.js?v=10.3",
+      "data/presentacion/respaldo_bibliografia.js?v=10.3",
       "data/catedra/unidades_1_2.js?v=10.1",
       "data/catedra/unidades_3_4.js?v=10.1",
       "data/catedra/tfg_reglamentacion.js?v=10.1",
@@ -974,8 +974,8 @@ class PresentationApp {
                   <span class="notes-ambito-badge">${item.ambito}</span>
                   <p class="notes-ambito-refs">${item.referentes || ""}</p>
                 </div>
-                <p class="notes-ambito-row"><strong>Qué tratan:</strong> ${item.queTratan || ""}</p>
-                <p class="notes-ambito-row notes-ambito-why"><strong>Por qué los elegimos:</strong> ${item.porQue || ""}</p>
+                <p class="notes-ambito-row"><strong>Aportan:</strong> ${item.queTratan || ""}</p>
+                <p class="notes-ambito-row notes-ambito-why"><strong>Por qué:</strong> ${item.porQue || ""}</p>
               </section>
             `;
           }).join("")}
@@ -1188,7 +1188,7 @@ class PresentationApp {
         panel.hidden = !isFirst;
 
         const grid = document.createElement("div");
-        grid.className = "ea-cards-grid";
+        grid.className = `ea-cards-grid ea-grid-${estudios.length}`;
 
         estudios.forEach((est) => {
           const card = document.createElement("article");
@@ -1197,12 +1197,21 @@ class PresentationApp {
             <h4 class="ea-card-title">${est.titulo}</h4>
             <p class="ea-card-author">${est.autor}</p>
             <p class="ea-card-desc"><strong>Trata:</strong> ${est.trata}</p>
-            <p class="ea-card-why"><strong>Por qué lo elegimos:</strong> ${est.porQue}</p>
+            <p class="ea-card-why"><strong>Por qué:</strong> ${est.porQue}</p>
           `;
           grid.appendChild(card);
         });
 
         panel.appendChild(grid);
+
+        if (amb.vacancia) {
+          const vacBox = document.createElement("div");
+          vacBox.className = "estado-arte-vacancia";
+          vacBox.innerHTML = `
+            <p class="vacancia-text"><strong>Posible vacancia (plano regional y local):</strong> ${amb.vacancia}</p>
+          `;
+          panel.appendChild(vacBox);
+        }
 
         if (amb.notaAmbito) {
           const note = document.createElement("p");

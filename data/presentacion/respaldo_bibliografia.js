@@ -1,4 +1,4 @@
-// Respaldo bibliográfico completo en formato APA 7 (57 referencias)
+// Respaldo bibliográfico completo en formato APA 7 (56 referencias)
 window.PRESENTACION_PARTS = window.PRESENTACION_PARTS || {};
 window.PRESENTACION_PARTS.bibliografia = [
   {
@@ -48,14 +48,14 @@ window.PRESENTACION_PARTS.bibliografia = [
     "categoria": "1. Eje 1 · El Problema (Primera Parte TFG • F3–F7)",
     "filminas": "F4",
     "jerarquia": "Evaluación Integral",
-    "cita": "Obando Freire, F. X., López Fernández, R., Luna Álvarez, D., Luna Álvarez, E., Luna Álvarez, W., y Alpízar Fernández, R. (2014). Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico. <em>Medisur</em>, <em>12</em>(2), 334–340."
+    "cita": "Obando Freire, F., López Fernández, R., Luna Álvarez, D., Luna Álvarez, E., Luna Álvarez, W., y Alpizar Fernández, R. (2014). Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico. <em>Medisur</em>, <em>12</em>(1), 334–339."
   },
   {
     "fuenteId": "sifuentes2016",
     "categoria": "1. Eje 1 · El Problema (Primera Parte TFG • F3–F7)",
     "filminas": "F4",
     "jerarquia": "Desempeño 360°",
-    "cita": "Sifuentes Ocegueda, E., Suárez Flores, M., y Lara González, L. M. (2016). La evaluación de 360° aplicada al personal docente de nivel superior. <em>Revista de Investigación en Tecnologías de la Información</em>, <em>4</em>(7), 17–23."
+    "cita": "Sifuentes Ocegueda, A. T., Suárez Flores, M., y Lara González, L. M. (2016). La evaluación de 360° aplicada al personal docente de nivel superior. <em>Revista de Investigación en Tecnologías de la Información</em>, <em>4</em>(7), 17–26."
   },
   {
     "fuenteId": "unco2025",
@@ -132,14 +132,14 @@ window.PRESENTACION_PARTS.bibliografia = [
     "categoria": "2a. Eje 2 · Marco Teórico (Segunda Parte 2.1 TFG • F8–F10)",
     "filminas": "F9",
     "jerarquia": "Evaluación 360°",
-    "cita": "Obando Freire, F. X., López Fernández, R., Luna Álvarez, D., Luna Álvarez, E., Luna Álvarez, W., y Alpízar Fernández, R. (2014). Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico. <em>Medisur</em>, <em>12</em>(2), 334–340."
+    "cita": "Obando Freire, F., López Fernández, R., Luna Álvarez, D., Luna Álvarez, E., Luna Álvarez, W., y Alpizar Fernández, R. (2014). Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico. <em>Medisur</em>, <em>12</em>(1), 334–339."
   },
   {
     "fuenteId": "sifuentes2016",
     "categoria": "2a. Eje 2 · Marco Teórico (Segunda Parte 2.1 TFG • F8–F10)",
     "filminas": "F9",
     "jerarquia": "Retroalimentación 360°",
-    "cita": "Sifuentes Ocegueda, E., Suárez Flores, M., y Lara González, L. M. (2016). La evaluación de 360° aplicada al personal docente de nivel superior. <em>Revista de Investigación en Tecnologías de la Información</em>, <em>4</em>(7), 17–23."
+    "cita": "Sifuentes Ocegueda, A. T., Suárez Flores, M., y Lara González, L. M. (2016). La evaluación de 360° aplicada al personal docente de nivel superior. <em>Revista de Investigación en Tecnologías de la Información</em>, <em>4</em>(7), 17–26."
   },
   {
     "fuenteId": "aguilar2006",
@@ -209,14 +209,14 @@ window.PRESENTACION_PARTS.bibliografia = [
     "categoria": "2b. Eje 2 · Estado del Arte y Normativa (Segunda Parte 2.2 TFG • F11)",
     "filminas": "F11",
     "jerarquia": "Int. Modelo 360°",
-    "cita": "Sifuentes Ocegueda, E., Suárez Flores, M., y Lara González, L. M. (2016). La evaluación de 360° aplicada al personal docente de nivel superior. <em>Revista de Investigación en Tecnologías de la Información</em>, <em>4</em>(7), 17–23."
+    "cita": "Sifuentes Ocegueda, A. T., Suárez Flores, M., y Lara González, L. M. (2016). La evaluación de 360° aplicada al personal docente de nivel superior. <em>Revista de Investigación en Tecnologías de la Información</em>, <em>4</em>(7), 17–26."
   },
   {
     "fuenteId": "obando2014",
     "categoria": "2b. Eje 2 · Estado del Arte y Normativa (Segunda Parte 2.2 TFG • F11)",
     "filminas": "F11",
     "jerarquia": "Int. Portafolio 360°",
-    "cita": "Obando Freire, F. X., López Fernández, R., Luna Álvarez, D., Luna Álvarez, E., Luna Álvarez, W., y Alpízar Fernández, R. (2014). Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico. <em>Medisur</em>, <em>12</em>(2), 334–340."
+    "cita": "Obando Freire, F., López Fernández, R., Luna Álvarez, D., Luna Álvarez, E., Luna Álvarez, W., y Alpizar Fernández, R. (2014). Sistema de evaluación docente mediante el modelo 360 grados y el portafolio electrónico. <em>Medisur</em>, <em>12</em>(1), 334–339."
   },
   {
     "fuenteId": "hernandezvillafana2023",
@@ -237,7 +237,7 @@ window.PRESENTACION_PARTS.bibliografia = [
     "categoria": "2b. Eje 2 · Estado del Arte y Normativa (Segunda Parte 2.2 TFG • F11)",
     "filminas": "F11",
     "jerarquia": "Nacional Fundacional",
-    "cita": "Chiroleu, A. (2002). La profesión académica en Argentina. <em>Espacios en Blanco. Serie Indagaciones</em>, (12), 51–73."
+    "cita": "Chiroleu, A. (2002). Los Académicos en Argentina: Aportes para su caracterización. <em>Espacios en Blanco. Serie Indagaciones</em>, (12), 51–73."
   },
   {
     "fuenteId": "marquina2013",
@@ -245,13 +245,6 @@ window.PRESENTACION_PARTS.bibliografia = [
     "filminas": "F11",
     "jerarquia": "Nacional Principal",
     "cita": "Marquina, M. (2013). ¿Hay una profesión académica argentina? Avances y reflexiones sobre un objeto en construcción. <em>Pensamiento Universitario</em>, <em>15</em>(15), 35–58."
-  },
-  {
-    "fuenteId": "cariaga2019",
-    "categoria": "2b. Eje 2 · Estado del Arte y Normativa (Segunda Parte 2.2 TFG • F11)",
-    "filminas": "F11",
-    "jerarquia": "Local CURZAS-UNCo",
-    "cita": "Cariaga, R. (2019). El rol del docente universitario en las propuestas educativas virtualizadas. <em>Revista Pilquen. Sección Psicopedagogía</em>, <em>16</em>(2), 14–28."
   },
   {
     "fuenteId": "unco2025",

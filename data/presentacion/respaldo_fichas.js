@@ -36,11 +36,7 @@ window.PRESENTACION_PARTS.fichasRespaldoBase = {
     },
     {
       "autor": "Adriana Chiroleu (2002) & Mónica Marquina (2013)",
-      "concepto": "Estudios nacionales sobre la profesión académica argentina: advierten fragmentación institucional, desigualdades de permanencia y primacía burocrático-sumativa sobre los circuitos formativos colegiados."
-    },
-    {
-      "autor": "Romina Cariaga (2019)",
-      "concepto": "Antecedente empírico situado en el CURZA-UNCo (Revista Pilquen): mediante entrevistas etnográficas a 10 docentes locales analiza el rol universitario en entornos virtuales y concluye la necesidad de políticas institucionales de desarrollo profesional continuo."
+      "concepto": "Estudios nacionales sobre el mercado y la profesión académica argentina: analizan la expansión docente, las dedicaciones y condiciones laborales heterogéneas, y la primacía burocrático-sumativa sobre los circuitos formativos colegiados."
     },
     {
       "autor": "Pierre Bourdieu (2003) & Rosana Guber (2004)",

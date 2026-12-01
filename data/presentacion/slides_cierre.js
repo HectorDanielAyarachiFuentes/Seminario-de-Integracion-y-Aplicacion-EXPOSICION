@@ -43,18 +43,18 @@ window.PRESENTACION_PARTS.slidesCierre = [
     "tiempoSugerido": "0:10 min",
     "bloque": "CIERRE",
     "esquema": "Bibliografía APA 7 (0:10)",
-    "badge": "36 Fuentes APA 7",
+    "badge": "35 Fuentes APA 7",
     "titulo": "Respaldo Bibliográfico",
     "subtitulo": "Fuentes del Proyecto TFG organizadas según cada sección",
     "puntosClave": [
       "<strong>Eje 1 · El Problema (13):</strong> Longo, Oszlak, Matus, Sautu, Wainerman, Lepsinger y Lucia, Obando Freire, Sifuentes • <em>Normas:</em> Estatuto UNCo (0988/25), Ord. 0910/97, CCT 1246/15, Res. 196/22 y 266/23",
       "<strong>Eje 2a · Marco Teórico (14):</strong> De la Garza, Sautu, Longo, Chiavenato, Lepsinger y Lucia, Obando Freire, Sifuentes, Aguilar, Cao y Blutman, Matus, Oszlak, Ley 24.521, Res. 196/22",
-      "<strong>Eje 2b · Estado del Arte (13):</strong> Torraco, Jiménez Becerra • <em>Int.:</em> Sifuentes, Obando Freire, Hernández-Villafaña, Vázquez Cid • <em>Nac./Local:</em> Chiroleu, Marquina, Cariaga y normativa UNCo–CURZAS",
+      "<strong>Eje 2b · Estado del Arte (12):</strong> Torraco, Jiménez Becerra • <em>Int.:</em> Sifuentes, Obando Freire, Hernández-Villafaña, Vázquez Cid • <em>Nac./Local:</em> Chiroleu, Marquina y normativa UNCo–CURZAS",
       "<strong>Eje 3 · Metodología (17):</strong> Hernández-Sampieri, Retamozo, Flyvbjerg, Giménez, Sautu, Wainerman, Glaser y Strauss, Bourdieu, Guber, Bardin, Denzin, Ley 25.326 • <em>Matriz 5D:</em> Longo, Oszlak, Aguilar, Cao y Blutman, Matus"
     ],
-    "metadatosFooter": "36 fuentes únicas en APA 7 • Detalle completo en Panel Respaldo (Tecla M)",
+    "metadatosFooter": "35 fuentes únicas en APA 7 • Detalle completo en Panel Respaldo (Tecla M)",
     "escena3D": "anim_27",
     "abrirTabDrawer": "bibliografia",
-    "guionOrador": "[Fuentes • 0:10 min]\nTodas las referencias normativas y académicas del proyecto final —las 36 fuentes en formato APA 7 organizadas exactamente por cada sección del estudio— quedan disponibles para consulta en el panel de Respaldo. Muchas gracias."
+    "guionOrador": "[Fuentes • 0:10 min]\nTodas las referencias normativas y académicas del proyecto final —las 35 fuentes en formato APA 7 organizadas exactamente por cada sección del estudio— quedan disponibles para consulta en el panel de Respaldo. Muchas gracias."
   }
 ];
