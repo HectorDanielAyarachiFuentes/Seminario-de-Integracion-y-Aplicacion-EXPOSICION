@@ -5760,9 +5760,9 @@ body.view-focus-text .canvas-3d-hint,
   .bottom-bar .btn-tool {
     flex: 1 1 0 !important;
     min-width: 0 !important;
-    height: 42px !important;
-    padding: 0.2rem 0.15rem !important;
-    border-radius: 10px !important;
+    height: 44px !important;
+    padding: 0.22rem 0.2rem !important;
+    border-radius: 11px !important;
     background: transparent !important;
     border: 1px solid transparent !important;
     color: #475569 !important;
@@ -5770,25 +5770,70 @@ body.view-focus-text .canvas-3d-hint,
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 0.15rem !important;
+    gap: 0.2rem !important;
     box-shadow: none !important;
   }
 
+  .bottom-bar .btn-tool.active {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
+  }
+
+  .bottom-bar .btn-tool.active .btn-icon {
+    color: #fbbf24 !important;
+  }
+
+  /* Ocultar por ID (mayor especificidad) las utilidades de escritorio en la barra móvil */
+  .bottom-bar #btn-toggle-fullscreen,
+  .bottom-bar #btn-toggle-shortcuts,
+  .bottom-bar #btn-reset-3d {
+    display: none !important;
+  }
+
+  body.view-focus-object .bottom-bar #btn-reset-3d {
+    display: inline-flex !important;
+    order: 4;
+  }
+
+  body.view-focus-object .bottom-bar #btn-toggle-notes {
+    display: none !important;
+  }
+
   .bottom-bar .btn-tool .btn-icon {
-    width: 16px !important;
-    height: 16px !important;
+    width: 17px !important;
+    height: 17px !important;
     margin: 0 !important;
     flex-shrink: 0;
   }
 
   .bottom-bar .btn-tool .tool-text {
-    font-size: 0.6rem !important;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif) !important;
+    font-size: 0.65rem !important;
     font-weight: 600 !important;
-    line-height: 1 !important;
+    text-transform: none !important;
+    line-height: 1.05 !important;
     letter-spacing: 0 !important;
+    white-space: nowrap !important;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  /* Etiquetas cortas y nítidas en celular sin puntos suspensivos */
+  .bottom-bar #btn-view-text .tool-text,
+  .bottom-bar #btn-view-3d .tool-text {
+    font-size: 0 !important;
+  }
+
+  .bottom-bar #btn-view-text .tool-text::after {
+    content: "Texto";
+    font-size: 0.65rem;
+  }
+
+  .bottom-bar #btn-view-3d .tool-text::after {
+    content: "3D";
+    font-size: 0.65rem;
   }
 
   /* Botón flotante "Volver a la Filmina" bien ubicado sobre la barra de 1 fila */
