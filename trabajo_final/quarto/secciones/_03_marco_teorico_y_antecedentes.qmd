@@ -62,7 +62,7 @@ A partir de una propuesta analítica propia fundamentada en los aportes de @agui
 Al interior de esta trama convergen los aportes conceptuales de Carlos Matus y Oscar Oszlak. Ambos autores proveen categorías analíticas fundamentales para ponderar la viabilidad política y las capacidades estatales requeridas en procesos de innovación pública:
 
 * *Carlos Matus y la viabilidad en arenas de poder compartido:* Desde la Planificación Estratégica Situacional, @matus1993 demuestra que en organizaciones complejas ningún actor concentra el monopolio del poder decisional. En el CURZAS, un modelo de retroalimentación solo es viable si se construye sobre variables de control compartido, concertando con la representación docente reglas claras de voluntariedad, confidencialidad y desvinculación de los jurados de permanencia sumativa.
-* *Oscar Oszlak y las capacidades estatales en la era digital:* @oszlak2020 fundamenta que las plataformas digitales institucionales (Moodle y SIU-Guaraní) deben ponerse al servicio del desarrollo de capacidades de gestión de personas [@longo2004], evitando la fiscalización tecno-burocrática y garantizando el procesamiento anónimo de información para nutrir la capacitación continua.
+* *Oscar Oszlak y las capacidades estatales en la era digital:* @oszlak2020 fundamenta que la transformación digital del Estado debe fortalecer las capacidades de gestión pública y el desarrollo de personas [@longo2004], evitando la fiscalización tecno-burocrática; aplicado al CURZAS, este criterio orienta el uso de plataformas propias (PEDCO, SIU-Guaraní o Google Drive) para procesar información anónima destinada a la capacitación continua.
 
 ### Precisión Categorial: "Claustro" frente a "Actores Situados"
 

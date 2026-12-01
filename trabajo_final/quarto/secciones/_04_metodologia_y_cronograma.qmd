@@ -90,7 +90,7 @@ Se articulan tres técnicas complementarias:
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Normativa y Estatutaria** | Compatibilidad jurídica | Adecuación al Estatuto UNCo, Carrera Docente y CCT Docente (Decreto N° 1246/2015). | • Articulación con informes anuales y evaluaciones cuatrienales.<br>• Preservación de la estabilidad y libertad de cátedra. | Estatuto UNCo, Ord. CS N° 0910/1997 y CCT.<br>*Ficha de análisis documental.* |
 | | No sumatividad estatutaria | Resguardo de que el dispositivo carezca de consecuencias punitivas o contractuales. | • Cláusula de destino formativo exclusivo.<br>• Desvinculación de jurados de permanencia. | Normativa de carrera y actas paritarias.<br>*Ficha documental y entrevista gremial.* |
-| **2. Técnica e Instrumental** | Plataforma y usabilidad | Accesibilidad de plataformas institucionales (Moodle/SIU) para formularios estructurados. | • Disponibilidad de servidores en Viedma y Nodos.<br>• Tiempo de respuesta menor a 15 minutos. | Personal informático y usuarios.<br>*Ficha técnica y sondeo exploratorio.* |
+| **2. Técnica e Instrumental** | Plataforma y usabilidad | Accesibilidad de plataformas institucionales (PEDCO/SIU o Google Drive) para formularios estructurados. | • Disponibilidad de servidores en Viedma y Nodos.<br>• Tiempo de respuesta menor a 15 minutos. | Personal informático y usuarios.<br>*Ficha técnica y sondeo exploratorio.* |
 | | Confidencialidad y reserva de identidad | Salvaguardas del estudio y criterios ético-técnicos para el modelo futuro. | *Protocolos de la investigación:*<br>• Anonimización en origen (tokens sin IP) en sondeos.<br>• Seudonimización alfanumérica y atribución funcional agregada en entrevistas.<br>*Criterios para el diseño del modelo 360° futuro:*<br>• Custodia técnica neutral externa a la Dirección.<br>• Umbral mínimo de reportes por curso ($n \ge 5$). | Plataforma digital, prueba piloto y protocolos éticos.<br>*Auditoría técnica y matriz de resguardo.* |
 | | Mitigación de fatiga | Criterios de brevedad para evitar sobrecarga en asignaturas compartidas. | • Límite estricto de reactivos (hasta 15 ítems).<br>• Frecuencia diagnóstica anual. | Respondientes en prueba piloto.<br>*Cuestionario exploratorio.* |
 
@@ -198,7 +198,7 @@ La investigación no requiere financiamiento institucional ni subsidios externos
 ### Recursos Técnicos y Materiales
 
 * Computadora personal con copias de seguridad sincronizadas en la nube.
-* Acceso institucional a plataformas virtuales del CURZAS (Campus Moodle y SIU-Guaraní).
+* Acceso institucional a plataformas virtuales del CURZAS (Campus PEDCO y SIU-Guaraní).
 * Entorno de redacción *Docs-as-Code* (Quarto, Typst, Pandoc) con estándares de formato APA 7ma Edición.
 
 ### Viabilidad Institucional y Acceso al Campo

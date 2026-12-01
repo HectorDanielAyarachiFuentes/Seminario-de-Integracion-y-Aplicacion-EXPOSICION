@@ -35,7 +35,7 @@
 
 1. *Experiencia con la evaluación actual:* En base a su trayectoria, ¿cómo describe su experiencia con las encuestas de evaluación docente que se completan en SIU-Guaraní al término de cada cursada? ¿Percibe que sus opiniones inciden efectivamente en cambios o mejoras en la enseñanza?
 2. *Condiciones para la participación:* ¿Qué condiciones considera necesarias para que una retroalimentación estudiantil sea sincera y constructiva? ¿Qué aspectos de la enseñanza (ej. claridad didáctica, acompañamiento tutorial virtual en Nodos, criterios de evaluación y devoluciones) considera más relevantes de incorporar?
-3. *Confianza en el anonimato digital:* Al responder encuestas en plataformas universitarias (SIU o Moodle), ¿sienten plena seguridad sobre la reserva de su identidad o perciben temores a posibles consecuencias académicas?
+3. *Confianza en el anonimato digital:* Al responder encuestas en plataformas universitarias (PEDCO, SIU o Google Drive), ¿sienten plena seguridad sobre la reserva de su identidad o perciben temores a posibles consecuencias académicas?
 4. *Fatiga de respuesta y devolución pedagógica:* ¿Qué factores desmotivan la participación en encuestas al cierre de cursada y de qué manera una devolución institucional de los resultados incentivaría un mayor compromiso estudiantil?
 
 {{< pagebreak >}}
@@ -53,7 +53,7 @@
 |:----:|:----------------------------------------------------------|:---:|:---:|:---:|:---:|:---:|:--------:|
 | 1 | La evaluación docente debería orientarse prioritariamente a la retroalimentación formativa y no al control formal. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 2 | Los reportes de retroalimentación docente no deben utilizarse con consecuencias de permanencia laboral. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 3 | Las plataformas institucionales (Moodle/SIU) son adecuadas para administrar cuestionarios confidenciales. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 3 | Las plataformas institucionales (PEDCO/SIU) son adecuadas para administrar cuestionarios confidenciales. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 4 | Desconfío de que los sistemas informáticos del CURZAS puedan garantizar la reserva técnica de las respuestas. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 5 | La administración de cuestionarios breves no generaría una sobrecarga en las tareas habituales de cátedra. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 6 | La incorporación de un dispositivo evaluativo adicional aumentaría innecesariamente la sobrecarga de trabajo del Departamento. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
@@ -84,7 +84,7 @@
 | N° | Reactivo Adaptado para Estudiantes | 1 | 2 | 3 | 4 | 5 | NS/NC |
 |:----:|:----------------------------------------------------------|:---:|:---:|:---:|:---:|:---:|:--------:|
 | 1 | La evaluación docente debería orientarse a la mejora de la enseñanza y no a un mero control formal. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 2 | Las plataformas institucionales (Moodle/SIU) resultan accesibles para responder consultas pedagógicas. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 2 | Las plataformas institucionales (PEDCO/SIU) resultan accesibles para responder consultas pedagógicas. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 3 | Desconfío de que el sistema informático de la universidad garantice la reserva de mis respuestas. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 4 | Los cuestionarios evaluativos habituales resultan extensos y desmotivan la participación estudiantil. *(Ítem con sentido invertido)* | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 5 | Los estudiantes contamos con criterio para opinar con seriedad sobre el acompañamiento pedagógico recibido. | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
