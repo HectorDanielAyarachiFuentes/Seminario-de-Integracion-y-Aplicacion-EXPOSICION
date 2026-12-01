@@ -111,6 +111,8 @@ class Presentation3D {
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap; // Respeta shadow.radius para bordes suaves reales
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
 
     // Iluminación IBL de estudio fotográfico + sombras reales en suelo de galería (Opción A)
     this.setupStudioEnvironment();
@@ -398,6 +400,7 @@ class Presentation3D {
         objDef.build(this, group);
         this.refineSceneGeometry(group);
         this._lastInteractMs = performance.now();
+        if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
         if (this.currentSceneId === id) {
           group.visible = true;
         }
@@ -426,17 +429,9 @@ class Presentation3D {
     group.traverse((obj) => {
       if (!obj.isMesh || !obj.geometry) return;
       const g = obj.geometry;
-      if (g.userData && g.userData._isRefinedRoundedBox) return;
-
-      const p = g.parameters;
-      const gType = g.type || "";
-
-      const matCheck = obj.material;
-      const hasMappedTexture = Array.isArray(matCheck)
-        ? matCheck.some((m) => Boolean(m && m.map))
-        : Boolean(matCheck && matCheck.map);
-
-      if ((gType === "BoxGeometry" || gType === "BoxBufferGeometry") && p && !hasMappedTexture && !Array.isArray(matCheck)) {
+      if (g.userData && (g.userData._isRefinedRoundedBox || g.userData._sharedGeo)) {
+        // Las geometrías cacheadas de Davids / cajas redondeadas ya vienen optimizadas; solo chequeamos sombra selectiva
+      } else if ((gType === "BoxGeometry" || gType === "BoxBufferGeometry") && p && !hasMappedTexture && !Array.isArray(matCheck)) {
         const w = p.width;
         const h = p.height;
         const d = p.depth;
@@ -453,8 +448,8 @@ class Presentation3D {
       } else if ((gType === "CylinderGeometry" || gType === "CylinderBufferGeometry") && p) {
         const radial = p.radialSegments || 8;
         const theta = p.thetaLength !== undefined ? p.thetaLength : Math.PI * 2;
-        // Suavizar cilindros redondeados (preservando prismas intencionales <= 6 caras)
-        if (radial >= 8 && radial < 44 && Math.abs(theta - Math.PI * 2) < 0.01) {
+        // Suavizar cilindros solo por debajo de 24 caras (28 es visualmente liso con menos triángulos)
+        if (radial >= 8 && radial < 24 && Math.abs(theta - Math.PI * 2) < 0.01) {
           const rTop = p.radiusTop !== undefined ? p.radiusTop : 1;
           const rBot = p.radiusBottom !== undefined ? p.radiusBottom : 1;
           const h = p.height !== undefined ? p.height : 1;
@@ -462,19 +457,19 @@ class Presentation3D {
             rTop,
             rBot,
             h,
-            48,
+            28,
             p.heightSegments || 1,
             !!p.openEnded
           );
         }
       } else if ((gType === "TorusGeometry" || gType === "TorusBufferGeometry") && p) {
         const tubSeg = p.tubularSegments || 8;
-        if (tubSeg < 48 && Math.abs((p.arc !== undefined ? p.arc : Math.PI * 2) - Math.PI * 2) < 0.01) {
+        if (tubSeg < 32 && Math.abs((p.arc !== undefined ? p.arc : Math.PI * 2) - Math.PI * 2) < 0.01) {
           obj.geometry = new THREE.TorusGeometry(
             p.radius,
             p.tube,
-            Math.max(18, p.radialSegments || 12),
-            64
+            Math.max(12, Math.min(14, p.radialSegments || 12)),
+            36
           );
         }
       }
@@ -489,9 +484,12 @@ class Presentation3D {
             box.max.y - box.min.y,
             box.max.z - box.min.z
           );
-          if (sz >= 0.04) {
+          if (sz >= 0.16) {
             obj.castShadow = true;
             obj.receiveShadow = true;
+          } else {
+            obj.castShadow = false;
+            obj.receiveShadow = false;
           }
         }
       }
@@ -575,7 +573,12 @@ class Presentation3D {
   disposeSceneGroup(group) {
     const sharedMats = new Set(this._matCache ? Object.values(this._matCache) : []);
     group.traverse((obj) => {
-      if (obj.geometry && typeof obj.geometry.dispose === "function") {
+      if (
+        obj.geometry &&
+        !obj.geometry.userData?._sharedGeo &&
+        !obj.geometry.userData?._isRefinedRoundedBox &&
+        typeof obj.geometry.dispose === "function"
+      ) {
         obj.geometry.dispose();
       }
       if (obj.material) {
@@ -916,6 +919,11 @@ class Presentation3D {
     const minFrameMs = isInteractive ? 15 : 35;
     if ((nowMs - (this._lastRenderMs || 0)) < minFrameMs) return;
     this._lastRenderMs = nowMs;
+
+    // Recalcular sombras solo al mover/transicionar (evita doble dibujado en reposo)
+    if (isInteractive && this.renderer?.shadowMap) {
+      this.renderer.shadowMap.needsUpdate = true;
+    }
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.getElapsedTime();
