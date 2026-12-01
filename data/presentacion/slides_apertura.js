@@ -70,6 +70,6 @@ window.PRESENTACION_PARTS.slidesApertura = [
     "puntosClave": [],
     "metadatosFooter": "3 Secciones + Cierre y Referencias APA 7",
     "escena3D": "anim_03",
-    "guionOrador": "[Hoja de ruta • 0:25 min]\nOrganizamos la exposición en tres ejes:\n\n1. El Problema: dónde investigaríamos, qué tensiones nos proponemos develar y los objetivos.\n2. Marco Teórico y Estado del Arte: los autores y antecedentes que guían el proyecto.\n3. Metodología: cómo haríamos el campo en 2027, los cuidados éticos y la viabilidad."
+    "guionOrador": "[Hoja de ruta • 0:25 min]\nOrganizamos la exposición en tres ejes:\n\n1. El Problema: dónde investigaríamos, qué tensiones nos proponemos develar y los objetivos.\n2. Marco Teórico y Estado del Arte: los autores y antecedentes que guían el proyecto.\n3. Metodología: cómo haríamos el trabajo de campo en 2027, los cuidados éticos y la viabilidad."
   }
 ];
