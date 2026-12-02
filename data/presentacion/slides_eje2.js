@@ -94,7 +94,7 @@ window.PRESENTACION_PARTS.slidesEje2 = [
         "etiqueta": "Poder Compartido",
         "temario": "Planificación situacional en arenas sin monopolio decisional.",
         "porQueLabel": "¿Por qué lo elegimos?",
-        "porQue": "Viable solo acordando voluntariedad, anonimato y cero legajos."
+        "porQue": "Factible solo acordando voluntariedad, anonimato y cero legajos."
       }
     ],
     "puntosClave": [],

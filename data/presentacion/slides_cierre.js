@@ -17,7 +17,7 @@ window.PRESENTACION_PARTS.slidesCierre = [
     ],
     "metadatosFooter": "Cierre • Defensa Oral SIA 2026",
     "escena3D": "anim_25",
-    "guionOrador": "[Cierre del proyecto • 0:50 min]\nPara cerrar: el sentido de este proyecto es ir al terreno en 2027 a escuchar a todos los actores para conocer si esta propuesta serviría en años posteriores, qué generaría dudas y qué límites existen en nuestro CURZAS, dejando un insumo claro que ayude —si el Departamento así lo decide— a fortalecer la capacitación docente (Art. 76).\n\n[Pausa de 2 segundos]\n\nQuedo atento a las observaciones y preguntas de la cátedra."
+    "guionOrador": "[Cierre del proyecto • 0:50 min]\nPara cerrar: el sentido de este proyecto es ir al terreno en 2027 a escuchar a todos los actores para conocer si esta propuesta serviría en años posteriores, qué generaría dudas y qué límites existen en nuestro CURZAS, dejando un insumo claro que ayude —si el Departamento así lo decide— a fortalecer la capacitación docente (Art. 76)."
   },
   {
     "id": "slide_14",
@@ -55,6 +55,6 @@ window.PRESENTACION_PARTS.slidesCierre = [
     "metadatosFooter": "35 fuentes únicas en APA 7 • Detalle completo en Panel Respaldo (Tecla M)",
     "escena3D": "anim_27",
     "abrirTabDrawer": "bibliografia",
-    "guionOrador": "[Fuentes • 0:10 min]\nTodas las referencias normativas y académicas del proyecto final —las 35 fuentes en formato APA 7 organizadas exactamente por cada sección del estudio— quedan disponibles para consulta en el panel de Respaldo. Muchas gracias."
+    "guionOrador": "[Fuentes y cierre final • 0:10 min]\nTodas las referencias normativas y académicas del proyecto final —las 35 fuentes en formato APA 7 organizadas exactamente por cada sección del estudio— quedan disponibles para consulta en el panel de Respaldo.\n\n[Pausa breve]\n\nQuedo a disposición para sus observaciones y preguntas."
   }
 ];

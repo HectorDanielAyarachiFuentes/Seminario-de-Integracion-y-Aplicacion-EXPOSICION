@@ -95,7 +95,7 @@ window.PRESENTACION_PARTS.slidesEje1 = [
     "puntosClave": [
       "<strong>OE1 · Reglas vs. práctica:</strong> Revisar qué dicen las normas y cómo se evalúa hoy en el SIU",
       "<strong>OE2 · Escuchar voces:</strong> Conocer qué piensan docentes, estudiantes y gestión sobre el 360°",
-      "<strong>OE3 · Trabas y soluciones:</strong> Detectar límites técnicos, paritarios y pares en cátedras chicas",
+      "<strong>OE3 · Trabas y soluciones:</strong> Detectar límites técnicos, paritarios y alternativas con pares en cátedras chicas",
       "<strong>OE4 · Pautas posibles:</strong> Sugerir lineamientos prudentes solo hasta donde el campo acompañe"
     ],
     "metadatosFooter": "Eje 1 • Matriz de Consistencia y Articulación con Longo (Tabla 1)",
