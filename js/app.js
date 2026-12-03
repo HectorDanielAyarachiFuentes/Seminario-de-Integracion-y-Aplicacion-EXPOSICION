@@ -128,7 +128,7 @@ class PresentationApp {
     if (!window.loadScriptOnce) return Promise.resolve();
 
     const files = [
-      "data/presentacion/respaldo_fichas.js?v=10.3",
+      "data/presentacion/respaldo_fichas.js?v=10.4",
       "data/presentacion/respaldo_bibliografia.js?v=10.3",
       "data/catedra/normativa.js?v=10.1",
       "data/catedra/estado_del_arte.js?v=10.1",

@@ -191,10 +191,10 @@ window.PRESENTACION_PARTS.slidesEje2 = [
           "vacancia": "En el plano regional y local existiría una posible vacancia preliminar —a confirmar o trabajar con mayor rigurosidad en el campo 2027—: contamos con marco estatutario y territorial, pero no se habrían hallado aún estudios empíricos sobre factibilidad de un 360° formativo en el CURZAS-UNCo."
         }
       ],
-      "notaPie": "Selección preliminar abierta a ajustes en el TFG 2027."
+      "notaPie": "Selección preliminar abierta a ajustes en el TFG 2027 • Cierre Eje 2: 5 preguntas y supuesto.",
     },
     "puntosClave": [],
-    "metadatosFooter": "Eje 2 • Antecedentes en 3 Ámbitos • Revisión Abierta 2027",
+    "metadatosFooter": "Eje 2 • Antecedentes en 3 Ámbitos • Preguntas y Supuesto",
     "escena3D": "anim_17",
     "notasAmbitos": [
       {
@@ -219,6 +219,6 @@ window.PRESENTACION_PARTS.slidesEje2 = [
         "porQue": "Fijan el encuadre donde cabría explorar un circuito formativo sin vulnerar estabilidad."
       }
     ],
-    "guionOrador": "[Búsqueda preliminar • 15 s]\nBuscamos con 5 descriptores (evaluación 360°, retroalimentación formativa, carrera académica, docencia híbrida y capacidades estatales) en Dialnet, SciELO, Redalyc, EPAA, RDI-UNCo y «bola de nieve».\n\n{{AMBITOS}}\n\n[Posible vacancia en potencial • 15 s]\nLa posible vacancia preliminar se daría únicamente en el plano regional y local, y no la damos por cerrada: quedaría a confirmar o trabajar con mayor rigurosidad en 2027, ampliando la búsqueda (SNRD, SEDICI, Google Académico y RevEle UNCo) y el trabajo de campo."
+    "guionOrador": "[Búsqueda preliminar • 15 s]\nBuscamos con 5 descriptores (evaluación 360°, retroalimentación formativa, carrera académica, docencia híbrida y capacidades estatales) en Dialnet, SciELO, Redalyc, EPAA, RDI-UNCo y «bola de nieve».\n\n{{AMBITOS}}\n\n[Posible vacancia y puente a Metodología • 20 s]\nLa posible vacancia preliminar se daría únicamente en el plano regional y local, y no la damos por cerrada: quedaría a confirmar o trabajar con mayor rigurosidad en 2027, ampliando la búsqueda (SNRD, SEDICI, Google Académico y RevEle UNCo) y el trabajo de campo.\n\nCon esa base formulamos cinco preguntas específicas —en espejo con los objetivos— y un supuesto central: la factibilidad del 360° en 2027 dependería de la articulación entre las condiciones organizacionales, técnicas, normativas, culturales y de gobernanza multinivel."
   }
 ];

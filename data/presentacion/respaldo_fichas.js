@@ -93,6 +93,14 @@ window.PRESENTACION_PARTS.fichasRespaldoBase = {
     {
       "nivel": "Objetivo Específico 4 (Dimensión Propositiva-Orientativa)",
       "texto": "Proponer lineamientos orientativos para una eventual implementación formativa del modelo 360°, en función de las condiciones y límites de factibilidad que se identifiquen en la investigación empírica."
+    },
+    {
+      "nivel": "Preguntas Específicas de Investigación (Puente Eje 2 → Metodología)",
+      "texto": "1. ¿Cuáles son los instrumentos normativos, procedimientos y prácticas vigentes aplicados a la evaluación del desempeño docente en el Departamento de Administración Pública del CURZAS-UNCo?<br>2. ¿Qué diferencias se identifican entre las prescripciones estatutarias y la implementación efectiva de la evaluación del desempeño docente?<br>3. ¿Qué percepciones, disposiciones y representaciones tienen los docentes, estudiantes y autoridades departamentales respecto de la retroalimentación multiactoral (360°) y las condiciones de confianza institucional requeridas?<br>4. ¿Qué condicionantes técnico-organizacionales, normativos y de gobernanza multinivel inciden en la factibilidad de implementar un modelo de retroalimentación multiactoral (360°)?<br>5. ¿Qué lineamientos orientativos pueden proponerse para una eventual implementación del modelo, en función de las condiciones y límites de factibilidad identificados?"
+    },
+    {
+      "nivel": "Supuesto de Investigación (Enfoque CUAL → cuan)",
+      "texto": "La factibilidad de implementar un modelo de retroalimentación multiactoral (360°) en la evaluación del desempeño docente del Departamento de Administración Pública del CURZAS-UNCo depende de la articulación entre las condiciones organizacionales, técnicas, normativas, culturales y de gobernanza multinivel presentes durante el ciclo lectivo 2027."
     }
   ],
   "dimensiones": [
