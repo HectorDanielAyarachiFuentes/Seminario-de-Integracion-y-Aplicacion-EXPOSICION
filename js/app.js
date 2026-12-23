@@ -113,10 +113,10 @@ class PresentationApp {
   startProgressivePreload() {
     if (!window.loadScriptOnce) return;
     setTimeout(() => window.loadScriptOnce("js/objetos/bloque2.js?v=11.8"), 450);
-    setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=11.7"), 1100);
+    setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=11.8"), 1100);
     setTimeout(() => {
-      window.loadScriptOnce("js/objetos/bloque4.js?v=11.5");
-      window.loadScriptOnce("js/objetos/bloque5.js?v=11.5");
+      window.loadScriptOnce("js/objetos/bloque4.js?v=11.6");
+      window.loadScriptOnce("js/objetos/bloque5.js?v=11.6");
     }, 1750);
     setTimeout(() => this.ensureRespaldoLoaded(), 2400);
   }

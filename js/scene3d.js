@@ -400,9 +400,9 @@ class Presentation3D {
     const num = parseInt(String(id).replace("anim_", ""), 10);
     if (num >= 1 && num <= 5) return "js/objetos/bloque1.js?v=11.3";
     if (num >= 6 && num <= 10) return "js/objetos/bloque2.js?v=11.8";
-    if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=11.7";
-    if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=11.5";
-    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=11.5";
+    if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=11.8";
+    if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=11.6";
+    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=11.6";
     return null;
   }
 

@@ -19,206 +19,556 @@
 window.Presentation3D_Objects = window.Presentation3D_Objects || {};
 
 // ──────────────────────────────────────────────────────────────────────────
-// 21. CRONOGRAMA 2027: Espiral Temporal Helicoidal y 6 Balizas de Campo
+// 21. TRABAJO DE CAMPO, ÉTICA (LEY 25.326) Y CRONOGRAMA 2027 (4 Islas)
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_21"] = {
   build(engine, g) {
-    engine.createMuseumPlinth(g, 1.45, 0.22, -1.22);
+    engine.createMuseumPlinth(g, 1.86, 0.22, -1.22);
+    const floorY = -1.0385;
 
-    // Chasis mecanizado con cantoneras de latón
-    const chassis = engine.createMachinedChassis(1.64, 0.10, 1.64, { color: 0x1e293b });
-    chassis.position.y = -0.92;
-    g.add(chassis);
+    const ivoryMat = engine.marbleMat(0xf6f2ea, 0.50);
+    const slateMat = engine.graniteMat(0x1e293b, 0.52, 0.16);
+    const brassMat = engine.brassMat(0xcfa346);
+    const goldMat = engine.goldMat(0xe2b84a);
 
-    // Placa técnica de cronograma en el frente del chasis
-    const plaqueMaster = engine.createEngravedPlaque(
-      1.10,
-      0.22,
-      "CRONOGRAMA DE ACTIVIDADES 2027",
-      "Plan de Trabajo de 7 Meses Intensivos (Mayo - Noviembre)",
-      ["6 FASES SECUENCIALES", "DEFENSA ORAL 2027"],
-      { theme: "dark" }
+    const createIsland = (x, z, r, h, rimHex, sides = 40) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, floorY, z);
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r * 1.05, h, sides),
+        slateMat
+      );
+      base.position.y = h / 2;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      grp.add(base);
+      const top = new THREE.Mesh(
+        new THREE.CylinderGeometry(r * 0.93, r * 0.95, 0.016, sides),
+        ivoryMat
+      );
+      top.position.y = h + 0.008;
+      top.receiveShadow = true;
+      grp.add(top);
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.97, 0.010, 12, sides === 8 ? 8 : 48),
+        engine.brassMat(rimHex)
+      );
+      rim.rotation.x = Math.PI / 2;
+      if (sides === 8) rim.rotation.z = Math.PI / 8;
+      rim.position.y = h + 0.004;
+      grp.add(rim);
+      grp.userData.topY = h + 0.016;
+      g.add(grp);
+      return grp;
+    };
+
+    const makeRoundBadge = (text, bgHex, borderHex, textHex, size = 0.16) => {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.arc(64, 64, 52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = borderHex;
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.fillStyle = textHex;
+      ctx.font = "900 44px 'Inter', Georgia, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 64, 66);
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false })
+      );
+      sp.scale.set(size, size, 1);
+      return sp;
+    };
+
+    engine.anim21_data = {
+      pointer: null,
+      beacons: [],
+      coordFig: null,
+      batonMesh: null,
+      interviewerFig: null,
+      clipboardMesh: null,
+      participantFig: null,
+      talkOrb: null,
+      talkOrbBaseY: 0,
+      guardianFig: null,
+      shieldMesh: null,
+      vaultHalo: null,
+      resourceFig: null,
+      coinSprite: null,
+      coinBaseY: 0,
+      pulses: []
+    };
+
+    // ── 1. ISLA CENTRAL TRASERA OCTOGONAL: CRONOGRAMA 2027 (6 FASES) ──
+    const centerIsl = createIsland(0.0, -0.50, 0.44, 0.14, 0xe2b84a, 8);
+    const cTop = centerIsl.userData.topY;
+
+    const spiralCX = -0.14;
+    const spiralCZ = -0.10;
+
+    // Dial dorado embutido en la base de la espiral
+    const baseDial = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.19, 0.20, 0.014, 32),
+      slateMat
     );
-    plaqueMaster.position.set(0, -0.83, 0.855);
-    g.add(plaqueMaster);
+    baseDial.position.set(spiralCX, cTop + 0.007, spiralCZ);
+    centerIsl.add(baseDial);
+    const baseRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.19, 0.008, 10, 36),
+      goldMat
+    );
+    baseRing.rotation.x = Math.PI / 2;
+    baseRing.position.set(spiralCX, cTop + 0.016, spiralCZ);
+    centerIsl.add(baseRing);
 
-    const group = new THREE.Group();
-    group.position.set(0, -0.05, 0);
-
-    // Reloj astronómico horizontal sobre el chasis (anillo graduado de 12 divisiones)
-    const dialBase = engine.createGraduatedDial(0.68, {
-      divisions: 12,
-      title: "2027",
-      sub: "7 MESES",
-      theme: "dark"
-    });
-    dialBase.rotation.x = 0;
-    dialBase.position.y = -0.80;
-    group.add(dialBase);
-
-    // Eje central de latón pulido (Gnomon) emergiendo del centro del dial
+    // Gnomon central de latón
     const gnomon = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.032, 0.048, 1.54, 24),
-      engine.brassMat(0xd4af37)
+      new THREE.CylinderGeometry(0.016, 0.024, 0.88, 18),
+      brassMat
     );
-    gnomon.position.y = -0.02;
-    group.add(gnomon);
+    gnomon.position.set(spiralCX, cTop + 0.44, spiralCZ);
+    centerIsl.add(gnomon);
 
-    // Espiral helicoidal ascendente (inicia a y = -0.55 con radio 0.75, sin colisionar con la base)
+    // Espiral helicoidal compacta de 7 meses
     const spiralPoints = [];
-    const totalPoints = 120;
-    for (let i = 0; i <= totalPoints; i++) {
-      const u = i / totalPoints;
+    for (let i = 0; i <= 96; i++) {
+      const u = i / 96;
       const angle = u * Math.PI * 4.2;
-      const radius = 0.72 - u * 0.30;
-      const y = -0.55 + u * 1.15;
-      spiralPoints.push(new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius));
+      const rad = 0.17 - u * 0.09;
+      const y = cTop + 0.07 + u * 0.74;
+      spiralPoints.push(new THREE.Vector3(spiralCX + Math.cos(angle) * rad, y, spiralCZ + Math.sin(angle) * rad));
     }
     const spiralCurve = new THREE.CatmullRomCurve3(spiralPoints);
     const spiralTube = new THREE.Mesh(
-      new THREE.TubeGeometry(spiralCurve, 72, 0.022, 10, false),
-      engine.brassMat(0xffd700)
+      new THREE.TubeGeometry(spiralCurve, 64, 0.010, 8, false),
+      goldMat
     );
-    group.add(spiralTube);
+    centerIsl.add(spiralTube);
 
-    // 6 Balizas luminosas esféricas a lo largo de la espiral
-    const phases = [
-      { name: "F1 (MAYO)", sub: "Avales y Prueba Piloto", u: 0.10, col: "#38bdf8", hex: 0x38bdf8 },
-      { name: "F2 (JUNIO)", sub: "9 Entrevistas y Normativa", u: 0.28, col: "#2563eb", hex: 0x2563eb },
-      { name: "F3 (JULIO)", sub: "Sondeo 45 Casos", u: 0.46, col: "#059669", hex: 0x059669 },
-      { name: "F4 (AGOSTO)", sub: "Triangulación Analítica", u: 0.64, col: "#d97706", hex: 0xd97706 },
-      { name: "F5 (SEP-OCT)", sub: "Redacción Lineamientos", u: 0.82, col: "#7c3aed", hex: 0x7c3aed },
-      { name: "F6 (NOVIEMBRE)", sub: "Entrega y Defensa Oral", u: 0.98, col: "#dc2626", hex: 0xdc2626 }
-    ];
-
-    engine.anim21_beacons = [];
-    phases.forEach((ph) => {
-      const pt = spiralCurve.getPoint(ph.u);
-
+    // 6 Balizas de las fases (F1 Mayo → F6 Noviembre)
+    const phaseHex = [0x38bdf8, 0x2563eb, 0x059669, 0xd97706, 0x7c3aed, 0xdc2626];
+    phaseHex.forEach((hex, idx) => {
+      const u = 0.08 + idx * 0.18;
+      const pt = spiralCurve.getPoint(u);
       const beacon = new THREE.Mesh(
-        new THREE.SphereGeometry(0.06, 16, 16),
+        new THREE.SphereGeometry(0.030, 14, 14),
         new THREE.MeshStandardMaterial({
-          color: ph.hex,
-          emissive: ph.hex,
-          emissiveIntensity: 0.65,
-          roughness: 0.2
+          color: hex,
+          emissive: hex,
+          emissiveIntensity: 0.55,
+          roughness: 0.25
         })
       );
       beacon.position.copy(pt);
-      group.add(beacon);
-      engine.anim21_beacons.push(beacon);
-
-      const label = engine.createLabelSprite(ph.name, ph.sub, ph.col, false, { x: 0.50, y: 0.15 });
-      label.position.set(pt.x * 1.35, pt.y + 0.12, pt.z * 1.35);
-      group.add(label);
+      centerIsl.add(beacon);
+      engine.anim21_data.beacons.push(beacon);
     });
 
-    // Puntero cronológico orbital superior
-    engine.anim21_pointer = new THREE.Mesh(
-      new THREE.ConeGeometry(0.07, 0.20, 16),
-      engine.brassMat(0xffd700)
+    // Remate cronológico superior
+    const pointer = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.056, 0),
+      engine.glassMat(0x0284c7, { opacity: 0.92, roughness: 0.06 })
     );
-    engine.anim21_pointer.position.set(0, 0.82, 0);
-    group.add(engine.anim21_pointer);
+    pointer.position.set(spiralCX, cTop + 0.93, spiralCZ);
+    centerIsl.add(pointer);
+    engine.anim21_data.pointer = pointer;
 
-    const mainTitle = engine.createLabelSprite("CRONOGRAMA DE ACTIVIDADES 2027", "7 Meses Intensivos • 6 Fases Secuenciales", "#0f2d59", true);
-    mainTitle.position.set(0, 1.15, 0);
-    group.add(mainTitle);
-
-    g.add(group);
-
-    // ── ELENCO DE DAVIDS: Trabajo de Campo (Izq.) y Guardián Ético Ley 25.326 (Der.) ──
-    const cast21 = [
-      {
-        x: -1.06, z: 0.54, scale: 0.45, pose: "raisingOrb", col: 0x0f2d59, rotY: 0.48, laurel: true, shield: false,
-        anim: { phase: 0.2, speed: 1.50, breathAmp: 0.048, torsoYawAmp: 0.16, headYawAmp: 0.22, armPitchAmp: 0.17, armRollAmp: 0.12, leftArmWeight: 0.4, rightArmWeight: 0.9 }
-      },
-      {
-        x: 1.06, z: 0.54, scale: 0.45, pose: "reaching", col: 0x7c2d12, rotY: -0.48, laurel: false, shield: true,
-        anim: { phase: 1.7, speed: 1.46, breathAmp: 0.046, torsoYawAmp: 0.14, headYawAmp: 0.22, armPitchAmp: 0.15, armRollAmp: 0.11 }
-      }
-    ];
-    engine.anim21_figs = [];
-    cast21.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
-      );
-      ped.position.set(actor.x, -1.0085, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
-
-      const fig = engine.createClassicalFigure({
-        scale: actor.scale,
-        pose: actor.pose,
-        togaColor: actor.col,
-        laurel: actor.laurel
-      });
-      let shieldMesh = null;
-      if (actor.shield) {
-        shieldMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.135, 0.135, 0.024, 6),
-          engine.goldMat(0xe2b84a)
-        );
-        shieldMesh.rotation.x = Math.PI / 2;
-        fig.add(shieldMesh);
-      }
-      fig.position.set(actor.x, -0.9785, actor.z);
-      fig.rotation.y = actor.rotY;
-      g.add(fig);
-      engine.anim21_figs.push({ fig, anim: actor.anim, scale: actor.scale, shieldMesh, isLeft: actor.x < 0 });
+    // David Coordinador Laureado siguiendo el avance F1 -> F6
+    const coordFig = engine.createClassicalFigure({
+      scale: 0.42,
+      pose: "open",
+      togaColor: 0x123e96,
+      laurel: true
     });
+    coordFig.position.set(0.21, cTop, 0.11);
+    coordFig.rotation.y = -0.68;
+    const batonMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.006, 0.008, 0.16, 10),
+      goldMat
+    );
+    coordFig.add(batonMesh);
+    centerIsl.add(coordFig);
+    engine.anim21_data.coordFig = coordFig;
+    engine.anim21_data.batonMesh = batonMesh;
+
+    const mainTitle = engine.createLabelSprite(
+      "CRONOGRAMA 2027 (PROYECTO)",
+      "6 Fases • May–Nov (7 Meses, 15–20 h/sem)",
+      "#0f2d59",
+      true,
+      { x: 1.56 }
+    );
+    mainTitle.position.set(0, 1.24, -0.50);
+    g.add(mainTitle);
+
+    // ── 2. ISLA IZQUIERDA: TRABAJO DE CAMPO (Entrevistas y Sondeo) ──
+    const fieldIsl = createIsland(-1.10, 0.28, 0.44, 0.08, 0x0d8c7b, 40);
+    const fTop = fieldIsl.userData.topY;
+
+    // Mini atril territorial (Viedma + Nodos)
+    const lectPed = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.024, 0.036, 0.24, 14),
+      slateMat
+    );
+    lectPed.position.set(0, fTop + 0.12, -0.20);
+    fieldIsl.add(lectPed);
+    const lectTop = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.20, 0.022, 0.13, 0.006, 2),
+      goldMat
+    );
+    lectTop.position.set(0, fTop + 0.25, -0.20);
+    lectTop.rotation.x = 0.28;
+    fieldIsl.add(lectTop);
+
+    const nodePin = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.048, 0),
+      engine.glassMat(0x0d8c7b, { opacity: 0.92 })
+    );
+    nodePin.position.set(0, fTop + 0.42, -0.20);
+    fieldIsl.add(nodePin);
+
+    // David Entrevistador con planilla/notas en mano
+    const interviewerFig = engine.createClassicalFigure({
+      scale: 0.39,
+      pose: "open",
+      togaColor: 0x0d8c7b
+    });
+    interviewerFig.position.set(-0.19, fTop, 0.09);
+    interviewerFig.rotation.y = 0.92;
+    const clipboardMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.095, 0.125, 0.014),
+      ivoryMat
+    );
+    const clipBar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.042, 0.016, 0.020),
+      goldMat
+    );
+    clipBar.position.set(0, 0.056, 0.004);
+    clipboardMesh.add(clipBar);
+    interviewerFig.add(clipboardMesh);
+    fieldIsl.add(interviewerFig);
+    engine.anim21_data.interviewerFig = interviewerFig;
+    engine.anim21_data.clipboardMesh = clipboardMesh;
+
+    // David Participante (Sede Viedma / Nodos)
+    const participantFig = engine.createClassicalFigure({
+      scale: 0.39,
+      pose: "open",
+      togaColor: 0x1652c4
+    });
+    participantFig.position.set(0.19, fTop, 0.09);
+    participantFig.rotation.y = -0.92;
+    fieldIsl.add(participantFig);
+    engine.anim21_data.participantFig = participantFig;
+
+    // Esfera de diálogo entre entrevistador y participante
+    const talkOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.026, 14, 14),
+      new THREE.MeshStandardMaterial({
+        color: 0x2dd4bf,
+        emissive: 0x0d9488,
+        emissiveIntensity: 0.65,
+        roughness: 0.2
+      })
+    );
+    talkOrb.position.set(0, fTop + 0.44, 0.11);
+    fieldIsl.add(talkOrb);
+    engine.anim21_data.talkOrb = talkOrb;
+    engine.anim21_data.talkOrbBaseY = fTop + 0.44;
+
+    const lblField = engine.createLabelSprite(
+      "TRABAJO DE CAMPO",
+      "Aval • Entrevistas • Sondeo Viedma/Nodos",
+      "#0d6e66",
+      false,
+      { x: 0.78, y: 0.17 }
+    );
+    lblField.position.set(-1.10, floorY + 1.02, 0.28);
+    g.add(lblField);
+
+    // ── 3. ISLA DERECHA: ÉTICA EN LOS DATOS (LEY 25.326) ──
+    const ethicsIsl = createIsland(1.10, 0.28, 0.44, 0.08, 0x9f1239, 40);
+    const eTop = ethicsIsl.userData.topY;
+
+    // Cofre blindado de datos anónimos (sin IP / seudónimos / cero legajos)
+    const vaultBody = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.28, 0.22, 0.18, 0.014, 3),
+      slateMat
+    );
+    vaultBody.position.set(0.12, eTop + 0.11, -0.14);
+    vaultBody.castShadow = true;
+    ethicsIsl.add(vaultBody);
+    const vaultRim = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.30, 0.026, 0.20, 0.008, 2),
+      goldMat
+    );
+    vaultRim.position.set(0.12, eTop + 0.225, -0.14);
+    ethicsIsl.add(vaultRim);
+    const lockPlate = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.036, 0.036, 0.018, 6),
+      engine.glassMat(0x10b981, { opacity: 0.92 })
+    );
+    lockPlate.rotation.x = Math.PI / 2;
+    lockPlate.position.set(0.12, eTop + 0.115, -0.044);
+    ethicsIsl.add(lockPlate);
+
+    const vaultHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.20, 0.008, 10, 44),
+      goldMat
+    );
+    vaultHalo.position.set(0.12, eTop + 0.16, -0.14);
+    vaultHalo.rotation.x = Math.PI / 2.2;
+    ethicsIsl.add(vaultHalo);
+    engine.anim21_data.vaultHalo = vaultHalo;
+
+    // David Guardián con escudo hexagonal dorado anclado a la mano derecha
+    const guardianFig = engine.createClassicalFigure({
+      scale: 0.41,
+      pose: "open",
+      togaColor: 0x9f1239
+    });
+    guardianFig.position.set(-0.13, eTop, 0.10);
+    guardianFig.rotation.y = -0.45;
+    const shieldMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.115, 0.115, 0.022, 6),
+      goldMat
+    );
+    shieldMesh.rotation.x = Math.PI / 2;
+    guardianFig.add(shieldMesh);
+    ethicsIsl.add(guardianFig);
+    engine.anim21_data.guardianFig = guardianFig;
+    engine.anim21_data.shieldMesh = shieldMesh;
+
+    const lblEthics = engine.createLabelSprite(
+      "ÉTICA • LEY 25.326",
+      "Anexo IV • Sin IP • Seudónimos • Sin Legajos",
+      "#9f1239",
+      false,
+      { x: 0.80, y: 0.17 }
+    );
+    lblEthics.position.set(1.10, floorY + 1.02, 0.28);
+    g.add(lblEthics);
+
+    // ── 4. ISLA FRONTAL-CENTRO: VIABILIDAD OPERATIVA ($0 CURZAS) ──
+    const viabIsl = createIsland(0.0, 0.44, 0.36, 0.08, 0x059669, 40);
+    const vTop = viabIsl.userData.topY;
+
+    // Mini estación de trabajo con software libre
+    const deskBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.044, 0.18, 16),
+      slateMat
+    );
+    deskBase.position.set(0.11, vTop + 0.09, -0.05);
+    viabIsl.add(deskBase);
+    const deskTop = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.22, 0.020, 0.14, 0.006, 2),
+      ivoryMat
+    );
+    deskTop.position.set(0.11, vTop + 0.19, -0.05);
+    viabIsl.add(deskTop);
+    const laptopScreen = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.13, 0.09, 0.012, 0.004, 2),
+      slateMat
+    );
+    laptopScreen.position.set(0.11, vTop + 0.245, -0.09);
+    laptopScreen.rotation.x = -0.18;
+    viabIsl.add(laptopScreen);
+
+    // Insignia flotante "$0" (costo cero para CURZAS)
+    const coinSprite = makeRoundBadge("$0", "#ecfdf5", "#059669", "#047857", 0.15);
+    coinSprite.position.set(0.12, vTop + 0.42, -0.06);
+    viabIsl.add(coinSprite);
+    engine.anim21_data.coinSprite = coinSprite;
+    engine.anim21_data.coinBaseY = vTop + 0.42;
+
+    const resourceFig = engine.createClassicalFigure({
+      scale: 0.34,
+      pose: "open",
+      togaColor: 0x059669
+    });
+    resourceFig.position.set(-0.12, vTop, 0.06);
+    resourceFig.rotation.y = 0.65;
+    viabIsl.add(resourceFig);
+    engine.anim21_data.resourceFig = resourceFig;
+
+    // Etiqueta baja al frente para no ocluir el Cronograma central
+    const lblViab = engine.createLabelSprite(
+      "VIABILIDAD • $0 CURZAS",
+      "$160k Propios • Software Libre",
+      "#047857",
+      false,
+      { x: 0.64, y: 0.14 }
+    );
+    lblViab.position.set(0.0, floorY + 0.36, 0.86);
+    g.add(lblViab);
+
+    // ── ARCOS DORADOS CONECTANDO LAS 3 ISLAS AL CRONOGRAMA CENTRAL ──
+    const cronoAnchor = new THREE.Vector3(0.0, floorY + cTop + 0.56, -0.50);
+    const links = [
+      { from: new THREE.Vector3(-1.10, floorY + fTop + 0.46, 0.28), color: 0x2dd4bf },
+      { from: new THREE.Vector3(1.10, floorY + eTop + 0.46, 0.28), color: 0xfda4af },
+      { from: new THREE.Vector3(0.0, floorY + vTop + 0.42, 0.44), color: 0x6ee7b7 }
+    ];
+    links.forEach((lnk, idx) => {
+      const mid = new THREE.Vector3().addVectors(lnk.from, cronoAnchor).multiplyScalar(0.5);
+      mid.y += 0.22;
+      const curve = new THREE.QuadraticBezierCurve3(lnk.from, mid, cronoAnchor);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 22, 0.006, 8, false), brassMat));
+      const pulse = new THREE.Mesh(
+        new THREE.SphereGeometry(0.015, 10, 10),
+        new THREE.MeshBasicMaterial({ color: lnk.color })
+      );
+      g.add(pulse);
+      engine.anim21_data.pulses.push({ curve, pulse, offset: idx * 0.33 });
+    });
+
+    // ── PLACA FRONTAL DE RIGOR OPERATIVO ──
+    const frontPlaque = engine.createMountedPlaque(
+      1.26,
+      0.26,
+      "DISEÑO OPERATIVO (PROYECTO 2027)",
+      "6 Fases (May–Nov) • Ley 25.326 • Viabilidad Operativa",
+      ["CAMPO PREVISTO 2027", "COSTO $0 CURZAS", "RES. 266/23"],
+      { theme: "dark", floorY }
+    );
+    frontPlaque.position.set(0, 0, 1.24);
+    g.add(frontPlaque);
   },
 
   animate(engine, t) {
-    if (engine.anim21_pointer) {
-      engine.anim21_pointer.rotation.y = t * 0.5;
+    const D = engine.anim21_data;
+    if (!D) return;
+
+    const prog = (t * 0.24) % 1.0;
+
+    if (D.pointer) {
+      D.pointer.rotation.y = t * 0.8;
     }
-    if (engine.anim21_beacons) {
-      engine.anim21_beacons.forEach((b, i) => {
-        b.scale.setScalar(1 + Math.sin(t * 2 + i * 0.8) * 0.15);
+    if (D.beacons.length) {
+      const activeIdx = Math.floor(prog * D.beacons.length);
+      D.beacons.forEach((b, i) => {
+        const active = i === activeIdx;
+        b.scale.setScalar(active ? 1.38 + Math.sin(t * 5.0) * 0.14 : 0.95 + Math.sin(t * 2.2 + i) * 0.08);
       });
     }
-    if (engine.anim21_figs) {
-      // Cronograma: izq rastrea la espiral mes a mes hacia arriba; der custodia con el escudo frente al pecho
-      const prog = (t * 0.28) % 1.0; // Avance continuo F1 -> F6
-      engine.anim21_figs.forEach(({ fig, scale, shieldMesh, isLeft }) => {
-        if (isLeft) {
-          engine.applyDavidPose(fig, {
-            uBreath: 0.036,
-            uTorsoPitch: 0.12 - prog * 0.24,
-            uTorsoYaw: Math.sin(prog * Math.PI * 4) * 0.20,
-            uTorsoRoll: Math.sin(t * 1.4) * 0.03,
-            uHeadPitch: 0.10 - prog * 0.40, // Mira ascendiendo de Mayo a Noviembre
-            uHeadYaw: Math.sin(prog * Math.PI * 4) * 0.24,
-            uLeftArmX: 1.08,
-            uLeftArmZ: -0.30,
-            uRightArmX: 0.92 - prog * 0.65, // Señala cada fase subiendo por la espiral
-            uRightArmZ: 0.16
-          }, { style: "curious" });
-        } else {
-          const watch = Math.sin(t * 0.95);
-          const pose = {
-            uBreath: 0.035,
-            uTorsoPitch: -0.02,
-            uTorsoYaw: watch * 0.16,
-            uTorsoRoll: 0,
-            uHeadPitch: -0.04,
-            uHeadYaw: watch * 0.26, // Vigila ambos lados protegiendo los datos
-            uLeftArmX: 1.02,
-            uLeftArmZ: -0.26,
-            uRightArmX: 1.04,
-            uRightArmZ: 0.28
-          };
-          const actualPose = engine.applyDavidPose(fig, pose, { style: "heroic" });
-          if (shieldMesh) {
-            const rp = engine.evalDavidHandLocal("right", scale, actualPose);
-            shieldMesh.position.copy(rp).add(new THREE.Vector3(-0.02, 0.01, 0.055));
-            shieldMesh.rotation.set(Math.PI / 2, 0, watch * 0.16);
-          }
-        }
-      });
+
+    // David Coordinador rastrea la espiral mes a mes (F1 -> F6) con su batuta
+    if (D.coordFig) {
+      const pose = engine.applyDavidPose(D.coordFig, {
+        uBreath: 0.036,
+        uTorsoPitch: 0.08 - prog * 0.18,
+        uTorsoYaw: Math.sin(prog * Math.PI * 2) * 0.14,
+        uTorsoRoll: Math.sin(t * 1.3) * 0.03,
+        uHeadPitch: 0.04 - prog * 0.28,
+        uHeadYaw: Math.sin(prog * Math.PI * 2) * 0.18,
+        uLeftArmX: 1.56,
+        uLeftArmZ: 0.22,
+        uRightArmX: 1.08 - prog * 0.42,
+        uRightArmZ: 0.22
+      }, { style: "graceful" });
+      if (D.batonMesh) {
+        const rp = engine.evalDavidHandLocal("right", 0.42, pose);
+        D.batonMesh.position.copy(rp).add(new THREE.Vector3(0.01, 0.05, 0.02));
+        D.batonMesh.rotation.set(-0.45, 0, -0.35);
+      }
     }
+
+    // Isla Trabajo de Campo: diálogo alternado + planilla anclada a mano
+    if (D.interviewerFig && D.participantFig) {
+      const turn = Math.sin(t * 1.65);
+      const asking = turn > 0;
+      const iPose = engine.applyDavidPose(D.interviewerFig, {
+        uBreath: 0.036,
+        uTorsoPitch: asking ? 0.10 : 0.06,
+        uTorsoYaw: turn * 0.10,
+        uHeadPitch: asking ? -0.02 : 0.10,
+        uHeadYaw: Math.sin(t * 2.1) * 0.14,
+        uLeftArmX: 1.24,
+        uLeftArmZ: 0.14,
+        uRightArmX: asking ? 1.04 : 1.48,
+        uRightArmZ: asking ? 0.18 : -0.18
+      }, { style: "curious" });
+      if (D.clipboardMesh) {
+        const lp = engine.evalDavidHandLocal("left", 0.39, iPose);
+        D.clipboardMesh.position.copy(lp).add(new THREE.Vector3(0.01, 0.03, 0.035));
+        D.clipboardMesh.rotation.set(-0.32, 0.35, 0.12);
+      }
+
+      engine.applyDavidPose(D.participantFig, {
+        uBreath: 0.038,
+        uTorsoPitch: !asking ? 0.10 : 0.04,
+        uTorsoYaw: -turn * 0.12,
+        uHeadPitch: !asking ? -0.04 : 0.06,
+        uHeadYaw: -Math.sin(t * 1.9) * 0.16,
+        uLeftArmX: 1.56,
+        uLeftArmZ: 0.22,
+        uRightArmX: !asking ? 1.02 + Math.sin(t * 3.4) * 0.16 : 1.46,
+        uRightArmZ: !asking ? 0.18 : -0.18
+      }, { style: "energetic" });
+
+      if (D.talkOrb) {
+        const bx = Math.sin(t * 1.65) * 0.07;
+        D.talkOrb.position.set(-bx, D.talkOrbBaseY + Math.abs(Math.cos(t * 1.65)) * 0.05, 0.11);
+      }
+    }
+
+    // Isla Ética: halo girando alrededor del cofre + guardián escaneando con escudo
+    if (D.vaultHalo) {
+      D.vaultHalo.rotation.z = t * 0.65;
+      D.vaultHalo.rotation.y = Math.sin(t * 0.5) * 0.25;
+    }
+    if (D.guardianFig) {
+      const watch = Math.sin(t * 0.95);
+      const gPose = engine.applyDavidPose(D.guardianFig, {
+        uBreath: 0.035,
+        uTorsoPitch: -0.01,
+        uTorsoYaw: watch * 0.16,
+        uHeadPitch: -0.02,
+        uHeadYaw: watch * 0.26,
+        uLeftArmX: 1.58,
+        uLeftArmZ: 0.24,
+        uRightArmX: 1.12,
+        uRightArmZ: 0.26
+      }, { style: "heroic" });
+      if (D.shieldMesh) {
+        const rp = engine.evalDavidHandLocal("right", 0.41, gPose);
+        D.shieldMesh.position.copy(rp).add(new THREE.Vector3(-0.02, 0.01, 0.05));
+        D.shieldMesh.rotation.set(Math.PI / 2, 0, watch * 0.16);
+      }
+    }
+
+    // Isla Viabilidad: recurso tecleando software libre + moneda "$0" flotando
+    if (D.resourceFig) {
+      const typeWave = Math.sin(t * 5.2);
+      engine.applyDavidPose(D.resourceFig, {
+        uBreath: 0.034,
+        uTorsoPitch: 0.16,
+        uHeadPitch: 0.18 + Math.sin(t * 1.5) * 0.06,
+        uLeftArmX: 1.28 + typeWave * 0.05,
+        uLeftArmZ: -0.18,
+        uRightArmX: 1.28 - typeWave * 0.05,
+        uRightArmZ: 0.18
+      }, { style: "methodical" });
+    }
+    if (D.coinSprite) {
+      const sc = 0.145 + Math.sin(t * 2.6) * 0.012;
+      D.coinSprite.scale.set(sc, sc, 1);
+      D.coinSprite.position.y = D.coinBaseY + Math.sin(t * 2.2) * 0.022;
+    }
+
+    // Pulsos viajando hacia el Cronograma
+    D.pulses.forEach(({ curve, pulse, offset }) => {
+      const u = (t * 0.42 + offset) % 1.0;
+      pulse.position.copy(curve.getPoint(u));
+    });
   }
 };
 

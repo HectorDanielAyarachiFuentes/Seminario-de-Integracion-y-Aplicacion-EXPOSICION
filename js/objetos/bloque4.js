@@ -1186,325 +1186,449 @@ window.Presentation3D_Objects["anim_19"] = {
 };
 
 // ──────────────────────────────────────────────────────────────────────────
-// 20. MATRIZ DE OPERACIONALIZACIÓN: Ábaco Neoclásico Monumental de 5 Columnas
+// 20. TÉCNICAS E INSTRUMENTOS: 3 Islas + Triangulación Central (Denzin / Tabla 2)
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_20"] = {
   build(engine, g) {
-    engine.createMuseumPlinth(g, 1.72, 0.22, -1.22);
+    engine.createMuseumPlinth(g, 1.86, 0.22, -1.22);
+    const floorY = -1.0385;
 
-    const chassis = engine.createMachinedChassis(2.14, 0.10, 0.64, { color: 0x1e293b });
-    chassis.position.set(0, -0.92, -0.10);
-    g.add(chassis);
+    const ivoryMat = engine.marbleMat(0xf6f2ea, 0.50);
+    const slateMat = engine.graniteMat(0x1e293b, 0.52, 0.16);
+    const brassMat = engine.brassMat(0xcfa346);
+    const goldMat = engine.goldMat(0xe2b84a);
 
-    // Atril frontal independiente adelantado sobre el plinto (cero intersección con la base del ábaco)
-    const plaqueCradle = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.24, 0.13, 0.16, 0.015, 3),
-      engine.graniteMat(0x1e293b, 0.54, 0.15)
-    );
-    plaqueCradle.position.set(0, -0.96, 0.74);
-    plaqueCradle.castShadow = true;
-    plaqueCradle.receiveShadow = true;
-    g.add(plaqueCradle);
-
-    const plaqueMaster = engine.createEngravedPlaque(
-      1.26,
-      0.24,
-      "MATRIZ DE OPERACIONALIZACIÓN",
-      "5 Dimensiones • Indicadores Empíricos • Fuentes (Tabla 2)",
-      ["NORMATIVA • TÉCNICA • ORGANIZACIONAL • CULTURAL • GOBERNANZA"],
-      { theme: "dark" }
-    );
-    plaqueMaster.position.set(0, -0.87, 0.80);
-    plaqueMaster.rotation.x = -0.30;
-    g.add(plaqueMaster);
-
-    const group = new THREE.Group();
-    group.position.set(0, -0.04, -0.10);
-
-    const abacusWidth = 2.16;
-
-    const abacusBase = new THREE.Mesh(
-      engine.getRoundedBoxGeo(abacusWidth, 0.12, 0.50, 0.014, 3),
-      engine.graniteMat(0x1e293b, 0.50, 0.16)
-    );
-    abacusBase.position.y = -0.75;
-    abacusBase.castShadow = true;
-    group.add(abacusBase);
-
-    const baseMolding = new THREE.Mesh(
-      engine.getRoundedBoxGeo(abacusWidth * 1.02, 0.026, 0.52, 0.008, 2),
-      engine.brassMat(0xd4af37)
-    );
-    baseMolding.position.y = -0.68;
-    group.add(baseMolding);
-
-    const abacusHeader = new THREE.Mesh(
-      engine.getRoundedBoxGeo(abacusWidth, 0.15, 0.50, 0.014, 3),
-      engine.graniteMat(0x1e293b, 0.50, 0.16)
-    );
-    abacusHeader.position.y = 0.52;
-    abacusHeader.castShadow = true;
-    group.add(abacusHeader);
-
-    const headerMolding = new THREE.Mesh(
-      engine.getRoundedBoxGeo(abacusWidth * 1.02, 0.026, 0.52, 0.008, 2),
-      engine.brassMat(0xd4af37)
-    );
-    headerMolding.position.y = 0.44;
-    group.add(headerMolding);
-
-    // Helper para placa frontal nítida en la viga superior por cada columna
-    const makeHeaderPlate = (title, colHex) => {
-      const cw = 540, ch = 170;
-      const canvas = document.createElement("canvas");
-      canvas.width = cw;
-      canvas.height = ch;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.fillStyle = colHex;
-      ctx.fillRect(0, 0, cw, 22);
-      ctx.fillRect(0, ch - 12, cw, 12);
-
-      let px = 62;
-      ctx.font = `800 ${px}px 'Inter', sans-serif`;
-      while (px > 26 && ctx.measureText(title).width > cw * 0.90) {
-        px -= 2;
-        ctx.font = `800 ${px}px 'Inter', sans-serif`;
-      }
-      ctx.fillStyle = colHex;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(title, cw / 2, ch * 0.55);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = THREE.ClampToEdgeWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.generateMipmaps = true;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.anisotropy = 8;
-
-      return new THREE.Mesh(
-        new THREE.PlaneGeometry(0.36, 0.115),
-        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
+    const createIsland = (x, z, r, h, rimHex, sides = 40) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, floorY, z);
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r * 1.05, h, sides),
+        slateMat
       );
+      base.position.y = h / 2;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      grp.add(base);
+      const top = new THREE.Mesh(
+        new THREE.CylinderGeometry(r * 0.93, r * 0.95, 0.016, sides),
+        ivoryMat
+      );
+      top.position.y = h + 0.008;
+      top.receiveShadow = true;
+      grp.add(top);
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.97, 0.010, 12, sides === 8 ? 8 : 48),
+        engine.brassMat(rimHex)
+      );
+      rim.rotation.x = Math.PI / 2;
+      if (sides === 8) rim.rotation.z = Math.PI / 8;
+      rim.position.y = h + 0.004;
+      grp.add(rim);
+      grp.userData.topY = h + 0.016;
+      g.add(grp);
+      return grp;
     };
 
-    const dimensions = [
-      { name: "1. NORMATIVA", short: "1. NORMATIVA", sub: "Estatuto • CCT 1246/15", col: "#1d4ed8", hex: 0x1d4ed8, x: -0.84 },
-      { name: "2. TÉCNICA", short: "2. TÉCNICA", sub: "PEDCO/SIU • n ≥ 5", col: "#0284c7", hex: 0x0284c7, x: -0.42 },
-      { name: "3. ORGANIZACIONAL", short: "3. ORGANIZAC.", sub: "Capacitación Art. 76", col: "#d97706", hex: 0xd97706, x: 0.0 },
-      { name: "4. CULTURAL", short: "4. CULTURAL", sub: "Confianza y Pares", col: "#16a34a", hex: 0x16a34a, x: 0.42 },
-      { name: "5. GOBERNANZA", short: "5. GOBERNANZA", sub: "Cogobierno • ADUNC", col: "#7c3aed", hex: 0x7c3aed, x: 0.84 }
-    ];
-
-    engine.anim20_discs = [];
-    dimensions.forEach((dim, idx) => {
-      const rod = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.022, 0.022, 1.14, 20),
-        engine.brassMat(dim.hex)
-      );
-      rod.position.set(dim.x, -0.11, 0);
-      group.add(rod);
-
-      // Placa incrustada en el dintel superior sobre cada varilla (siempre visible)
-      const colPlate = makeHeaderPlate(dim.short, dim.col);
-      colPlate.position.set(dim.x, 0.525, 0.254);
-      group.add(colPlate);
-
-      const finial = new THREE.Mesh(
-        new THREE.SphereGeometry(0.042, 18, 18),
-        engine.brassMat(0xe0ba56)
-      );
-      finial.position.set(dim.x, 0.62, 0);
-      group.add(finial);
-
-      // 3 Cuentas tricolores (Variables • Indicadores • Fuentes) con alto contraste cromático
-      for (let k = 0; k < 3; k++) {
-        const beadGroup = new THREE.Group();
-        const disc = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.095, 0.095, 0.052, 28),
-          engine.marbleMat(0xf8fafc)
-        );
-        beadGroup.add(disc);
-
-        const coreBand = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.098, 0.098, 0.022, 28),
-          engine.glassMat(dim.hex, { opacity: 0.90, roughness: 0.14 })
-        );
-        beadGroup.add(coreBand);
-
-        const beadRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.098, 0.008, 12, 28),
-          engine.brassMat(0xcfa346)
-        );
-        beadRing.rotation.x = Math.PI / 2;
-        beadGroup.add(beadRing);
-
-        beadGroup.position.set(dim.x, -0.44 + k * 0.27, 0);
-        group.add(beadGroup);
-        engine.anim20_discs.push({ group: beadGroup, basePosY: -0.44 + k * 0.27, speed: 0.8 + k * 0.4 });
-      }
-
-      // Carteles grandes escalonados en dos niveles claros (x = 0.70 de ancho, cero superposición)
-      const isAlt = idx % 2 === 1;
-      const labelY = isAlt ? 1.15 : 0.84;
-      const label = engine.createLabelSprite(dim.name, dim.sub, dim.col, false, { x: 0.70, y: 0.20 });
-      label.position.set(dim.x, labelY, 0.10);
-      group.add(label);
-
-      const connH = labelY - 0.62;
-      const connLine = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.007, 0.007, connH, 10),
-        engine.brassMat(0xd4af37)
-      );
-      connLine.position.set(dim.x, 0.62 + connH / 2, 0.04);
-      group.add(connLine);
-    });
-
-    const mainTitle = engine.createLabelSprite("MATRIZ DE OPERACIONALIZACIÓN", "5 Dimensiones • Indicadores Empíricos • Fuentes (Tabla 2)", "#0f2d59", true);
-    mainTitle.position.set(0, 1.54, 0.08);
-    group.add(mainTitle);
-
-    g.add(group);
-
-    // ── ELENCO DE DAVIDS TÉCNICOS: 3 Instrumentos (Documental, Entrevistas, Sondeo) ──
-    const cast20 = [
-      {
-        x: -1.16, z: 0.44, scale: 0.44, pose: "inspecting", col: 0x1d4ed8, rotY: 0.44, laurel: false, prop: "scroll",
-        anim: { phase: 0.3, speed: 1.46, breathAmp: 0.045, torsoYawAmp: 0.14, headYawAmp: 0.22, armPitchAmp: 0.14, armRollAmp: 0.10 }
-      },
-      {
-        x: 0.0, z: 0.42, scale: 0.46, pose: "dialogue", col: 0xb45309, rotY: 0.0, laurel: true, prop: "notebook",
-        anim: { phase: 1.4, speed: 1.52, breathAmp: 0.048, torsoYawAmp: 0.16, headYawAmp: 0.24, armPitchAmp: 0.16, armRollAmp: 0.12 }
-      },
-      {
-        x: 1.16, z: 0.44, scale: 0.44, pose: "teaching", col: 0x0f766e, rotY: -0.44, laurel: false, prop: "tablet",
-        anim: { phase: 2.5, speed: 1.50, breathAmp: 0.048, torsoYawAmp: 0.14, headYawAmp: 0.22, armPitchAmp: 0.16, armRollAmp: 0.12 }
-      }
-    ];
-    engine.anim20_figs = [];
-    cast20.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.15, 0.18, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
-      );
-      ped.position.set(actor.x, -1.0085, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
-
-      const fig = engine.createClassicalFigure({
-        scale: actor.scale,
-        pose: actor.pose,
-        togaColor: actor.col,
-        laurel: actor.laurel
+    const makeTabletTexture = () => {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 160;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, 128, 160);
+      ctx.fillStyle = "#0d6e66";
+      ctx.fillRect(0, 0, 128, 28);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 18px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("LIKERT", 64, 20);
+      const rows = [0.78, 0.56, 0.86, 0.44, 0.70];
+      rows.forEach((v, i) => {
+        const y = 44 + i * 22;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(14, y, 100, 10);
+        ctx.fillStyle = i % 2 === 0 ? "#0d8c7b" : "#1652c4";
+        ctx.fillRect(14, y, Math.round(100 * v), 10);
       });
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      return tex;
+    };
 
-      let toolProp = null;
-      if (actor.prop === "scroll") {
-        toolProp = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.028, 0.028, 0.22, 16),
-          engine.marbleMat(0xfef9ee)
-        );
-        fig.add(toolProp);
-      } else if (actor.prop === "notebook") {
-        toolProp = new THREE.Mesh(
-          new THREE.BoxGeometry(0.15, 0.020, 0.19),
-          engine.brassMat(0xd4af37)
-        );
-        fig.add(toolProp);
-      } else if (actor.prop === "tablet") {
-        toolProp = new THREE.Mesh(
-          new THREE.BoxGeometry(0.15, 0.19, 0.018),
-          engine.graniteMat(0x0f172a)
-        );
-        fig.add(toolProp);
-      }
+    engine.anim20_data = {
+      prism: null,
+      triFrame: null,
+      dimRings: [],
+      docFig: null,
+      scrollMesh: null,
+      interviewerFig: null,
+      notebookMesh: null,
+      intervieweeFig: null,
+      talkOrb: null,
+      talkOrbBaseY: 0,
+      surveyFig: null,
+      tabletMesh: null,
+      likertBars: [],
+      pulses: []
+    };
 
-      fig.position.set(actor.x, -0.9785, actor.z);
-      fig.rotation.y = actor.rotY;
-      g.add(fig);
-      engine.anim20_figs.push({ fig, anim: actor.anim, prop: actor.prop, scale: actor.scale, toolProp });
+    // ── 1. ISLA CENTRAL TRASERA OCTOGONAL: TRIANGULACIÓN (DENZIN · 5 DIMENSIONES) ──
+    const centerIsl = createIsland(0.0, -0.46, 0.42, 0.14, 0xe2b84a, 8);
+    const cTop = centerIsl.userData.topY;
+
+    const colBase = engine.createClassicalColumn(0.46, 0.068, 0xcfa346, true);
+    colBase.position.set(0, cTop + 0.23, 0);
+    centerIsl.add(colBase);
+
+    const prismCenter = new THREE.Vector3(0, floorY + cTop + 0.78, -0.46);
+    const prism = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.145, 0),
+      engine.glassMat(0x0284c7, { opacity: 0.90, roughness: 0.06 })
+    );
+    prism.position.copy(prismCenter);
+    g.add(prism);
+    engine.anim20_data.prism = prism;
+
+    // Marco triangular dorado giratorio (3 técnicas convergiendo)
+    const triFrame = new THREE.Mesh(
+      new THREE.TorusGeometry(0.24, 0.011, 12, 3),
+      goldMat
+    );
+    triFrame.position.copy(prismCenter);
+    g.add(triFrame);
+    engine.anim20_data.triFrame = triFrame;
+
+    // 5 anillos de las dimensiones de la Tabla 2 orbitando suavemente bajo el prisma
+    const dimHex = [0x1652c4, 0x0284c7, 0xd98a0b, 0x059669, 0x7c3aed];
+    dimHex.forEach((hex, idx) => {
+      const rMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(0.125 + idx * 0.016, 0.006, 8, 28),
+        engine.brassMat(hex)
+      );
+      rMesh.rotation.x = Math.PI / 2;
+      rMesh.position.set(0, cTop + 0.44 + idx * 0.032, 0);
+      centerIsl.add(rMesh);
+      engine.anim20_data.dimRings.push({ mesh: rMesh, baseY: cTop + 0.44 + idx * 0.032, idx });
     });
+
+    const mainTitle = engine.createLabelSprite(
+      "TRIANGULACIÓN (DENZIN, 1978)",
+      "3 Técnicas sobre las 5 Dimensiones (Tabla 2)",
+      "#0f2d59",
+      true,
+      { x: 1.56 }
+    );
+    mainTitle.position.set(0, 1.24, -0.46);
+    g.add(mainTitle);
+
+    // ── 2. ISLA IZQUIERDA: 1. ANÁLISIS DOCUMENTAL ──
+    const docIsl = createIsland(-1.12, 0.28, 0.43, 0.08, 0x1652c4, 40);
+    const dTop = docIsl.userData.topY;
+
+    // Tres tomos normativos erguidos atrás (Estatuto, CCT, SIU/Art. 76)
+    const tomeSpecs = [
+      { x: -0.18, h: 0.34, col: 0x1652c4 },
+      { x: -0.10, h: 0.28, col: 0x334155 },
+      { x: -0.02, h: 0.31, col: 0x0d8c7b }
+    ];
+    tomeSpecs.forEach((tm) => {
+      const book = new THREE.Mesh(
+        engine.getRoundedBoxGeo(0.062, tm.h, 0.16, 0.006, 2),
+        engine.graniteMat(tm.col, 0.55, 0.10)
+      );
+      book.position.set(tm.x, dTop + tm.h / 2, -0.16);
+      book.castShadow = true;
+      docIsl.add(book);
+      const band = new THREE.Mesh(
+        new THREE.BoxGeometry(0.066, 0.014, 0.164),
+        goldMat
+      );
+      band.position.set(tm.x, dTop + tm.h * 0.72, -0.16);
+      docIsl.add(band);
+    });
+
+    // David Documentalista sosteniendo pergamino comparativo con ambas manos
+    const docFig = engine.createClassicalFigure({
+      scale: 0.40,
+      pose: "open",
+      togaColor: 0x1652c4
+    });
+    docFig.position.set(0.09, dTop, 0.09);
+    docFig.rotation.y = 0.48;
+    const scrollMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.022, 0.20, 16),
+      ivoryMat
+    );
+    const scrollCapL = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.016, 12), goldMat);
+    scrollCapL.position.y = -0.10;
+    const scrollCapR = scrollCapL.clone();
+    scrollCapR.position.y = 0.10;
+    scrollMesh.add(scrollCapL, scrollCapR);
+    docFig.add(scrollMesh);
+    docIsl.add(docFig);
+    engine.anim20_data.docFig = docFig;
+    engine.anim20_data.scrollMesh = scrollMesh;
+
+    const lblDoc = engine.createLabelSprite(
+      "1. ANÁLISIS DOCUMENTAL",
+      "Estatuto • CCT • SIU • Art. 76",
+      "#164487",
+      false,
+      { x: 0.78, y: 0.17 }
+    );
+    lblDoc.position.set(-1.12, floorY + 1.00, 0.28);
+    g.add(lblDoc);
+
+    // ── 3. ISLA FRONTAL-CENTRO: 2. ENTREVISTAS (ANEXO I) ──
+    const intIsl = createIsland(0.0, 0.46, 0.36, 0.08, 0xd98a0b, 40);
+    const iTop = intIsl.userData.topY;
+
+    // David Entrevistador con libreta temática (Bardin)
+    const interviewerFig = engine.createClassicalFigure({
+      scale: 0.34,
+      pose: "open",
+      togaColor: 0xd98a0b
+    });
+    interviewerFig.position.set(-0.15, iTop, 0.03);
+    interviewerFig.rotation.y = 0.88;
+    const notebookMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.10, 0.016, 0.12),
+      goldMat
+    );
+    interviewerFig.add(notebookMesh);
+    intIsl.add(interviewerFig);
+    engine.anim20_data.interviewerFig = interviewerFig;
+    engine.anim20_data.notebookMesh = notebookMesh;
+
+    // David Entrevistado respondiendo por rol
+    const intervieweeFig = engine.createClassicalFigure({
+      scale: 0.34,
+      pose: "open",
+      togaColor: 0x7c3aed
+    });
+    intervieweeFig.position.set(0.15, iTop, 0.03);
+    intervieweeFig.rotation.y = -0.88;
+    intIsl.add(intervieweeFig);
+    engine.anim20_data.intervieweeFig = intervieweeFig;
+
+    const talkOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.022, 12, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.60,
+        roughness: 0.2
+      })
+    );
+    talkOrb.position.set(0, iTop + 0.38, 0.06);
+    intIsl.add(talkOrb);
+    engine.anim20_data.talkOrb = talkOrb;
+    engine.anim20_data.talkOrbBaseY = iTop + 0.38;
+
+    // Etiqueta baja al frente para no tapar el prisma de Triangulación
+    const lblInt = engine.createLabelSprite(
+      "2. ENTREVISTAS (ANEXO I)",
+      "Por rol • Análisis Temático (Bardin)",
+      "#b4690e",
+      false,
+      { x: 0.72, y: 0.14 }
+    );
+    lblInt.position.set(0.0, floorY + 0.36, 0.86);
+    g.add(lblInt);
+
+    // ── 4. ISLA DERECHA: 3. SONDEO BREVE (ANEXO II) ──
+    const surIsl = createIsland(1.12, 0.28, 0.43, 0.08, 0x0d8c7b, 40);
+    const sTop = surIsl.userData.topY;
+
+    // Gráfico de barras Likert 3D (≤15 ítems)
+    const chartBase = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.26, 0.022, 0.10, 0.006, 2),
+      slateMat
+    );
+    chartBase.position.set(0.11, sTop + 0.011, -0.16);
+    surIsl.add(chartBase);
+
+    const barHeights = [0.14, 0.22, 0.30, 0.25, 0.18];
+    const barColors = [0x64748b, 0x1652c4, 0x0d8c7b, 0xe2b84a, 0x059669];
+    barHeights.forEach((h, idx) => {
+      const bGeo = new THREE.BoxGeometry(0.036, h, 0.044);
+      bGeo.translate(0, h / 2, 0);
+      const bar = new THREE.Mesh(bGeo, engine.graniteMat(barColors[idx], 0.42, 0.12));
+      bar.position.set(0.11 + (idx - 2) * 0.046, sTop + 0.022, -0.16);
+      bar.castShadow = true;
+      surIsl.add(bar);
+      engine.anim20_data.likertBars.push({ mesh: bar, idx });
+    });
+
+    // David Analista con tablet digital Likert en mano
+    const surveyFig = engine.createClassicalFigure({
+      scale: 0.40,
+      pose: "open",
+      togaColor: 0x0d8c7b
+    });
+    surveyFig.position.set(-0.11, sTop, 0.09);
+    surveyFig.rotation.y = -0.42;
+    const tabletMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.11, 0.14, 0.014),
+      slateMat
+    );
+    const tabletScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.094, 0.122),
+      new THREE.MeshBasicMaterial({ map: makeTabletTexture(), toneMapped: false })
+    );
+    tabletScreen.position.z = 0.008;
+    tabletMesh.add(tabletScreen);
+    surveyFig.add(tabletMesh);
+    surIsl.add(surveyFig);
+    engine.anim20_data.surveyFig = surveyFig;
+    engine.anim20_data.tabletMesh = tabletMesh;
+
+    const lblSur = engine.createLabelSprite(
+      "3. SONDEO BREVE (ANEXO II)",
+      "Form. A y B (≤15 ítems Likert)",
+      "#0d6e66",
+      false,
+      { x: 0.78, y: 0.17 }
+    );
+    lblSur.position.set(1.12, floorY + 1.00, 0.28);
+    g.add(lblSur);
+
+    // ── ARCOS DORADOS DE TRIANGULACIÓN + PULSOS ──
+    const links = [
+      { from: new THREE.Vector3(-1.12, floorY + dTop + 0.44, 0.28), color: 0x60a5fa },
+      { from: new THREE.Vector3(0.0, floorY + iTop + 0.42, 0.46), color: 0xfbbf24 },
+      { from: new THREE.Vector3(1.12, floorY + sTop + 0.44, 0.28), color: 0x2dd4bf }
+    ];
+    links.forEach((lnk, idx) => {
+      const mid = new THREE.Vector3().addVectors(lnk.from, prismCenter).multiplyScalar(0.5);
+      mid.y += 0.22;
+      const curve = new THREE.QuadraticBezierCurve3(lnk.from, mid, prismCenter);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 22, 0.006, 8, false), brassMat));
+      const pulse = new THREE.Mesh(
+        new THREE.SphereGeometry(0.015, 10, 10),
+        new THREE.MeshBasicMaterial({ color: lnk.color })
+      );
+      g.add(pulse);
+      engine.anim20_data.pulses.push({ curve, pulse, offset: idx * 0.33 });
+    });
+
+    // Placa frontal
+    const frontPlaque = engine.createMountedPlaque(
+      1.26,
+      0.26,
+      "TÉCNICAS E INSTRUMENTOS (TABLA 2)",
+      "Articulados sobre las 5 Dimensiones (Estudio 2027)",
+      ["BARDIN (2002)", "DENZIN (1978)", "ANEXOS I y II"],
+      { theme: "dark", floorY }
+    );
+    frontPlaque.position.set(0, 0, 1.24);
+    g.add(frontPlaque);
   },
 
   animate(engine, t) {
-    if (engine.anim20_discs) {
-      engine.anim20_discs.forEach((d, i) => {
-        d.group.position.y = d.basePosY + Math.sin(t * d.speed + i) * 0.032;
-        d.group.rotation.y = t * 0.25;
-      });
+    const D = engine.anim20_data;
+    if (!D) return;
+
+    if (D.prism) D.prism.rotation.y = t * 0.65;
+    if (D.triFrame) {
+      D.triFrame.rotation.z = t * 0.42;
+      D.triFrame.rotation.y = Math.sin(t * 0.5) * 0.32;
     }
-    if (engine.anim20_figs) {
-      // Tres técnicos operando su instrumento real en las manos (pergamino, libreta de notas, tablet)
-      engine.anim20_figs.forEach(({ fig, prop, scale, toolProp }) => {
-        if (prop === "scroll") {
-          const read = Math.sin(t * 1.9);
-          const glance = Math.max(0, Math.sin(t * 0.65) - 0.55) * 0.7;
-          const pose = {
-            uBreath: 0.032,
-            uTorsoPitch: 0.16 - glance * 0.14,
-            uTorsoYaw: Math.sin(t * 0.8) * 0.10,
-            uTorsoRoll: 0.02,
-            uHeadPitch: 0.26 - glance * 0.36,
-            uHeadYaw: read * 0.18,
-            uLeftArmX: 1.18,
-            uLeftArmZ: -0.40,
-            uRightArmX: 1.18,
-            uRightArmZ: 0.40
-          };
-          const actualPose = engine.applyDavidPose(fig, pose, { style: "curious" });
-          if (toolProp) {
-            const lP = engine.evalDavidHandLocal("left", scale, actualPose);
-            const rP = engine.evalDavidHandLocal("right", scale, actualPose);
-            toolProp.position.copy(lP).add(rP).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.015, 0.02));
-            toolProp.rotation.set(0.18, 0, Math.PI / 2);
-          }
-        } else if (prop === "notebook") {
-          const scribble = Math.sin(t * 4.8);
-          const pose = {
-            uBreath: 0.035,
-            uTorsoPitch: 0.19,
-            uTorsoYaw: Math.sin(t * 0.9) * 0.12,
-            uTorsoRoll: 0,
-            uHeadPitch: 0.28 + Math.sin(t * 1.8) * 0.07,
-            uHeadYaw: scribble * 0.08,
-            uLeftArmX: 1.20, // Sostiene libreta
-            uLeftArmZ: -0.34,
-            uRightArmX: 1.12 + scribble * 0.08, // Escribe apuntes
-            uRightArmZ: 0.34 + Math.cos(t * 4.8) * 0.10
-          };
-          const actualPose = engine.applyDavidPose(fig, pose, { style: "methodical" });
-          if (toolProp) {
-            const lP = engine.evalDavidHandLocal("left", scale, actualPose);
-            toolProp.position.copy(lP).add(new THREE.Vector3(0.05, 0.012, 0.02));
-            toolProp.rotation.set(0.52, -0.18, 0);
-          }
-        } else {
-          // Tablet de sondeo digital: sostiene con la izquierda y pulsa/toca con la derecha
-          const tap = Math.sin(t * 3.8) * 0.5 + 0.5;
-          const pose = {
-            uBreath: 0.034,
-            uTorsoPitch: 0.15,
-            uTorsoYaw: -0.14 + Math.sin(t * 1.1) * 0.10,
-            uTorsoRoll: 0,
-            uHeadPitch: 0.24 + Math.sin(t * 1.8) * 0.08,
-            uHeadYaw: Math.sin(t * 1.6) * 0.16,
-            uLeftArmX: 1.16,
-            uLeftArmZ: -0.30,
-            uRightArmX: 1.04 + tap * 0.14,
-            uRightArmZ: 0.36
-          };
-          const actualPose = engine.applyDavidPose(fig, pose, { style: "energetic" });
-          if (toolProp) {
-            const lP = engine.evalDavidHandLocal("left", scale, actualPose);
-            toolProp.position.copy(lP).add(new THREE.Vector3(0.04, 0.03, 0.03));
-            toolProp.rotation.set(-0.35, 0.25, 0);
-          }
-        }
-      });
+    D.dimRings.forEach(({ mesh, baseY, idx }) => {
+      mesh.position.y = baseY + Math.sin(t * 1.9 + idx * 0.7) * 0.012;
+      mesh.rotation.z = t * (0.3 + idx * 0.08);
+    });
+
+    // 1. Documentalista leyendo pergamino comparativo y mirando los tomos
+    if (D.docFig) {
+      const glance = Math.max(0, Math.sin(t * 0.7) - 0.45) * 0.7;
+      const pose = engine.applyDavidPose(D.docFig, {
+        uBreath: 0.034,
+        uTorsoPitch: 0.14 - glance * 0.10,
+        uTorsoYaw: -glance * 0.22 + Math.sin(t * 0.9) * 0.08,
+        uTorsoRoll: 0.02,
+        uHeadPitch: 0.18 - glance * 0.24,
+        uHeadYaw: Math.sin(t * 2.0) * 0.14 - glance * 0.22,
+        uLeftArmX: 1.22,
+        uLeftArmZ: -0.26,
+        uRightArmX: 1.22,
+        uRightArmZ: 0.26
+      }, { style: "curious" });
+      if (D.scrollMesh) {
+        const lP = engine.evalDavidHandLocal("left", 0.40, pose);
+        const rP = engine.evalDavidHandLocal("right", 0.40, pose);
+        D.scrollMesh.position.copy(lP).add(rP).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.015, 0.02));
+        D.scrollMesh.rotation.set(0.18, 0, Math.PI / 2);
+      }
     }
+
+    // 2. Entrevistas (Anexo I): diálogo alternado + libreta de apuntes
+    if (D.interviewerFig && D.intervieweeFig) {
+      const turn = Math.sin(t * 1.7);
+      const asking = turn > 0;
+      const iPose = engine.applyDavidPose(D.interviewerFig, {
+        uBreath: 0.034,
+        uTorsoPitch: asking ? 0.10 : 0.14,
+        uTorsoYaw: turn * 0.10,
+        uHeadPitch: asking ? -0.02 : 0.14,
+        uHeadYaw: Math.sin(t * 2.1) * 0.12,
+        uLeftArmX: 1.22,
+        uLeftArmZ: -0.22,
+        uRightArmX: asking ? 1.06 : 1.18 + Math.sin(t * 4.8) * 0.06,
+        uRightArmZ: asking ? 0.18 : 0.28
+      }, { style: "methodical" });
+      if (D.notebookMesh) {
+        const lp = engine.evalDavidHandLocal("left", 0.34, iPose);
+        D.notebookMesh.position.copy(lp).add(new THREE.Vector3(0.04, 0.012, 0.02));
+        D.notebookMesh.rotation.set(0.46, -0.18, 0);
+      }
+
+      engine.applyDavidPose(D.intervieweeFig, {
+        uBreath: 0.036,
+        uTorsoPitch: !asking ? 0.09 : 0.04,
+        uTorsoYaw: -turn * 0.10,
+        uHeadPitch: !asking ? -0.03 : 0.05,
+        uHeadYaw: -Math.sin(t * 1.8) * 0.14,
+        uLeftArmX: 1.56,
+        uLeftArmZ: 0.22,
+        uRightArmX: !asking ? 1.04 + Math.sin(t * 3.2) * 0.15 : 1.48,
+        uRightArmZ: !asking ? 0.18 : -0.18
+      }, { style: "graceful" });
+
+      if (D.talkOrb) {
+        const bx = Math.sin(t * 1.7) * 0.06;
+        D.talkOrb.position.set(-bx, D.talkOrbBaseY + Math.abs(Math.cos(t * 1.7)) * 0.045, 0.06);
+      }
+    }
+
+    // 3. Sondeo Breve (Anexo II): barras Likert pulsando + tablet digital
+    D.likertBars.forEach(({ mesh, idx }) => {
+      mesh.scale.y = 0.88 + Math.sin(t * 1.8 + idx * 0.9) * 0.16;
+    });
+    if (D.surveyFig) {
+      const tap = Math.sin(t * 3.6) * 0.5 + 0.5;
+      const pose = engine.applyDavidPose(D.surveyFig, {
+        uBreath: 0.034,
+        uTorsoPitch: 0.13,
+        uTorsoYaw: -0.10 + Math.sin(t * 1.0) * 0.08,
+        uHeadPitch: 0.18 + Math.sin(t * 1.6) * 0.06,
+        uHeadYaw: Math.sin(t * 1.4) * 0.14,
+        uLeftArmX: 1.18,
+        uLeftArmZ: -0.22,
+        uRightArmX: 1.06 + tap * 0.12,
+        uRightArmZ: 0.32
+      }, { style: "energetic" });
+      if (D.tabletMesh) {
+        const lp = engine.evalDavidHandLocal("left", 0.40, pose);
+        D.tabletMesh.position.copy(lp).add(new THREE.Vector3(0.03, 0.025, 0.03));
+        D.tabletMesh.rotation.set(-0.32, 0.24, 0);
+      }
+    }
+
+    // Pulsos convergiendo al prisma de Triangulación
+    D.pulses.forEach(({ curve, pulse, offset }) => {
+      const u = (t * 0.44 + offset) % 1.0;
+      pulse.position.copy(curve.getPoint(u));
+    });
   }
 };

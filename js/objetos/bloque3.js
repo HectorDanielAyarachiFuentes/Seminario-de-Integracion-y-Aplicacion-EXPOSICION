@@ -13,77 +13,50 @@
 window.Presentation3D_Objects = window.Presentation3D_Objects || {};
 
 // ──────────────────────────────────────────────────────────────────────────
-// 11. OBJETIVO GENERAL Y ESPECÍFICOS: 4 Figuras Clásicas con Props y Etiquetas -> Meta General
+// 11. OBJETIVO GENERAL Y ESPECÍFICOS: Isla Central + 4 Islas OE en Debate
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_11"] = {
   build(engine, g) {
-    engine.createMuseumPlinth(g, 1.82, 0.22, -1.22);
+    engine.createMuseumPlinth(g, 1.84, 0.22, -1.22);
+    const floorY = -1.0385;
 
-    const targetGroup = new THREE.Group();
-    targetGroup.position.set(0, -0.06, 0);
+    const ivoryMat = engine.marbleMat(0xf6f2ea, 0.50);
+    const slateMat = engine.graniteMat(0x1e293b, 0.52, 0.16);
+    const brassMat = engine.brassMat(0xcfa346);
+    const goldMat = engine.goldMat(0xe2b84a);
 
-    // Columna central elevada sosteniendo el Gran Prisma del Objetivo General
-    const centerPillar = engine.createClassicalColumn(0.96, 0.09, 0xd4af37, true);
-    centerPillar.position.set(0, -0.44, -0.14);
-    targetGroup.add(centerPillar);
+    const createIsland = (x, z, r, h, rimHex, sides = 36) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, floorY, z);
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r * 1.05, h, sides),
+        slateMat
+      );
+      base.position.y = h / 2;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      grp.add(base);
+      const top = new THREE.Mesh(
+        new THREE.CylinderGeometry(r * 0.93, r * 0.95, 0.016, sides),
+        ivoryMat
+      );
+      top.position.y = h + 0.008;
+      top.receiveShadow = true;
+      grp.add(top);
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.97, 0.010, 12, sides === 8 ? 8 : 40),
+        engine.brassMat(rimHex)
+      );
+      rim.rotation.x = Math.PI / 2;
+      if (sides === 8) rim.rotation.z = Math.PI / 8;
+      rim.position.y = h + 0.004;
+      grp.add(rim);
+      grp.userData.topY = h + 0.016;
+      g.add(grp);
+      return grp;
+    };
 
-    const generalCore = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.18, 0),
-      engine.glassMat(0x0ea5e9, { roughness: 0.04, opacity: 0.92 })
-    );
-    generalCore.position.set(0, 0.28, -0.14);
-    targetGroup.add(generalCore);
-    engine.anim11_core = generalCore;
-
-    const generalHalo = engine.createBrassArmillaryRing(0.28, 0.011);
-    generalHalo.position.set(0, 0.28, -0.14);
-    targetGroup.add(generalHalo);
-    engine.anim11_halo = generalHalo;
-
-    const coreLight = new THREE.PointLight(0xffd700, 1.45, 2.2);
-    coreLight.position.set(0, 0.34, -0.14);
-    targetGroup.add(coreLight);
-
-    // Etiqueta clara para el Objetivo General
-    const lblGeneral = engine.createLabelSprite(
-      "OBJETIVO GENERAL (ESTUDIO 2027)",
-      "Indagar en 2027 viabilidad 360° para años posteriores",
-      "#0f2d59",
-      true,
-      { x: 1.46 }
-    );
-    lblGeneral.position.set(0, 1.30, -0.14);
-    targetGroup.add(lblGeneral);
-
-    // Anillos concéntricos en el piso del foro (Tabla 1 de Consistencia)
-    [0.52, 0.98].forEach((rad) => {
-      const floorRing = engine.createBrassArmillaryRing(rad, 0.008);
-      floorRing.rotation.x = Math.PI / 2;
-      floorRing.position.set(0, -0.92, 0);
-      targetGroup.add(floorRing);
-    });
-
-    // 4 Figuras Clásicas estilo David en arco escalonado con objeto simbólico y etiqueta por cada Objetivo Específico
-    const axes = [
-      {
-        title: "OE1 · NORMA vs. PRÁCTICA", sub: "Reglamentos y SIU",
-        x: -1.14, z: 0.34, col: 0x0f2d59, lblX: -1.34, lblY: 0.38, prop: "scroll"
-      },
-      {
-        title: "OE2 · VOCES Y CONFIANZA", sub: "Docentes y Alumnos",
-        x: 1.14, z: 0.34, col: 0x0f625a, lblX: 1.34, lblY: 0.38, prop: "orb"
-      },
-      {
-        title: "OE3 · TRABAS Y PARES", sub: "ADUNC y Pares Horiz.",
-        x: -0.74, z: -0.52, col: 0xb45309, lblX: -0.80, lblY: 0.70, prop: "gears"
-      },
-      {
-        title: "OE4 · LINEAMIENTOS", sub: "Pautas Prudentes Dpto.",
-        x: 0.74, z: -0.52, col: 0x4c1d3d, lblX: 0.80, lblY: 0.70, prop: "compass"
-      }
-    ];
-
-    const makeDebateBadge = (sym, colHex, size = 0.14) => {
+    const makeDebateBadge = (sym, colHex, size = 0.13) => {
       const c = document.createElement("canvas");
       c.width = 128;
       c.height = 128;
@@ -107,7 +80,6 @@ window.Presentation3D_Objects["anim_11"] = {
       ctx.fillText(sym, 64, 68);
       const tex = new THREE.CanvasTexture(c);
       tex.minFilter = THREE.LinearFilter;
-      tex.magFilter = THREE.LinearFilter;
       const sp = new THREE.Sprite(
         new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false })
       );
@@ -115,174 +87,189 @@ window.Presentation3D_Objects["anim_11"] = {
       return sp;
     };
 
-    const debateSyms = ["!", "?", "⇄", "…"];
-    const debateCols = ["#164487", "#0d6e66", "#b4690e", "#9f1d35"];
-    engine.anim11_figs = [];
-    engine.anim11_badges = [];
-    axes.forEach((ax, idx) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.21, 0.08, 28),
-        engine.marbleMat(0xf8f6f0, 0.35)
-      );
-      ped.position.set(ax.x, -0.90, ax.z);
-      targetGroup.add(ped);
+    engine.anim11_data = {
+      core: null,
+      halo: null,
+      figs: [],
+      badges: [],
+      pulses: []
+    };
 
-      const figOE = engine.createClassicalFigure({
-        scale: 0.56,
-        pose: "reaching",
+    // ── ISLA CENTRAL OCTOGONAL: OBJETIVO GENERAL ──
+    const centerIsl = createIsland(0.0, -0.14, 0.34, 0.16, 0xe2b84a, 8);
+    const cTop = centerIsl.userData.topY;
+
+    const pillar = engine.createClassicalColumn(0.84, 0.082, 0xcfa346, true);
+    pillar.position.set(0, cTop + 0.42, 0);
+    centerIsl.add(pillar);
+
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.16, 0),
+      engine.glassMat(0x0284c7, { roughness: 0.06, opacity: 0.92 })
+    );
+    core.position.set(0, floorY + cTop + 1.06, -0.14);
+    g.add(core);
+    engine.anim11_data.core = core;
+
+    const halo = engine.createBrassArmillaryRing(0.24, 0.010);
+    halo.position.copy(core.position);
+    g.add(halo);
+    engine.anim11_data.halo = halo;
+
+    const lblGeneral = engine.createLabelSprite(
+      "OBJETIVO GENERAL (ESTUDIO 2027)",
+      "Indagar en 2027 factibilidad 360° para años posteriores",
+      "#0f2d59",
+      true,
+      { x: 1.50 }
+    );
+    lblGeneral.position.set(0, 1.24, -0.14);
+    g.add(lblGeneral);
+
+    // ── 4 ISLAS CIRCULARES DE LOS OBJETIVOS ESPECÍFICOS ──
+    const axes = [
+      { title: "OE1 · NORMA vs. PRÁCTICA", sub: "Reglamentos y SIU", x: -1.16, z: 0.32, col: 0x1652c4, css: "#164487", prop: "scroll",  sym: "!", lblY: 1.08 },
+      { title: "OE2 · VOCES Y CONFIANZA",  sub: "Docentes y Alumnos", x:  1.16, z: 0.32, col: 0x0d8c7b, css: "#0d6e66", prop: "orb",     sym: "?", lblY: 1.08 },
+      { title: "OE3 · TRABAS Y PARES",     sub: "ADUNC y Pares Horiz.", x: -0.78, z: -0.64, col: 0xd98a0b, css: "#b4690e", prop: "gears", sym: "⇄", lblY: 1.30 },
+      { title: "OE4 · LINEAMIENTOS",       sub: "Pautas Prudentes Dpto.", x:  0.78, z: -0.64, col: 0x7c3aed, css: "#5311c4", prop: "compass", sym: "…", lblY: 1.30 }
+    ];
+
+    const corePos = core.position.clone();
+    axes.forEach((ax, idx) => {
+      const isl = createIsland(ax.x, ax.z, 0.33, 0.08, ax.col, 36);
+      const topY = isl.userData.topY;
+
+      const fig = engine.createClassicalFigure({
+        scale: 0.42,
+        pose: "open",
         togaColor: ax.col
       });
-      figOE.position.set(ax.x, -0.86, ax.z);
-      figOE.rotation.y = Math.atan2(-ax.x, -0.14 - ax.z);
-      targetGroup.add(figOE);
-      engine.anim11_figs.push(figOE);
+      fig.position.set(0, topY, 0.03);
+      fig.rotation.y = Math.atan2(-ax.x, -0.14 - ax.z);
+      isl.add(fig);
+      engine.anim11_data.figs.push(fig);
 
-      const badge = makeDebateBadge(debateSyms[idx], debateCols[idx], 0.14);
-      badge.position.set(ax.x, 0.10, ax.z);
-      targetGroup.add(badge);
-      engine.anim11_badges.push({ sprite: badge, baseY: 0.10, idx });
-
-      // Atributo simbólico junto a cada figura
+      // Símbolo 3D elevado atrás/costado de cada David sin taparlo
+      let propMesh;
       if (ax.prop === "scroll") {
-        const scroll = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.032, 0.032, 0.22, 16),
-          engine.marbleMat(0xfef9e7)
-        );
-        scroll.rotation.z = Math.PI / 3;
-        scroll.position.set(ax.x + 0.14, -0.32, ax.z - 0.10);
-        targetGroup.add(scroll);
+        propMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.22, 16), ivoryMat);
+        propMesh.rotation.z = Math.PI / 4;
       } else if (ax.prop === "orb") {
-        const heartOrb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.065, 16, 16),
-          engine.glassMat(0x10b981, { opacity: 0.90 })
-        );
-        heartOrb.position.set(ax.x - 0.14, -0.28, ax.z - 0.10);
-        targetGroup.add(heartOrb);
+        propMesh = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 16), engine.glassMat(0x0d8c7b, { opacity: 0.92 }));
       } else if (ax.prop === "gears") {
-        const twinRing = engine.createBrassArmillaryRing(0.085, 0.012);
-        twinRing.position.set(ax.x + 0.14, -0.26, ax.z + 0.10);
-        targetGroup.add(twinRing);
-      } else if (ax.prop === "compass") {
-        const prism = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.075, 0),
-          engine.glassMat(0xa855f7, { opacity: 0.92 })
-        );
-        prism.position.set(ax.x - 0.14, -0.26, ax.z + 0.10);
-        targetGroup.add(prism);
+        propMesh = engine.createBrassArmillaryRing(0.075, 0.011);
+      } else {
+        propMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.068, 0), engine.glassMat(0x7c3aed, { opacity: 0.92 }));
       }
+      propMesh.position.set(ax.x < 0 ? -0.16 : 0.16, topY + 0.56, -0.10);
+      isl.add(propMesh);
 
-      // Etiqueta nítida por cada Objetivo Específico
-      const lblAx = engine.createLabelSprite(ax.title, ax.sub, "#0f2d59", false, { x: 0.72 });
-      lblAx.position.set(ax.lblX !== undefined ? ax.lblX : ax.x, ax.lblY, ax.z);
-      targetGroup.add(lblAx);
+      // Insignia de debate sobre cada David
+      const badge = makeDebateBadge(ax.sym, ax.css, 0.125);
+      badge.position.set(ax.x, floorY + topY + 0.72, ax.z);
+      g.add(badge);
+      engine.anim11_data.badges.push({ sprite: badge, baseY: floorY + topY + 0.72, idx });
 
-      // Haz dorado convergente desde cada Objetivo Específico hacia el Objetivo General
-      const beamCurve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(ax.x * 0.80, -0.30, ax.z * 0.80),
-        new THREE.Vector3(ax.x * 0.35, 0.18, ax.z * 0.35),
-        new THREE.Vector3(0, 0.28, -0.14)
+      // Arco dorado convergente desde la isla OE al Objetivo General
+      const startPt = new THREE.Vector3(ax.x * 0.85, floorY + topY + 0.52, ax.z * 0.85);
+      const midPt = new THREE.Vector3().addVectors(startPt, corePos).multiplyScalar(0.5);
+      midPt.y += 0.24;
+      const curve = new THREE.QuadraticBezierCurve3(startPt, midPt, corePos);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.006, 8, false), goldMat));
+
+      const pulse = new THREE.Mesh(
+        new THREE.SphereGeometry(0.016, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xfde68a })
       );
-      const beamMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(beamCurve, 18, 0.005, 8, false),
-        engine.goldMat(0xffd700)
-      );
-      targetGroup.add(beamMesh);
+      g.add(pulse);
+      engine.anim11_data.pulses.push({ curve, pulse, offset: idx * 0.25 });
+
+      const lblAx = engine.createLabelSprite(ax.title, ax.sub, ax.css, false, { x: 0.72, y: 0.16 });
+      lblAx.position.set(ax.x * 1.05, floorY + ax.lblY, ax.z);
+      g.add(lblAx);
     });
 
-    // Placa museográfica frontal asentada sobre zócalo fuera de los aros
     const frontPlaque = engine.createMountedPlaque(
-      1.12,
-      0.28,
+      1.18,
+      0.26,
       "TABLA 1 • CONSISTENCIA DE OBJETIVOS",
       "1 Objetivo General + 4 Objetivos Específicos",
       ["NORMATIVO • CULTURAL • GOBERNANZA • PROPOSITIVO"],
-      { theme: "dark", floorY: -1.0385 - (-0.06) }
+      { theme: "dark", floorY }
     );
-    frontPlaque.position.set(0, 0, 1.28);
-    targetGroup.add(frontPlaque);
-
-    g.add(targetGroup);
-    engine.anim11_group = targetGroup;
+    frontPlaque.position.set(0, 0, 1.22);
+    g.add(frontPlaque);
   },
 
   animate(engine, t) {
-    if (engine.anim11_group) {
-      engine.anim11_group.rotation.y = Math.sin(t * 0.35) * 0.10;
+    const D = engine.anim11_data;
+    if (!D) return;
+    if (D.core) D.core.rotation.y = t * 0.85;
+    if (D.halo) {
+      D.halo.rotation.x = t * 0.5;
+      D.halo.rotation.y = t * 0.35;
     }
-    if (engine.anim11_core) {
-      engine.anim11_core.rotation.y = t * 0.8;
-    }
-    if (engine.anim11_halo) {
-      engine.anim11_halo.rotation.x = t * 0.5;
-      engine.anim11_halo.rotation.y = t * 0.35;
-    }
-    if (engine.anim11_figs) {
-      // Mesa redonda de debate vivo entre los 4 Objetivos Específicos
-      const slot = (t / 2.0) % 4;
-      const speaker = Math.floor(slot);
-      const rival = (speaker + 1) % 4;
-      const localP = slot - speaker;
-      engine.anim11_figs.forEach((figOE, idx) => {
-        const isSpeaker = idx === speaker;
-        const isRival = idx === rival;
-        const beat = Math.sin(t * 3.6 + idx * 1.35);
-        const cross = Math.sin(t * 1.9 + idx * 1.8);
 
-        if (isSpeaker) {
-          // Expone con energía natural (brazos a altura de pecho/cintura, no pegados arriba)
-          engine.applyDavidPose(figOE, {
-            uBreath: 0.045 + (beat * 0.5 + 0.5) * 0.03,
-            uTorsoPitch: 0.14 + beat * 0.08,
-            uTorsoYaw: cross * 0.28,
-            uTorsoRoll: beat * 0.05,
-            uHeadPitch: -0.02 + beat * 0.08,
-            uHeadYaw: cross * 0.30,
-            uLeftArmX: 1.54 + Math.cos(t * 2.4 + idx) * 0.14,
-            uLeftArmZ: 0.20,
-            uRightArmX: 1.02 + Math.sin(t * 3.4 + idx) * 0.22,
-            uRightArmZ: 0.20 + Math.sin(t * 2.4 + idx) * 0.12
-          }, { style: "energetic" });
-        } else if (isRival) {
-          // Replica / interpela con una mano al mentón o gesticulando a nivel del pecho
-          engine.applyDavidPose(figOE, {
-            uBreath: 0.038,
-            uTorsoPitch: 0.12 - beat * 0.06,
-            uTorsoYaw: -cross * 0.24,
-            uTorsoRoll: -beat * 0.04,
-            uHeadPitch: 0.02 - beat * 0.07,
-            uHeadYaw: cross * 0.26,
-            uLeftArmX: 1.28,
-            uLeftArmZ: -0.44,
-            uRightArmX: 1.12 + beat * 0.18,
-            uRightArmZ: 0.22
-          }, { style: "curious" });
-        } else {
-          // Los otros dos comentan y escuchan con brazos relajados abajo
-          const lookSide = idx % 2 === 0 ? 0.26 : -0.26;
-          engine.applyDavidPose(figOE, {
-            uBreath: 0.032,
-            uTorsoPitch: 0.06 + Math.sin(t * 2.1 + idx) * 0.04,
-            uTorsoYaw: lookSide + cross * 0.14,
-            uTorsoRoll: cross * 0.03,
-            uHeadPitch: 0.04 + Math.sin(t * 2.9 + idx) * 0.08,
-            uHeadYaw: Math.sin(t * 3.2 + idx) * 0.22,
-            uLeftArmX: 1.68 + Math.sin(t * 2.0 + idx) * 0.08,
-            uLeftArmZ: 0.24,
-            uRightArmX: 1.48 - Math.sin(t * 2.0 + idx) * 0.12,
-            uRightArmZ: -0.18
-          }, { style: "graceful" });
-        }
-      });
+    const slot = (t / 2.2) % 4;
+    const speaker = Math.floor(slot);
+    const rival = (speaker + 1) % 4;
 
-      if (engine.anim11_badges) {
-        engine.anim11_badges.forEach(({ sprite, baseY, idx }) => {
-          const active = idx === speaker ? 1 : (idx === rival ? 0.65 : 0.2);
-          const sc = (0.075 + active * 0.095) * (1 + Math.sin(t * 4.5 + idx) * 0.08);
-          sprite.scale.set(sc, sc, 1);
-          sprite.position.y = baseY + active * 0.06 + Math.sin(t * 3.2 + idx) * 0.015;
-        });
+    D.figs.forEach((figOE, idx) => {
+      const beat = Math.sin(t * 3.4 + idx * 1.35);
+      const cross = Math.sin(t * 1.9 + idx * 1.8);
+      if (idx === speaker) {
+        engine.applyDavidPose(figOE, {
+          uBreath: 0.044,
+          uTorsoPitch: 0.14 + beat * 0.08,
+          uTorsoYaw: cross * 0.28,
+          uTorsoRoll: beat * 0.05,
+          uHeadPitch: -0.02 + beat * 0.08,
+          uHeadYaw: cross * 0.30,
+          uLeftArmX: 1.54 + Math.cos(t * 2.4 + idx) * 0.12,
+          uLeftArmZ: 0.20,
+          uRightArmX: 1.02 + Math.sin(t * 3.4 + idx) * 0.22,
+          uRightArmZ: 0.20 + Math.sin(t * 2.4 + idx) * 0.12
+        }, { style: "energetic" });
+      } else if (idx === rival) {
+        engine.applyDavidPose(figOE, {
+          uBreath: 0.038,
+          uTorsoPitch: 0.12 - beat * 0.06,
+          uTorsoYaw: -cross * 0.24,
+          uTorsoRoll: -beat * 0.04,
+          uHeadPitch: 0.02 - beat * 0.07,
+          uHeadYaw: cross * 0.26,
+          uLeftArmX: 1.34,
+          uLeftArmZ: -0.22,
+          uRightArmX: 1.12 + beat * 0.18,
+          uRightArmZ: 0.22
+        }, { style: "curious" });
+      } else {
+        engine.applyDavidPose(figOE, {
+          uBreath: 0.034,
+          uTorsoPitch: 0.06 + Math.sin(t * 2.1 + idx) * 0.04,
+          uTorsoYaw: (idx % 2 === 0 ? 0.24 : -0.24) + cross * 0.14,
+          uTorsoRoll: cross * 0.03,
+          uHeadPitch: 0.04 + Math.sin(t * 2.8 + idx) * 0.08,
+          uHeadYaw: Math.sin(t * 3.0 + idx) * 0.20,
+          uLeftArmX: 1.66,
+          uLeftArmZ: 0.24,
+          uRightArmX: 1.48 - Math.sin(t * 2.0 + idx) * 0.12,
+          uRightArmZ: -0.18
+        }, { style: "graceful" });
       }
-    }
+    });
+
+    D.badges.forEach(({ sprite, baseY, idx }) => {
+      const act = idx === speaker ? 1 : (idx === rival ? 0.6 : 0.15);
+      const sc = (0.07 + act * 0.09) * (1 + Math.sin(t * 4.2 + idx) * 0.08);
+      sprite.scale.set(sc, sc, 1);
+      sprite.position.y = baseY + act * 0.05 + Math.sin(t * 2.8 + idx) * 0.014;
+    });
+
+    D.pulses.forEach(({ curve, pulse, offset }) => {
+      const u = (t * 0.45 + offset) % 1.0;
+      pulse.position.copy(curve.getPoint(u));
+    });
   }
 };
 
@@ -1632,259 +1619,276 @@ window.Presentation3D_Objects["anim_15"] = {
 
 // ──────────────────────────────────────────────────────────────────────────
 // 29. CONSTRUCCIÓN TEÓRICA PRINCIPAL: La Teoría como Configuración Abierta
-//     (Enrique de la Garza Toledo, 2001 • Base Epistemológica del TFG)
+//     (Enrique de la Garza Toledo, 2001 • 4 Islas Conceptuales Abiertas)
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_29"] = {
   build(engine, g) {
-    engine.createMuseumPlinth(g, 1.66, 0.22, -1.22);
+    engine.createMuseumPlinth(g, 1.82, 0.22, -1.22);
+    const floorY = -1.0385;
 
-    const chassis = engine.createMachinedChassis(1.78, 0.10, 1.24, { color: 0x1e293b });
-    chassis.position.set(0, -0.985, -0.04);
-    g.add(chassis);
-
-    const frontPlaque = engine.createMountedPlaque(
-      1.18,
-      0.26,
-      "LA TEORÍA COMO CONFIGURACIÓN ABIERTA",
-      "Enrique de la Garza Toledo (2001) • Epistemología Crítica",
-      ["RED CONCEPTUAL ABIERTA", "CAMPO DE LO VIABLE (2027)", "SIN DOGMAS CERRADOS"],
-      { theme: "dark", floorY: -1.0385 }
-    );
-    frontPlaque.position.set(0, 0, 1.12);
-    g.add(frontPlaque);
-
-    const group = new THREE.Group();
-    group.position.set(0, -0.02, -0.04);
-
-    const ivoryMat = engine.marbleMat(0xf7f5ef, 0.44);
+    const ivoryMat = engine.marbleMat(0xf6f2ea, 0.50);
+    const slateMat = engine.graniteMat(0x1e293b, 0.52, 0.16);
     const brassMat = engine.brassMat(0xcfa346);
-    const goldMat = engine.goldMat(0xe0ba56);
+    const goldMat = engine.goldMat(0xe2b84a);
 
-    // Pedestal clásico torneado desplazado atrás para abrir escenario a los actores reflexivos
-    const stemPts = [
-      new THREE.Vector2(0, -0.915),
-      new THREE.Vector2(0.24, -0.915),
-      new THREE.Vector2(0.19, -0.82),
-      new THREE.Vector2(0.085, -0.52),
-      new THREE.Vector2(0.065, -0.14),
-      new THREE.Vector2(0.14, -0.08),
-      new THREE.Vector2(0, -0.08)
-    ];
-    const stem = new THREE.Mesh(new THREE.LatheGeometry(stemPts, 48), ivoryMat);
-    stem.position.z = -0.22;
-    stem.castShadow = true;
-    stem.receiveShadow = true;
-    group.add(stem);
+    const createIsland = (x, z, r, h, rimHex, sides = 40) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, floorY, z);
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r * 1.05, h, sides),
+        slateMat
+      );
+      base.position.y = h / 2;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      grp.add(base);
+      const top = new THREE.Mesh(
+        new THREE.CylinderGeometry(r * 0.93, r * 0.95, 0.016, sides),
+        ivoryMat
+      );
+      top.position.y = h + 0.008;
+      top.receiveShadow = true;
+      grp.add(top);
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.97, 0.010, 12, sides === 8 ? 8 : 48),
+        engine.brassMat(rimHex)
+      );
+      rim.rotation.x = Math.PI / 2;
+      if (sides === 8) rim.rotation.z = Math.PI / 8;
+      rim.position.y = h + 0.004;
+      grp.add(rim);
+      grp.userData.topY = h + 0.016;
+      g.add(grp);
+      return grp;
+    };
 
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.012, 16, 48), goldMat);
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, -0.08, -0.22);
-    group.add(collar);
+    engine.anim29_data = {
+      core: null,
+      arc1: null,
+      arc2: null,
+      centerFig: null,
+      satFigs: [],
+      pulses: []
+    };
 
-    const corePos = new THREE.Vector3(0, 0.34, -0.22);
+    // ── ISLA CENTRAL OCTOGONAL: NÚCLEO DE LA CONFIGURACIÓN ABIERTA ──
+    const centerIsl = createIsland(0.0, -0.10, 0.44, 0.16, 0xe2b84a, 8);
+    const cTop = centerIsl.userData.topY;
 
+    const corePos = new THREE.Vector3(0, floorY + cTop + 1.12, -0.10);
     const coreCrystal = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.155, 1),
-      engine.glassMat(0x0ea5e9, { opacity: 0.88, roughness: 0.06, transmission: 0.65 })
+      new THREE.IcosahedronGeometry(0.145, 1),
+      engine.glassMat(0x0284c7, { opacity: 0.90, roughness: 0.06 })
     );
     coreCrystal.position.copy(corePos);
-    group.add(coreCrystal);
-    engine.anim29_core = coreCrystal;
+    g.add(coreCrystal);
+    engine.anim29_data.core = coreCrystal;
 
-    const innerGold = new THREE.Mesh(new THREE.OctahedronGeometry(0.078, 0), goldMat);
-    innerGold.position.copy(corePos);
-    group.add(innerGold);
-
-    const coreLight = new THREE.PointLight(0x38bdf8, 1.4, 2.2);
-    coreLight.position.copy(corePos);
-    group.add(coreLight);
-
-    // Dos arcos abiertos de latón (simbolizan una configuración abierta, nunca cerrada)
+    // Dos arcos dorados ABIERTOS (sin cerrar — simbolizan una teoría flexible y no dogmática)
     const arc1 = new THREE.Mesh(
-      new THREE.TorusGeometry(0.30, 0.012, 18, 56, Math.PI * 1.45),
+      new THREE.TorusGeometry(0.28, 0.012, 16, 52, Math.PI * 1.42),
       goldMat
     );
     arc1.position.copy(corePos);
     arc1.rotation.x = Math.PI / 3;
-    group.add(arc1);
-    engine.anim29_arc1 = arc1;
+    g.add(arc1);
+    engine.anim29_data.arc1 = arc1;
 
     const arc2 = new THREE.Mesh(
-      new THREE.TorusGeometry(0.40, 0.010, 18, 64, Math.PI * 1.38),
+      new THREE.TorusGeometry(0.38, 0.010, 16, 60, Math.PI * 1.35),
       brassMat
     );
     arc2.position.copy(corePos);
     arc2.rotation.y = Math.PI / 4;
     arc2.rotation.z = -Math.PI / 5;
-    group.add(arc2);
-    engine.anim29_arc2 = arc2;
+    g.add(arc2);
+    engine.anim29_data.arc2 = arc2;
 
-    // 3 Nodos conceptuales articulados en red flexible sobre los actores
-    const nodes = [
+    // David Central Laureado (sujeto reflexivo articulando la red abierta)
+    const centerFig = engine.createClassicalFigure({
+      scale: 0.48,
+      pose: "open",
+      togaColor: 0x123e96,
+      laurel: true
+    });
+    centerFig.position.set(0, cTop, 0.06);
+    centerIsl.add(centerFig);
+    engine.anim29_data.centerFig = centerFig;
+
+    // ── 3 ISLAS SATÉLITE EN TRIÁNGULO ABIERTO ──
+    const sats = [
       {
         title: "ADMINISTRACIÓN PÚBLICA", sub: "Estado y Gobernanza",
-        pos: [-0.88, 0.24, -0.08], labelY: 0.56, hex: 0x2563eb, color: "#1e3a8a"
+        x: -1.08, z: 0.24, r: 0.44, h: 0.08, col: 0x1652c4, css: "#164487", kind: "portal", lblY: 0.90
       },
       {
         title: "GESTIÓN DE RR. HH.", sub: "Subsistemas de Longo",
-        pos: [0.88, 0.24, -0.08], labelY: 0.56, hex: 0x10b981, color: "#047857"
+        x: 1.08, z: 0.24, r: 0.44, h: 0.08, col: 0x0d8c7b, css: "#0d6e66", kind: "gears", lblY: 0.90
       },
       {
         title: "CAMPO DE LO VIABLE", sub: "Construcción Situada 2027",
-        pos: [0.0, 0.78, -0.24], labelY: 1.08, hex: 0xf59e0b, color: "#b45309"
+        x: 0.0, z: -0.96, r: 0.36, h: 0.12, col: 0xd98a0b, css: "#b4690e", kind: "horizon", lblY: 1.10
       }
     ];
 
-    engine.anim29_nodes = [];
-    nodes.forEach((nd) => {
-      const pVec = new THREE.Vector3(nd.pos[0], nd.pos[1], nd.pos[2]);
-      const midVec = new THREE.Vector3().addVectors(corePos, pVec).multiplyScalar(0.5);
-      midVec.y += 0.14;
+    sats.forEach((s, idx) => {
+      const isl = createIsland(s.x, s.z, s.r, s.h, s.col, 40);
+      const topY = isl.userData.topY;
 
-      const linkCurve = new THREE.QuadraticBezierCurve3(corePos, midVec, pVec);
-      const linkMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(linkCurve, 20, 0.007, 8, false),
-        brassMat
-      );
-      group.add(linkMesh);
-
-      const nodeGroup = new THREE.Group();
-      nodeGroup.position.copy(pVec);
-      nodeGroup.userData.baseY = nd.pos[1];
-
-      const orb = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.082, 1),
-        engine.glassMat(nd.hex, { opacity: 0.92, roughness: 0.08 })
-      );
-      nodeGroup.add(orb);
-
-      const halo = engine.createBrassArmillaryRing(0.12, 0.006);
-      halo.rotation.x = Math.PI / 2.2;
-      nodeGroup.add(halo);
-
-      group.add(nodeGroup);
-      engine.anim29_nodes.push(nodeGroup);
-
-      const lbl = engine.createLabelSprite(nd.title, nd.sub, nd.color, false, { x: 0.66, y: 0.19 });
-      lbl.position.set(nd.pos[0], nd.labelY, nd.pos[2]);
-      group.add(lbl);
-    });
-
-    // ── ELENCO DE DAVIDS EN ESCENA: Actores reflexivos tejiendo la Configuración Abierta ──
-    const cast29 = [
-      {
-        x: -0.74, z: 0.24, scale: 0.43, pose: "dialogue", col: 0x1e3a8a, rotY: 0.52, laurel: false,
-        anim: { phase: 0.8, speed: 1.50, breathAmp: 0.052, torsoYawAmp: 0.16, headYawAmp: 0.24, headPitchAmp: 0.08, armPitchAmp: 0.19, armRollAmp: 0.14, armAsym: true }
-      },
-      {
-        x: 0.0, z: 0.24, scale: 0.58, pose: "raisingOrb", col: 0x0f2d59, rotY: 0.0, laurel: true,
-        anim: { phase: 0.0, speed: 1.58, breathAmp: 0.048, torsoYawAmp: 0.22, headYawAmp: 0.26, headPitchBias: -0.04, headPitchAmp: 0.08, armPitchAmp: 0.20, armRollAmp: 0.15, leftArmWeight: 0.32, rightArmWeight: 1.0, armAsym: true }
-      },
-      {
-        x: 0.74, z: 0.24, scale: 0.43, pose: "open", col: 0x0f766e, rotY: -0.52, laurel: false,
-        anim: { phase: 2.3, speed: 1.52, breathAmp: 0.054, torsoYawAmp: 0.16, headYawAmp: 0.24, headPitchAmp: 0.08, armPitchAmp: 0.20, armRollAmp: 0.15, armAsym: true }
+      // Símbolo propio de cada isla atrás/al costado
+      if (s.kind === "portal") {
+        const colA = engine.createClassicalColumn(0.46, 0.042, 0xcfa346, true);
+        colA.position.set(-0.16, topY + 0.23, -0.14);
+        isl.add(colA);
+        const cap = new THREE.Mesh(engine.getRoundedBoxGeo(0.24, 0.04, 0.10, 0.008, 2), goldMat);
+        cap.position.set(-0.16, topY + 0.48, -0.14);
+        isl.add(cap);
+      } else if (s.kind === "gears") {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.020, 12, 8), goldMat);
+        ring.position.set(0.16, topY + 0.42, -0.14);
+        isl.add(ring);
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), engine.glassMat(s.col, { opacity: 0.92 }));
+        gem.position.copy(ring.position);
+        isl.add(gem);
+      } else {
+        const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 1), engine.glassMat(s.col, { opacity: 0.92 }));
+        beacon.position.set(0, topY + 0.56, -0.12);
+        isl.add(beacon);
+        const rH = engine.createBrassArmillaryRing(0.14, 0.008);
+        rH.position.copy(beacon.position);
+        isl.add(rH);
       }
-    ];
-    engine.anim29_figs = [];
-    cast29.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
-      );
-      ped.position.set(actor.x, -0.885, actor.z);
-      ped.receiveShadow = true;
-      group.add(ped);
 
       const fig = engine.createClassicalFigure({
-        scale: actor.scale,
-        pose: actor.pose,
-        togaColor: actor.col,
-        laurel: actor.laurel
+        scale: s.kind === "horizon" ? 0.34 : 0.42,
+        pose: "open",
+        togaColor: s.col
       });
-      fig.position.set(actor.x, -0.855, actor.z);
-      fig.rotation.y = actor.rotY;
-      group.add(fig);
-      engine.anim29_figs.push({ fig, anim: actor.anim });
+      fig.position.set(s.kind === "portal" ? 0.10 : (s.kind === "gears" ? -0.10 : 0.0), topY, 0.06);
+      fig.rotation.y = Math.atan2(-s.x, -0.10 - s.z);
+      isl.add(fig);
+      engine.anim29_data.satFigs.push({ fig, kind: s.kind, idx });
+
+      // Arco dorado abierto hacia el núcleo central con pulso viajando
+      const startPt = new THREE.Vector3(s.x, floorY + topY + 0.50, s.z);
+      const midPt = new THREE.Vector3().addVectors(startPt, corePos).multiplyScalar(0.5);
+      midPt.y += 0.22;
+      const curve = new THREE.QuadraticBezierCurve3(startPt, midPt, corePos);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 22, 0.006, 8, false), brassMat));
+
+      const pulse = new THREE.Mesh(
+        new THREE.SphereGeometry(0.016, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+      );
+      g.add(pulse);
+      engine.anim29_data.pulses.push({ curve, pulse, offset: idx * 0.33, dir: idx === 2 ? -1 : 1 });
+
+      const lbl = engine.createLabelSprite(s.title, s.sub, s.css, false, { x: 0.72, y: 0.17 });
+      lbl.position.set(s.x, floorY + s.lblY, s.z);
+      g.add(lbl);
     });
+
+    const frontPlaque = engine.createMountedPlaque(
+      1.26,
+      0.26,
+      "LA TEORÍA COMO CONFIGURACIÓN ABIERTA",
+      "Enrique de la Garza Toledo (2001) • Matus (1993) • Sautu (2005)",
+      ["RED CONCEPTUAL ABIERTA", "CAMPO DE LO VIABLE (2027)", "SIN DOGMAS CERRADOS"],
+      { theme: "dark", floorY }
+    );
+    frontPlaque.position.set(0, 0, 1.18);
+    g.add(frontPlaque);
 
     const masterLbl = engine.createLabelSprite(
       "TEORÍA COMO CONFIGURACIÓN ABIERTA",
-      "De la Garza Toledo (2001) • Base Epistemológica",
+      "Sujetos Reflexivos • Espacio de Posibilidades para la Acción Viable",
       "#0f2d59",
-      true
+      true,
+      { x: 1.56 }
     );
-    masterLbl.position.set(0, 1.38, 0.02);
-    group.add(masterLbl);
-
-    g.add(group);
+    masterLbl.position.set(0, 1.28, -0.10);
+    g.add(masterLbl);
   },
 
   animate(engine, t) {
-    if (engine.anim29_core) {
-      engine.anim29_core.rotation.y = t * 0.45;
+    const D = engine.anim29_data;
+    if (!D) return;
+    if (D.core) D.core.rotation.y = t * 0.5;
+    if (D.arc1) {
+      D.arc1.rotation.y = t * 0.38;
+      D.arc1.rotation.z = Math.sin(t * 0.65) * 0.18;
     }
-    if (engine.anim29_arc1) {
-      engine.anim29_arc1.rotation.y = t * 0.36;
-      engine.anim29_arc1.rotation.z = Math.sin(t * 0.65) * 0.18;
+    if (D.arc2) {
+      D.arc2.rotation.x = -t * 0.32;
+      D.arc2.rotation.y = Math.PI / 4 + Math.cos(t * 0.5) * 0.22;
     }
-    if (engine.anim29_arc2) {
-      engine.anim29_arc2.rotation.x = -t * 0.30;
-      engine.anim29_arc2.rotation.y = Math.PI / 4 + Math.cos(t * 0.5) * 0.22;
+
+    // David central coordina girando hacia las 3 islas con gestos naturales a altura de pecho
+    if (D.centerFig) {
+      const targetIdx = Math.floor(t / 2.6) % 3;
+      const yaws = [-0.85, 0.85, Math.PI];
+      let cur = D.centerFig.rotation.y;
+      let delta = ((yaws[targetIdx] - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      D.centerFig.rotation.y = cur + delta * 0.05;
+      const talk = Math.sin(t * 1.9);
+      engine.applyDavidPose(D.centerFig, {
+        uBreath: 0.04,
+        uTorsoPitch: 0.06 + talk * 0.04,
+        uTorsoYaw: talk * 0.14,
+        uTorsoRoll: talk * 0.03,
+        uHeadPitch: -0.14 + Math.sin(t * 1.5) * 0.08, // Mira hacia los arcos abiertos
+        uHeadYaw: talk * 0.16,
+        uLeftArmX: 1.50,
+        uLeftArmZ: 0.22,
+        uRightArmX: 1.02 + talk * 0.18,
+        uRightArmZ: 0.20
+      }, { style: "heroic" });
     }
-    if (engine.anim29_nodes) {
-      engine.anim29_nodes.forEach((node, idx) => {
-        node.position.y = node.userData.baseY + Math.sin(t * 1.25 + idx * 2.1) * 0.024;
-        node.rotation.y = t * 0.5 + idx;
-      });
-    }
-    if (engine.anim29_figs) {
-      // Configuración Abierta: los dos extremos tejen arcos hacia el centro mientras el centro moldea la red
-      engine.anim29_figs.forEach(({ fig }, idx) => {
-        if (idx === 0) {
-          const w = Math.sin(t * 1.25);
-          engine.applyDavidPose(fig, {
-            uBreath: 0.035,
-            uTorsoPitch: 0.08 - Math.max(0, w) * 0.12,
-            uTorsoYaw: 0.20 + w * 0.12,
-            uTorsoRoll: w * 0.04,
-            uHeadPitch: -0.14 - w * 0.08,
-            uHeadYaw: 0.18 + w * 0.14,
-            uLeftArmX: 0.72 + w * 0.28,
-            uLeftArmZ: -0.22,
-            uRightArmX: 0.42 - w * 0.28,
-            uRightArmZ: 0.18 + w * 0.16
-          }, { style: "curious" });
-        } else if (idx === 1) {
-          // Figura central laureada: sigue los arcos giratorios y los "esculpe" suavemente en el aire
-          const arc = Math.sin(t * 0.9);
-          engine.applyDavidPose(fig, {
-            uBreath: 0.045,
-            uTorsoPitch: -0.06 + Math.sin(t * 1.3) * 0.06,
-            uTorsoYaw: arc * 0.24,
-            uTorsoRoll: Math.cos(t * 0.9) * 0.05,
-            uHeadPitch: -0.22 + Math.sin(t * 1.3) * 0.08,
-            uHeadYaw: arc * 0.26,
-            uLeftArmX: 0.34 + Math.sin(t * 1.2) * 0.24,
-            uLeftArmZ: 0.16 * arc,
-            uRightArmX: 0.34 + Math.cos(t * 1.2) * 0.24,
-            uRightArmZ: 0.16 * arc
-          }, { style: "heroic" });
-        } else {
-          const w = Math.sin(t * 1.25 + Math.PI);
-          engine.applyDavidPose(fig, {
-            uBreath: 0.035,
-            uTorsoPitch: 0.08 - Math.max(0, w) * 0.12,
-            uTorsoYaw: -0.20 + w * 0.12,
-            uTorsoRoll: w * 0.04,
-            uHeadPitch: -0.14 - w * 0.08,
-            uHeadYaw: -0.18 + w * 0.14,
-            uLeftArmX: 0.42 - w * 0.28,
-            uLeftArmZ: -0.18 + w * 0.16,
-            uRightArmX: 0.72 + w * 0.28,
-            uRightArmZ: 0.22
-          }, { style: "graceful" });
-        }
-      });
-    }
+
+    D.satFigs.forEach(({ fig, kind, idx }) => {
+      const wave = Math.sin(t * (1.8 + idx * 0.3) + idx);
+      if (kind === "portal") {
+        engine.applyDavidPose(fig, {
+          uBreath: 0.036,
+          uTorsoPitch: 0.08,
+          uTorsoYaw: wave * 0.20,
+          uHeadPitch: -0.04,
+          uHeadYaw: wave * 0.24,
+          uRightArmX: 0.56,
+          uRightArmZ: 1.04,
+          uLeftArmX: 1.66,
+          uLeftArmZ: 0.22
+        }, { style: "curious" });
+      } else if (kind === "gears") {
+        engine.applyDavidPose(fig, {
+          uBreath: 0.036,
+          uTorsoPitch: 0.14,
+          uHeadPitch: 0.16 + wave * 0.08,
+          uLeftArmX: 1.24,
+          uLeftArmZ: -0.32,
+          uRightArmX: 1.16 + wave * 0.10,
+          uRightArmZ: 0.26
+        }, { style: "methodical" });
+      } else {
+        // Campo de lo Viable: mano sutil de visera ojeando el horizonte abierto
+        engine.applyDavidPose(fig, {
+          uBreath: 0.038,
+          uTorsoPitch: 0.10,
+          uTorsoYaw: wave * 0.28,
+          uHeadPitch: -0.14,
+          uHeadYaw: wave * 0.32,
+          uLeftArmX: 1.66,
+          uLeftArmZ: 0.22,
+          uRightArmX: 0.70,
+          uRightArmZ: 0.38
+        }, { style: "graceful" });
+      }
+    });
+
+    D.pulses.forEach(({ curve, pulse, offset, dir }) => {
+      const raw = (t * 0.42 + offset) % 1.0;
+      const u = dir > 0 ? raw : 1.0 - raw;
+      pulse.position.copy(curve.getPoint(u));
+    });
   }
 };
