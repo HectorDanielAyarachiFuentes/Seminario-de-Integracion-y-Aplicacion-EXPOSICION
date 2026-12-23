@@ -1207,7 +1207,7 @@
         headGroup.add(curl);
       });
 
-      if (opts.laurel) {
+      if (true) {
         const crown = new THREE.Mesh(geo.laurel, goldMat);
         crown.rotation.x = Math.PI / 2.35;
         crown.position.set(0, 0.045, -0.005);
@@ -1582,7 +1582,183 @@
         alignHandProp(fallback.rightArm, new THREE.Vector3(0.4650 * k - 0.21, 1.8168 * k - 0.99, 0.3002 * k));
 
         container.add(mesh);
+
+        // Diadema / corona de laurel dorada romana ajustada a los rulos reales del GLB (en todos los Davids)
+        if (!window._davidLaurelGeo) {
+          const buildLaurelGeo = () => {
+            const verts = [];
+            const pushTri = (a, b, c) => {
+              verts.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+            };
+            const pushGeo = (gPart) => {
+              const src = gPart.index ? gPart.toNonIndexed() : gPart;
+              const p = src.attributes.position;
+              for (let i = 0; i < p.count; i++) {
+                verts.push(p.getX(i), p.getY(i), p.getZ(i));
+              }
+              if (src !== gPart) src.dispose();
+              gPart.dispose();
+            };
+
+            const headCenter = new THREE.Vector3(0, 1.84, 0.02);
+            // Perfil radial real medido sobre los rulos de assets/models/hy3d-model.glb
+            const samplePts = [
+              [0.00, 1.790, 0.151],
+              [0.10, 1.798, 0.151],
+              [0.20, 1.810, 0.149],
+              [0.30, 1.824, 0.145],
+              [0.40, 1.840, 0.144],
+              [0.50, 1.857, 0.140],
+              [0.60, 1.876, 0.131],
+              [0.70, 1.895, 0.126],
+              [0.80, 1.915, 0.121],
+              [0.90, 1.936, 0.101],
+              [1.00, 1.958, 0.090]
+            ];
+
+            // Agrega una hoja lanceolada 3D con nervadura central (acabado lámina de oro martillado)
+            const addLeaf = (basePos, forward, outward, sideVec, len, halfW, camber) => {
+              const tip = basePos.clone().addScaledVector(forward, len).addScaledVector(outward, camber * 0.25);
+              const midBase = basePos.clone().addScaledVector(forward, len * 0.36);
+              const midTip = basePos.clone().addScaledVector(forward, len * 0.72);
+              const ridge1 = midBase.clone().addScaledVector(outward, camber);
+              const ridge2 = midTip.clone().addScaledVector(outward, camber * 0.72);
+              const edgeL1 = midBase.clone().addScaledVector(sideVec, halfW).addScaledVector(outward, camber * 0.18);
+              const edgeR1 = midBase.clone().addScaledVector(sideVec, -halfW).addScaledVector(outward, camber * 0.18);
+              const edgeL2 = midTip.clone().addScaledVector(sideVec, halfW * 0.62).addScaledVector(outward, camber * 0.10);
+              const edgeR2 = midTip.clone().addScaledVector(sideVec, -halfW * 0.62).addScaledVector(outward, camber * 0.10);
+              // Cara exterior brillante
+              pushTri(basePos, edgeL1, ridge1);
+              pushTri(basePos, ridge1, edgeR1);
+              pushTri(edgeL1, edgeL2, ridge2);
+              pushTri(edgeL1, ridge2, ridge1);
+              pushTri(ridge1, ridge2, edgeR2);
+              pushTri(ridge1, edgeR2, edgeR1);
+              pushTri(edgeL2, tip, ridge2);
+              pushTri(ridge2, tip, edgeR2);
+              // Cara interior (visible al girar la cámara 360°)
+              pushTri(basePos, ridge1, edgeL1);
+              pushTri(basePos, edgeR1, ridge1);
+              pushTri(edgeL1, ridge2, edgeL2);
+              pushTri(edgeL1, ridge1, edgeR1);
+              pushTri(ridge1, edgeR2, ridge2);
+              pushTri(edgeL2, ridge2, tip);
+              pushTri(ridge2, edgeR2, tip);
+              pushTri(ridge1, edgeR1, edgeR2);
+            };
+
+            [-1, 1].forEach((side) => {
+              const branchPts = samplePts.map(([u, y, headR]) => {
+                const ang = Math.PI - u * (Math.PI * 0.86);
+                const r = headR + 0.009;
+                return new THREE.Vector3(
+                  side * Math.sin(ang) * r,
+                  y,
+                  0.02 + Math.cos(ang) * r
+                );
+              });
+              const curve = new THREE.CatmullRomCurve3(branchPts);
+              pushGeo(new THREE.TubeGeometry(curve, 24, 0.0055, 6, false));
+
+              // 8 pares de hojas imbricadas + 1 hoja apical mirando hacia arriba/adelante
+              for (let k = 0; k < 8; k++) {
+                const u = 0.12 + k * 0.112;
+                const pos = curve.getPoint(u);
+                const tan = curve.getTangent(u).normalize();
+                const out = pos.clone().sub(new THREE.Vector3(headCenter.x, pos.y - 0.025, headCenter.z)).normalize();
+                const lat = new THREE.Vector3().crossVectors(tan, out).normalize().multiplyScalar(-side);
+
+                const taper = 1.0 - 0.22 * Math.max(0, u - 0.55) / 0.45;
+                const len = 0.056 * taper;
+                const hw = 0.0175 * taper;
+                const camber = 0.0065;
+
+                // Hoja superior (apunta hacia arriba y adelante)
+                const dirUp = tan.clone().multiplyScalar(0.84).addScaledVector(lat, 0.52).addScaledVector(out, 0.18).normalize();
+                const sideUp = new THREE.Vector3().crossVectors(dirUp, out).normalize();
+                addLeaf(pos, dirUp, out, sideUp, len, hw, camber);
+
+                // Hoja inferior (apunta ligeramente hacia abajo/costado formando par en V)
+                const dirDn = tan.clone().multiplyScalar(0.86).addScaledVector(lat, -0.48).addScaledVector(out, 0.16).normalize();
+                const sideDn = new THREE.Vector3().crossVectors(dirDn, out).normalize();
+                addLeaf(pos.clone().addScaledVector(tan, -0.006), dirDn, out, sideDn, len * 0.94, hw * 0.96, camber);
+              }
+
+              // Hoja de remate apical en la coronilla frontal
+              const tipPos = curve.getPoint(1.0);
+              const tipTan = curve.getTangent(1.0).normalize();
+              const tipOut = tipPos.clone().sub(new THREE.Vector3(headCenter.x, tipPos.y - 0.03, headCenter.z)).normalize();
+              const tipDir = tipTan.clone().multiplyScalar(0.85).add(new THREE.Vector3(0, 0.42, 0)).addScaledVector(tipOut, 0.16).normalize();
+              const tipSide = new THREE.Vector3().crossVectors(tipDir, tipOut).normalize();
+              addLeaf(tipPos, tipDir, tipOut, tipSide, 0.050, 0.0145, 0.006);
+            });
+
+            const outGeo = new THREE.BufferGeometry();
+            outGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+            outGeo.computeVertexNormals();
+            outGeo.userData._sharedGeo = true;
+            return outGeo;
+          };
+          window._davidLaurelGeo = buildLaurelGeo();
+        }
+
+        const laurelMat = new THREE.MeshStandardMaterial({
+          color: 0xe6be54,
+          metalness: 0.88,
+          roughness: 0.24,
+          envMapIntensity: 1.30,
+          emissive: 0x5c3c06,
+          emissiveIntensity: 0.22
+        });
+        laurelMat.customProgramCacheKey = () => "david_laurel_rig_v1";
+        laurelMat.onBeforeCompile = (shader) => {
+          Object.assign(shader.uniforms, animUniforms);
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              "#include <common>",
+              `#include <common>
+              uniform float uBreath;
+              uniform float uTorsoYaw;
+              uniform float uTorsoPitch;
+              uniform float uTorsoRoll;
+              uniform float uHeadYaw;
+              uniform float uHeadPitch;
+              vec2 laurelRot2D(vec2 v, float a) {
+                float s = sin(a);
+                float c = cos(a);
+                return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+              }`
+            )
+            .replace(
+              "#include <begin_vertex>",
+              `#include <begin_vertex>
+              vec3 lP = transformed;
+              vec3 hc = lP - vec3(0.0, 1.60, -0.02);
+              vec2 hy = laurelRot2D(hc.yz, uHeadPitch);
+              hc.y = hy.x; hc.z = hy.y;
+              vec2 hx = laurelRot2D(vec2(hc.x, hc.z), uHeadYaw);
+              hc.x = hx.x; hc.z = hx.y;
+              lP = hc + vec3(0.0, 1.60, -0.02);
+              lP.y += uBreath * 0.10 * smoothstep(0.90, 1.55, lP.y);
+              vec3 tc = lP - vec3(0.0, 1.08, 0.0);
+              vec2 tr = laurelRot2D(tc.xy, uTorsoRoll);
+              tc.x = tr.x; tc.y = tr.y;
+              vec2 tp = laurelRot2D(tc.yz, uTorsoPitch);
+              tc.y = tp.x; tc.z = tp.y;
+              vec2 ty = laurelRot2D(vec2(tc.x, tc.z), uTorsoYaw);
+              tc.x = ty.x; tc.z = ty.y;
+              transformed = tc + vec3(0.0, 1.08, 0.0);`
+            );
+        };
+
+        const laurelMesh = new THREE.Mesh(window._davidLaurelGeo, laurelMat);
+        laurelMesh.scale.setScalar(s);
+        laurelMesh.castShadow = true;
+        laurelMesh.userData._isLaurel = true;
+        container.add(laurelMesh);
+
         container.userData._realMesh = mesh;
+        container.userData._laurelMesh = laurelMesh;
         container.userData._baseScale = s;
         container.userData._animUniforms = animUniforms;
         this._lastInteractMs = performance.now();
