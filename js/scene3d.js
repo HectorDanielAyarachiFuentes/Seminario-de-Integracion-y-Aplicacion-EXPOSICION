@@ -111,7 +111,7 @@ class Presentation3D {
       powerPreference: "default"
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -140,6 +140,13 @@ class Presentation3D {
     this.clock = new THREE.Clock();
     this._lastRenderMs = 0;
     this._lastInteractMs = performance.now();
+    this._lastShadowMs = 0;
+    this._lastDomCheckMs = 0;
+    this._isModalMax = false;
+    this._isNotesOpen = false;
+    this._viewportW = window.innerWidth;
+    this._defaultEnter = { x: 0, y: 0, z: 0, scale: 1, rotY: 0, opacity: 1 };
+    this._defaultFit = { offsetY: 0, scale: 1 };
     this.animate();
   }
 
@@ -147,7 +154,6 @@ class Presentation3D {
     if (!THREE.PMREMGenerator) return;
     try {
       const pmrem = new THREE.PMREMGenerator(this.renderer);
-      pmrem.compileEquirectangularShader();
 
       const envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0xf3f5f8);
@@ -257,7 +263,7 @@ class Presentation3D {
   }
 
   createAtmosphericMotes() {
-    const count = 75;
+    const count = 50;
     const geom = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
 
@@ -283,6 +289,7 @@ class Presentation3D {
   onWindowResize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    this._viewportW = w;
     this.camera.aspect = w / h;
     this.updateCameraViewOffset();
 
@@ -302,7 +309,7 @@ class Presentation3D {
 
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   }
 
   updateCameraViewOffset() {
@@ -402,7 +409,7 @@ class Presentation3D {
     if (num >= 6 && num <= 10) return "js/objetos/bloque2.js?v=11.8";
     if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=11.8";
     if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=11.6";
-    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=11.6";
+    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=11.7";
     return null;
   }
 
@@ -875,6 +882,7 @@ class Presentation3D {
       if (this.isDragging) {
         this.isDragging = false;
         this._lastInteractMs = performance.now();
+        if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
         this.canvas.style.cursor = "grab";
         try { if (e && e.pointerId) this.canvas.releasePointerCapture(e.pointerId); } catch (_) { }
         if (this._hasUserAdjusted) {
@@ -1125,6 +1133,7 @@ class Presentation3D {
           if (this.transitionState.exitingGroup === oldGroup) {
             this.transitionState.exitingGroup = null;
           }
+          if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
         }
       });
     } else {
@@ -1192,19 +1201,32 @@ class Presentation3D {
     // 1. Suspender renderizado GPU si la pestaña está oculta, en modo Solo Texto o bajo un visor maximizado
     if (document.hidden) return;
     if (this.canvas.classList.contains("dimmed")) return;
-    if (document.querySelector(".doc-modal.maximized, .svg-modal.maximized")) return;
 
-    // 2. FPS adaptativos: tasa nativa del monitor al interactuar/zoomear, ~28 FPS en reposo
     const nowMs = performance.now();
+    // Cachear consultas DOM costosas (~4 Hz) en lugar de ejecutar querySelector 60-144x/seg
+    if ((nowMs - (this._lastDomCheckMs || 0)) >= 250) {
+      this._lastDomCheckMs = nowMs;
+      this._isModalMax = Boolean(document.querySelector(".doc-modal.maximized, .svg-modal.maximized"));
+      this._isNotesOpen = document.body.classList.contains("notes-open");
+    }
+    if (this._isModalMax) return;
+
+    // 2. FPS adaptativos: ~50 FPS máx. al interactuar (evita 120-144 FPS innecesarios), ~22 FPS en reposo
     const isInteractive =
       this.isDragging ||
       Boolean(this.transitionState?.exitingGroup) ||
-      (nowMs - (this._lastInteractMs || 0)) < 1400;
-    if (!isInteractive && (nowMs - (this._lastRenderMs || 0)) < 35) return;
+      (nowMs - (this._lastInteractMs || 0)) < 1200;
+    const minFrameMs = isInteractive ? 19 : 45;
+    if ((nowMs - (this._lastRenderMs || 0)) < minFrameMs) return;
     this._lastRenderMs = nowMs;
 
-    // Recalcular sombras solo al rotar/arrastrar o transicionar (no al hacer zoom)
-    if ((this.isDragging || Boolean(this.transitionState?.exitingGroup)) && this.renderer?.shadowMap) {
+    // Recalcular sombras con throttling (~10.5 Hz) durante arrastre o transición para evitar picos GPU
+    if (
+      (this.isDragging || Boolean(this.transitionState?.exitingGroup)) &&
+      this.renderer?.shadowMap &&
+      (nowMs - (this._lastShadowMs || 0)) >= 95
+    ) {
+      this._lastShadowMs = nowMs;
       this.renderer.shadowMap.needsUpdate = true;
     }
 
@@ -1250,14 +1272,14 @@ class Presentation3D {
     }
 
     // 4. Aplicar rotación orbital y desplazamiento interactivo a la escultura 3D activa
-    const viewportW = window.innerWidth;
+    const viewportW = this._viewportW || window.innerWidth;
     const isStackedViewport = viewportW <= 1024;
     const centerOffset = this.focusAnim?.centerXOffset || 0;
     const objectBlend = isStackedViewport ? 1 : (this.focusAnim?.objectBlend || 0);
     const focusOffsetY = this.focusAnim?.offsetY || 0;
     const scaleMult = this.focusAnim?.scaleMultiplier || 1.0;
     const basePosX = (this.baseGroupX !== undefined) ? this.baseGroupX : 1.85;
-    const isNotesOpenNow = typeof document !== 'undefined' && document.body.classList.contains("notes-open");
+    const isNotesOpenNow = this._isNotesOpen;
     const responsiveScaleAdj = (this.focusMode === "default")
       ? (viewportW <= 640 ? 0.68 : (viewportW <= 1024 ? 0.84 : 1.0))
       : (this.focusMode === "object" && isStackedViewport && isNotesOpenNow
@@ -1270,8 +1292,8 @@ class Presentation3D {
 
     const activeGroup = this.scenes[this.currentSceneId];
     if (activeGroup) {
-      const enter = this.transitionState?.enterOffset || { x: 0, y: 0, z: 0, scale: 1, rotY: 0, opacity: 1 };
-      const fit = activeGroup.userData?._autoFit || { offsetY: 0, scale: 1 };
+      const enter = this.transitionState?.enterOffset || this._defaultEnter;
+      const fit = activeGroup.userData?._autoFit || this._defaultFit;
       activeGroup.position.x = focusPosX + this.userPan.x + enter.x;
       activeGroup.position.y = focusOffsetY + fit.offsetY + this.userPan.y + enter.y;
       activeGroup.position.z = enter.z;
@@ -1296,7 +1318,7 @@ class Presentation3D {
     const exitingGroup = this.transitionState?.exitingGroup;
     if (exitingGroup && exitingGroup !== activeGroup) {
       const exit = this.transitionState.exitOffset;
-      const exitFit = exitingGroup.userData?._autoFit || { offsetY: 0, scale: 1 };
+      const exitFit = exitingGroup.userData?._autoFit || this._defaultFit;
       exitingGroup.position.x = focusPosX + exit.x;
       exitingGroup.position.y = focusOffsetY + exitFit.offsetY + exit.y;
       exitingGroup.position.z = exit.z;

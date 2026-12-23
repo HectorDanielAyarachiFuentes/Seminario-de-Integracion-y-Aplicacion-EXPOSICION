@@ -1345,7 +1345,7 @@
     },
 
     /**
-     * Crea una figura David de cuerpo entero usando la malla esculpida real `assets/models/hy3d-model.glb`
+     * Crea una figura David de cuerpo entero usando la malla esculpida real `assets/models/objetos/david/david.glb`
      * (20.000 triángulos, 352 KB), con pintado limpio por zonas (mármol Carrara, túnica y cinturón dorado).
      * Si se abre por `file://` o falla la carga, cae limpiamente al David procedural de respaldo.
      */
@@ -1363,7 +1363,7 @@
         ? window.Scene3DMaterials.harmonizeCeramicHex(opts.marbleColor !== undefined ? opts.marbleColor : 0xf6f2ea)
         : (opts.marbleColor !== undefined ? opts.marbleColor : 0xf6f2ea);
       const fallbackScale = opts.fallbackScale !== undefined ? opts.fallbackScale : (targetHeight / 1.38);
-      const url = opts.url || "assets/models/hy3d-model.glb";
+      const url = opts.url || "assets/models/objetos/david/david.glb";
 
       // Respaldo inmediato (mantiene rightArm/leftArm y props compatibles al 100%)
       const fallback = this.createClassicalFigure({
@@ -1400,65 +1400,72 @@
         if (isAsync && !container.parent) return;
         container.userData._realMounted = true;
 
-        // Clon liviano de geometría para teñir la túnica sin pisar otras instancias
-        const geo = baseGeo.clone();
-        const posAttr = geo.attributes.position;
-        const colors = new Float32Array(posAttr.count * 3);
-        const marbleCol = new THREE.Color(marbleHex);
-        const togaCol = new THREE.Color(togaHex);
-        const beltCol = new THREE.Color(beltHex);
-        const outCol = new THREE.Color();
+        // Caché compartida de geometría teñida por paleta (evita clonar 9977 vértices por cada David)
+        window._davidColoredGeoCache = window._davidColoredGeoCache || {};
+        const colorKey = `${togaHex}_${beltHex}_${marbleHex}`;
+        let geo = window._davidColoredGeoCache[colorKey];
+        if (!geo) {
+          geo = baseGeo.clone();
+          const posAttr = geo.attributes.position;
+          const colors = new Float32Array(posAttr.count * 3);
+          const marbleCol = new THREE.Color(marbleHex);
+          const togaCol = new THREE.Color(togaHex);
+          const beltCol = new THREE.Color(beltHex);
+          const outCol = new THREE.Color();
 
-        const baseY = -1.0008;
-        for (let i = 0; i < posAttr.count; i++) {
-          const dx = posAttr.getX(i);
-          const yLocal = posAttr.getY(i);
-          const dz = posAttr.getZ(i);
-          const y = yLocal + baseY;
-          const adx = Math.abs(dx);
+          const baseY = -1.0008;
+          for (let i = 0; i < posAttr.count; i++) {
+            const dx = posAttr.getX(i);
+            const yLocal = posAttr.getY(i);
+            const dz = posAttr.getZ(i);
+            const y = yLocal + baseY;
+            const adx = Math.abs(dx);
 
-          if (y >= 0.088 && y <= 0.148 && adx < 0.215) {
-            outCol.copy(beltCol);
-            // Brillo escultórico sutil en el centro del cinturón dorado
-            const beltShade = 0.90 + 0.14 * Math.max(0, dz / 0.18);
-            outCol.multiplyScalar(beltShade);
-          } else if (y >= -0.365 && y < 0.088 && adx < 0.29) {
-            outCol.copy(togaCol);
-            // Sombreado suave de pliegues, cintura y bajo de la túnica
-            const waistAO = 0.84 + 0.16 * THREE.MathUtils.smoothstep(0.088 - y, 0.0, 0.09);
-            const hemShade = 0.86 + 0.14 * THREE.MathUtils.smoothstep(y - (-0.365), 0.0, 0.14);
-            const sideShade = 1.0 - 0.13 * THREE.MathUtils.smoothstep(adx, 0.10, 0.27);
-            const frontLift = dz > 0 ? 1.06 : 0.94;
-            outCol.multiplyScalar(waistAO * hemShade * sideShade * frontLift);
-          } else if (y > 0.148 && y <= 0.615) {
-            const frontScoop = dz > 0.01 && y > 0.49 && adx < (0.095 - (y - 0.49) * 0.08);
-            const backScoop = dz <= 0.01 && y > 0.56 && adx < 0.085;
-            const maxW = y < 0.44 ? 0.245 : (y < 0.55 ? 0.245 - (y - 0.44) * 0.36 : 0.205);
-            if (!frontScoop && !backScoop && adx < maxW) {
+            if (y >= 0.088 && y <= 0.148 && adx < 0.215) {
+              outCol.copy(beltCol);
+              // Brillo escultórico sutil en el centro del cinturón dorado
+              const beltShade = 0.90 + 0.14 * Math.max(0, dz / 0.18);
+              outCol.multiplyScalar(beltShade);
+            } else if (y >= -0.365 && y < 0.088 && adx < 0.29) {
               outCol.copy(togaCol);
-              // Realce aterciopelado del pecho y profundidad junto al cinturón y costados
-              const waistAO = 0.85 + 0.15 * THREE.MathUtils.smoothstep(y - 0.148, 0.0, 0.09);
-              const chestGlow = 0.97 + 0.10 * THREE.MathUtils.smoothstep(y, 0.22, 0.48) * (dz > 0 ? 1.0 : 0.2);
-              const sideShade = 1.0 - 0.12 * THREE.MathUtils.smoothstep(adx, 0.10, 0.24);
-              outCol.multiplyScalar(waistAO * chestGlow * sideShade);
+              // Sombreado suave de pliegues, cintura y bajo de la túnica
+              const waistAO = 0.84 + 0.16 * THREE.MathUtils.smoothstep(0.088 - y, 0.0, 0.09);
+              const hemShade = 0.86 + 0.14 * THREE.MathUtils.smoothstep(y - (-0.365), 0.0, 0.14);
+              const sideShade = 1.0 - 0.13 * THREE.MathUtils.smoothstep(adx, 0.10, 0.27);
+              const frontLift = dz > 0 ? 1.06 : 0.94;
+              outCol.multiplyScalar(waistAO * hemShade * sideShade * frontLift);
+            } else if (y > 0.148 && y <= 0.615) {
+              const frontScoop = dz > 0.01 && y > 0.49 && adx < (0.095 - (y - 0.49) * 0.08);
+              const backScoop = dz <= 0.01 && y > 0.56 && adx < 0.085;
+              const maxW = y < 0.44 ? 0.245 : (y < 0.55 ? 0.245 - (y - 0.44) * 0.36 : 0.205);
+              if (!frontScoop && !backScoop && adx < maxW) {
+                outCol.copy(togaCol);
+                // Realce aterciopelado del pecho y profundidad junto al cinturón y costados
+                const waistAO = 0.85 + 0.15 * THREE.MathUtils.smoothstep(y - 0.148, 0.0, 0.09);
+                const chestGlow = 0.97 + 0.10 * THREE.MathUtils.smoothstep(y, 0.22, 0.48) * (dz > 0 ? 1.0 : 0.2);
+                const sideShade = 1.0 - 0.12 * THREE.MathUtils.smoothstep(adx, 0.10, 0.24);
+                outCol.multiplyScalar(waistAO * chestGlow * sideShade);
+              } else {
+                outCol.copy(marbleCol);
+                const neckAO = (y > 0.50 && y < 0.615 && adx < 0.11) ? 0.93 : 1.0;
+                outCol.multiplyScalar(neckAO);
+              }
             } else {
               outCol.copy(marbleCol);
-              const neckAO = (y > 0.50 && y < 0.615 && adx < 0.11) ? 0.93 : 1.0;
-              outCol.multiplyScalar(neckAO);
+              // Oclusión suave en tobillos y bajo el mentón para acabado de mármol tallado
+              const footAO = 0.90 + 0.10 * THREE.MathUtils.smoothstep(y - (-1.00), 0.0, 0.22);
+              const skirtAO = (y < -0.365 && y > -0.49) ? 0.92 + 0.08 * THREE.MathUtils.smoothstep(-0.365 - y, 0.0, 0.12) : 1.0;
+              outCol.multiplyScalar(footAO * skirtAO);
             }
-          } else {
-            outCol.copy(marbleCol);
-            // Oclusión suave en tobillos y bajo el mentón para acabado de mármol tallado
-            const footAO = 0.90 + 0.10 * THREE.MathUtils.smoothstep(y - (-1.00), 0.0, 0.22);
-            const skirtAO = (y < -0.365 && y > -0.49) ? 0.92 + 0.08 * THREE.MathUtils.smoothstep(-0.365 - y, 0.0, 0.12) : 1.0;
-            outCol.multiplyScalar(footAO * skirtAO);
-          }
 
-          colors[i * 3] = Math.min(1, outCol.r);
-          colors[i * 3 + 1] = Math.min(1, outCol.g);
-          colors[i * 3 + 2] = Math.min(1, outCol.b);
+            colors[i * 3] = Math.min(1, outCol.r);
+            colors[i * 3 + 1] = Math.min(1, outCol.g);
+            colors[i * 3 + 2] = Math.min(1, outCol.b);
+          }
+          geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+          geo.userData._sharedGeo = true;
+          window._davidColoredGeoCache[colorKey] = geo;
         }
-        geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
         // Uniforms de animación orgánica en GPU (pies fijos en y=0, torso/cabeza/brazos independientes)
         const animUniforms = {
@@ -1601,19 +1608,19 @@
             };
 
             const headCenter = new THREE.Vector3(0, 1.84, 0.02);
-            // Perfil radial real medido sobre los rulos de assets/models/hy3d-model.glb
+            // Perfil radial real medido sobre los rulos de assets/models/objetos/david/david.glb (40k triángulos)
             const samplePts = [
-              [0.00, 1.790, 0.151],
-              [0.10, 1.798, 0.151],
-              [0.20, 1.810, 0.149],
-              [0.30, 1.824, 0.145],
-              [0.40, 1.840, 0.144],
-              [0.50, 1.857, 0.140],
+              [0.00, 1.790, 0.155],
+              [0.10, 1.798, 0.155],
+              [0.20, 1.810, 0.150],
+              [0.30, 1.824, 0.147],
+              [0.40, 1.840, 0.147],
+              [0.50, 1.857, 0.138],
               [0.60, 1.876, 0.131],
-              [0.70, 1.895, 0.126],
-              [0.80, 1.915, 0.121],
-              [0.90, 1.936, 0.101],
-              [1.00, 1.958, 0.090]
+              [0.70, 1.895, 0.127],
+              [0.80, 1.915, 0.123],
+              [0.90, 1.936, 0.111],
+              [1.00, 1.958, 0.089]
             ];
 
             // Agrega una hoja lanceolada 3D con nervadura central (acabado lámina de oro martillado)
@@ -1753,7 +1760,7 @@
 
         const laurelMesh = new THREE.Mesh(window._davidLaurelGeo, laurelMat);
         laurelMesh.scale.setScalar(s);
-        laurelMesh.castShadow = true;
+        laurelMesh.castShadow = false; // Evita +1120 triángulos/David en cada pase de sombra
         laurelMesh.userData._isLaurel = true;
         container.add(laurelMesh);
 
@@ -1786,7 +1793,7 @@
                 resolve(null);
                 return;
               }
-              foundGeo.translate(0.020, 1.0008, 0.132);
+              foundGeo.translate(0.020, 1.0011, 0.121);
               foundGeo.computeVertexNormals();
               if (foundGeo.userData) foundGeo.userData._sharedGeo = true;
               window._davidGLBGeo = foundGeo;
@@ -1892,36 +1899,31 @@
       if (!fig) return target;
       fig.userData = fig.userData || {};
 
-      const keys = [
-        "uBreath", "uTorsoYaw", "uTorsoPitch", "uTorsoRoll",
-        "uHeadYaw", "uHeadPitch",
-        "uLeftArmX", "uLeftArmZ", "uRightArmX", "uRightArmZ"
-      ];
-
-      // Perfiles de movimiento con temperamento distinto (rigidez + relación de amortiguación)
-      const styleProfiles = {
-        energetic:  { mult: 1.42, zeta: 0.80, headBoost: 1.35 }, // Chispa, rebote mínimo expresivo
-        heroic:     { mult: 1.18, zeta: 0.86, headBoost: 1.15 }, // Golpe de pose seguro y firme
-        curious:    { mult: 1.16, zeta: 0.88, headBoost: 1.48 }, // Cabeza inquisitiva lidera el gesto
-        methodical: { mult: 1.28, zeta: 0.98, headBoost: 1.12 }, // Precisión limpia sin rebote
-        graceful:   { mult: 0.90, zeta: 0.95, headBoost: 1.08 }, // Arcos amplios y fluidos
-        heavy:      { mult: 0.62, zeta: 1.00, headBoost: 0.88 }  // Peso real y esfuerzo contenido
-      };
-      const prof = styleProfiles[opts.style] || { mult: 1.08, zeta: 0.90, headBoost: 1.20 };
+      // Constantes hoisteadas para evitar cientos de allocaciones/seg en escenas con múltiples Davids
+      if (!window._davidPoseConst) {
+        window._davidPoseConst = {
+          keys: [
+            "uBreath", "uTorsoYaw", "uTorsoPitch", "uTorsoRoll",
+            "uHeadYaw", "uHeadPitch",
+            "uLeftArmX", "uLeftArmZ", "uRightArmX", "uRightArmZ"
+          ],
+          styles: {
+            energetic:  { mult: 1.42, zeta: 0.80, headBoost: 1.35 },
+            heroic:     { mult: 1.18, zeta: 0.86, headBoost: 1.15 },
+            curious:    { mult: 1.16, zeta: 0.88, headBoost: 1.48 },
+            methodical: { mult: 1.28, zeta: 0.98, headBoost: 1.12 },
+            graceful:   { mult: 0.90, zeta: 0.95, headBoost: 1.08 },
+            heavy:      { mult: 0.62, zeta: 1.00, headBoost: 0.88 }
+          },
+          defStyle: { mult: 1.08, zeta: 0.90, headBoost: 1.20 },
+          baseK: [6.2, 8.4, 8.2, 7.8, 9.8, 9.4, 8.6, 8.8, 8.6, 8.8],
+          isHead: [0, 0, 0, 0, 1, 1, 0, 0, 0, 0]
+        };
+      }
+      const C = window._davidPoseConst;
+      const keys = C.keys;
+      const prof = C.styles[opts.style] || C.defStyle;
       const scale = (opts.speedScale !== undefined ? opts.speedScale : 1.0) * prof.mult;
-
-      const jointK = {
-        uBreath:     6.2 * scale,
-        uTorsoYaw:   8.4 * scale,
-        uTorsoPitch: 8.2 * scale,
-        uTorsoRoll:  7.8 * scale,
-        uHeadYaw:    9.8 * scale * prof.headBoost,
-        uHeadPitch:  9.4 * scale * prof.headBoost,
-        uLeftArmX:   8.6 * scale,
-        uLeftArmZ:   8.8 * scale,
-        uRightArmX:  8.6 * scale,
-        uRightArmZ:  8.8 * scale
-      };
 
       const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
       let state = fig.userData._poseState;
@@ -1929,10 +1931,11 @@
       if (!state || !vel || opts.instant) {
         state = {};
         vel = {};
-        keys.forEach((k) => {
+        for (let i = 0; i < 10; i++) {
+          const k = keys[i];
           state[k] = target[k] || 0;
           vel[k] = 0;
-        });
+        }
         fig.userData._poseState = state;
         fig.userData._poseVel = vel;
         fig.userData._poseLastMs = nowMs;
@@ -1941,19 +1944,19 @@
         }
       } else {
         const rawDt = (nowMs - (fig.userData._poseLastMs || nowMs)) / 1000;
-        const dt = rawDt > 0.0005 ? Math.min(0.04, rawDt) : 0.016;
+        const dt = rawDt > 0.0005 ? (rawDt > 0.04 ? 0.04 : rawDt) : 0.016;
         fig.userData._poseLastMs = nowMs;
 
-        // Resorte subamortiguado/crítico (rápido, elástico y orgánico — sin efecto cámara lenta)
-        const zeta = prof.zeta;
-        keys.forEach((k) => {
+        const zeta2 = 2 * prof.zeta;
+        for (let i = 0; i < 10; i++) {
+          const k = keys[i];
           const goal = target[k] || 0;
-          const omega = jointK[k];
+          const omega = C.baseK[i] * scale * (C.isHead[i] ? prof.headBoost : 1);
           const x = state[k] - goal;
-          const acc = -omega * omega * x - 2 * zeta * omega * vel[k];
+          const acc = -omega * omega * x - zeta2 * omega * vel[k];
           vel[k] += acc * dt;
           state[k] += vel[k] * dt;
-        });
+        }
       }
 
       // Micro-vida única por figura (evita estatuas congeladas entre poses)
@@ -1994,7 +1997,7 @@
      * Espejo exacto en JS de la cinemática de palmas de `david_real_rig_v1`
      * para anclar props reales (pergaminos, tablets, escudos, lupas, libros) a la mano exacta.
      */
-    evalDavidHandLocal(side, scaleVal, p = {}) {
+    evalDavidHandLocal(side, scaleVal, p = {}, out = null) {
       const rot2D = (vx, vy, a) => {
         const s = Math.sin(a);
         const c = Math.cos(a);
@@ -2028,6 +2031,7 @@
       [tx, ty] = rot2D(tx, ty, p.uTorsoRoll || 0);
       [ty, tz] = rot2D(ty, tz, p.uTorsoPitch || 0);
       [tx, tz] = rot2D(tx, tz, p.uTorsoYaw || 0);
+      if (out) return out.set(tx * s, (ty + 1.08) * s, tz * s);
       return new THREE.Vector3(tx * s, (ty + 1.08) * s, tz * s);
     },
 

@@ -1850,7 +1850,7 @@ window.Presentation3D_Objects["anim_26"] = {
           window._dulceGLBPromise = new Promise((resolve) => {
             const loader = new THREE.GLTFLoader();
             loader.load(
-              "assets/models/objetos/dulce_colored.glb?v=3",
+              "assets/models/objetos/dulce/dulce_colored.glb?v=3",
               (gltf) => {
                 let foundGeo = null;
                 gltf.scene.traverse((node) => {
