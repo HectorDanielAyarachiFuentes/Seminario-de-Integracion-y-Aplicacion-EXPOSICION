@@ -261,6 +261,10 @@ class PresentationApp {
     this.btnDocDownload = document.getElementById("btn-doc-download");
     this.btnCloseDoc = document.getElementById("btn-close-doc");
     this.isDocMaximized = false;
+    this._pdfBlobCache = new Map();
+    this._pdfBlobPending = new Map();
+    this._activeDocKey = null;
+    this._docLoadTimer = null;
     this.currentCatedraFilter = "all";
     this.currentCatedraSearch = "";
 
@@ -1886,6 +1890,8 @@ class PresentationApp {
       });
     } else if (tabType === "catedra") {
       this.renderCatedraMaterialTab();
+    } else if (tabType === "trabajo_final") {
+      this.renderTrabajoFinalTab();
     } else if (tabType === "estado_arte") {
       this.renderEstadoArteTab();
     } else if (tabType === "bibliografia" && f.bibliografia) {
@@ -1894,7 +1900,7 @@ class PresentationApp {
       summary.className = "ref-card";
       summary.innerHTML = `
         <h4>📑 Corpus Bibliográfico Completo del TFG (${uniqueCount} fuentes únicas APA 7)</h4>
-        <p>Referencias de <code>Final_Proyecto_TFG_Ayarachi_Fuentes_COMPLETO.qmd</code> organizadas según los autores y normas citados en cada sección (las fuentes transversales figuran en todas las secciones donde intervienen).</p>
+        <p>Referencias de <code>trabajo_final/quarto/final_proyecto_tfg.qmd</code> organizadas según los autores y normas citados en cada sección (las fuentes transversales figuran en todas las secciones donde intervienen).</p>
       `;
       this.drawerContent.appendChild(summary);
 
@@ -2113,7 +2119,6 @@ class PresentationApp {
       { id: "all", label: "Todos", count: this.catedraData.length },
       { id: "normativa", label: "Normativa", count: this.catedraData.filter(d => d.categoriaSlug === 'normativa').length },
       { id: "estado_arte", label: "Estado del Arte", count: this.catedraData.filter(d => d.categoriaSlug === 'estado_arte').length },
-      { id: "trabajo_final", label: "Trabajo Final (TFG)", count: this.catedraData.filter(d => d.categoriaSlug === 'trabajo_final').length },
       { id: "u1", label: "Unidad I", count: this.catedraData.filter(d => d.categoriaSlug === 'u1').length },
       { id: "u2", label: "Unidad II", count: this.catedraData.filter(d => d.categoriaSlug === 'u2').length },
       { id: "u3", label: "Unidad III", count: this.catedraData.filter(d => d.categoriaSlug === 'u3').length },
@@ -2235,6 +2240,124 @@ class PresentationApp {
 
       listContainer.appendChild(card);
     });
+  }
+
+  // ─── SECCIÓN DEDICADA: TRABAJO FINAL (TFG) CON VISOR PDF Y SALTOS ──────
+  renderTrabajoFinalTab() {
+    this.drawerContent.innerHTML = "";
+
+    if (!this.catedraData || this.catedraData.length === 0) {
+      this.catedraData = (typeof window !== 'undefined' && window.CATEDRA_MATERIAL_DATA) || (typeof CATEDRA_MATERIAL_DATA !== 'undefined' ? CATEDRA_MATERIAL_DATA : []);
+    }
+
+    const tfgDoc = this.catedraData.find((d) => d.categoriaSlug === "trabajo_final") || {
+      nombre: "Final_Proyecto_TFG_Ayarachi_Fuentes.pdf",
+      titulo: "Proyecto Final TFG — Ayarachi Fuentes (Documento Completo)",
+      ext: ".pdf",
+      tamano: "852.6 KB",
+      ruta: "trabajo_final/Final_Proyecto_TFG_Ayarachi_Fuentes.pdf",
+      categoriaSlug: "trabajo_final",
+      categoriaLabel: "Trabajo Final (TFG)",
+      subseccion: "Anteproyecto Completo (CURZAS–UNCo)"
+    };
+    const safeUrl = encodeURI(tfgDoc.ruta);
+    // Precargar el PDF en memoria apenas se abre la pestaña verde para saltos instantáneos
+    this.prefetchPdfBlob(safeUrl);
+
+    // 1. Encabezado destacado en tono verde esmeralda editorial
+    const headerBox = document.createElement("div");
+    headerBox.className = "catedra-header-box tfg-header-box";
+    headerBox.innerHTML = `
+      <div class="catedra-header-title">
+        <span>🎓 Proyecto Final de Graduación (TFG)</span>
+        <span class="catedra-total-badge tfg-badge">PDF Oficial • 43 págs.</span>
+      </div>
+      <p class="catedra-header-desc">
+        Anteproyecto completo compilado desde Quarto/Typst (Res. CD-CURZA N° 266/23) para consulta rápida del tribunal en el visor interactivo.
+      </p>
+    `;
+    this.drawerContent.appendChild(headerBox);
+
+    // 2. Tarjeta principal con visor, pestaña y descarga
+    const docCard = document.createElement("div");
+    docCard.className = "catedra-doc-card tfg-doc-card pdf";
+    docCard.dataset.docRuta = tfgDoc.ruta;
+    if (this.activeDocRuta && this.activeDocRuta === tfgDoc.ruta) {
+      docCard.classList.add("active-doc");
+    }
+    docCard.innerHTML = `
+      <div class="catedra-doc-header">
+        <div class="catedra-card-icon">📗</div>
+        <div class="catedra-card-main">
+          <h4 class="catedra-doc-title" title="${tfgDoc.nombre}">${tfgDoc.titulo}</h4>
+          <div class="catedra-doc-meta">
+            <span class="catedra-meta-tag cat">${tfgDoc.categoriaLabel}</span>
+            ${tfgDoc.subseccion ? `<span class="catedra-meta-tag sub">${tfgDoc.subseccion}</span>` : ""}
+            <span class="catedra-meta-tag size">${tfgDoc.tamano}</span>
+          </div>
+        </div>
+      </div>
+      <div class="catedra-doc-actions">
+        <button type="button" class="btn-catedra-read btn-tfg-read" title="Abrir TFG en el visor interactivo acoplado">
+          👁️ Abrir PDF en Visor
+        </button>
+        <a class="btn-catedra-ext" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Abrir PDF en pestaña nueva">
+          ↗ Pestaña
+        </a>
+        <a class="btn-catedra-ext" href="${safeUrl}" download="${tfgDoc.nombre}" title="Descargar PDF del TFG">
+          ⬇ Descargar
+        </a>
+      </div>
+    `;
+    docCard.querySelector(".btn-tfg-read").addEventListener("click", () => {
+      this.openDocModal(tfgDoc);
+    });
+    this.drawerContent.appendChild(docCard);
+
+    // 3. Accesos directos a las 3 partes oficiales del TFG + secciones complementarias
+    const parts = [
+      { page: 3, tag: "Parte 1 • Pág. 3", label: "El Problema y Objetivos", desc: "Planteo, 5 dimensiones de factibilidad y Tabla 1" },
+      { page: 11, tag: "Parte 2 • Pág. 11", label: "Marco Teórico y Estado del Arte", desc: "Longo, poligobernanza, Matus, Oszlak y antecedentes" },
+      { page: 22, tag: "Parte 3 • Pág. 22", label: "Metodología y Cronograma", desc: "Diseño, muestra, operacionalización, ética y 2027" }
+    ];
+    const extras = [
+      { page: 2, label: "Índice (Pág. 2)" },
+      { page: 35, label: "Referencias (Pág. 35)" },
+      { page: 38, label: "Anexos (Pág. 38)" }
+    ];
+
+    const jumpsCard = document.createElement("div");
+    jumpsCard.className = "ref-card tfg-jumps-card";
+    jumpsCard.innerHTML = `
+      <h4>⚡ Ir a las 3 Partes del TFG</h4>
+      <p>Abrí directamente la parte que quieras en el visor PDF sin perder este panel:</p>
+      <div class="tfg-parts-list">
+        ${parts.map((j) => `
+          <button type="button" class="tfg-jump-btn" data-page="${j.page}">
+            <span class="tfg-jump-page">${j.tag}</span>
+            <span class="tfg-jump-label">${j.label}</span>
+            <span class="tfg-jump-desc">${j.desc}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div class="tfg-extra-jumps">
+        ${extras.map((e) => `
+          <button type="button" class="tfg-extra-btn" data-page="${e.page}">${e.label}</button>
+        `).join("")}
+      </div>
+    `;
+    const activePageMatch = this._activeDocKey && this._activeDocKey.startsWith(`${safeUrl}#`)
+      ? Number(this._activeDocKey.split("#")[1]) || null
+      : null;
+
+    jumpsCard.querySelectorAll("[data-page]").forEach((btn) => {
+      const page = Number(btn.dataset.page);
+      btn.classList.toggle("active", activePageMatch === page);
+      btn.addEventListener("click", () => {
+        this.openDocModal(tfgDoc, page);
+      });
+    });
+    this.drawerContent.appendChild(jumpsCard);
   }
 
   // ─── SECCIÓN DEDICADA: ESTADO DEL ARTE (CON VISOR PDF INTEGRADO) ────────
@@ -2425,8 +2548,76 @@ class PresentationApp {
     });
   }
 
+  // Precarga el PDF en RAM como Blob URL para que los saltos entre páginas sean instantáneos
+  prefetchPdfBlob(safeUrl) {
+    if (!window.fetch || window.location.protocol === "file:") {
+      return Promise.resolve(safeUrl);
+    }
+    if (this._pdfBlobCache.has(safeUrl)) {
+      return Promise.resolve(this._pdfBlobCache.get(safeUrl));
+    }
+    if (this._pdfBlobPending.has(safeUrl)) {
+      return this._pdfBlobPending.get(safeUrl);
+    }
+    const p = fetch(safeUrl)
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error("HTTP " + res.status))))
+      .then((buf) => {
+        const blobUrl = URL.createObjectURL(new Blob([buf], { type: "application/pdf" }));
+        this._pdfBlobCache.set(safeUrl, blobUrl);
+        this._pdfBlobPending.delete(safeUrl);
+        return blobUrl;
+      })
+      .catch(() => {
+        this._pdfBlobPending.delete(safeUrl);
+        return safeUrl;
+      });
+    this._pdfBlobPending.set(safeUrl, p);
+    return p;
+  }
+
+  // Reemplaza limpiamente el <iframe> (evita el bug de pantalla en blanco de PDFium con about:blank + rAF)
+  mountDocFrame(url, loadingLabel = "Cargando documento…") {
+    const body = document.getElementById("doc-modal-body");
+    let loader = body ? body.querySelector(".doc-modal-loading") : null;
+    if (body && !loader) {
+      loader = document.createElement("div");
+      loader.className = "doc-modal-loading";
+      loader.setAttribute("aria-live", "polite");
+      loader.innerHTML = `<span class="doc-loading-spinner" aria-hidden="true"></span><span class="doc-loading-text"></span>`;
+      body.appendChild(loader);
+    }
+    const hideLoader = () => {
+      if (this._docLoadTimer) {
+        clearTimeout(this._docLoadTimer);
+        this._docLoadTimer = null;
+      }
+      if (loader) loader.classList.remove("visible");
+    };
+    if (loader) {
+      const labelEl = loader.querySelector(".doc-loading-text");
+      if (labelEl) labelEl.textContent = loadingLabel;
+      loader.classList.add("visible");
+    }
+    if (this._docLoadTimer) clearTimeout(this._docLoadTimer);
+    this._docLoadTimer = setTimeout(hideLoader, 1600);
+
+    const fresh = document.createElement("iframe");
+    fresh.id = "doc-modal-frame";
+    fresh.title = "Visor de Documento";
+    fresh.style.display = "block";
+    fresh.addEventListener("load", hideLoader, { once: true });
+    fresh.src = url;
+
+    if (this.docModalFrame && this.docModalFrame.parentNode) {
+      this.docModalFrame.replaceWith(fresh);
+    } else if (body) {
+      body.prepend(fresh);
+    }
+    this.docModalFrame = fresh;
+  }
+
   // ─── MODAL VISOR DE DOCUMENTO (PDF & OFFICE) ───────────────────────────
-  openDocModal(doc) {
+  openDocModal(doc, page = null) {
     if (!this.docModal) return;
     if (this.svgModal?.classList.contains("open")) {
       this.closeSvgModal();
@@ -2434,6 +2625,18 @@ class PresentationApp {
 
     const ext = doc.ext.replace('.', '').toLowerCase();
     const safeUrl = encodeURI(doc.ruta);
+    const frameUrl = page ? `${safeUrl}#page=${page}` : safeUrl;
+    const targetKey = `${safeUrl}#${page || ""}`;
+
+    // Si ya está abierto exactamente ese documento y página, no recargar el iframe
+    if (this.docModal.classList.contains("open") && this._activeDocKey === targetKey) {
+      const isDrawerOpen = this.drawerPanel?.classList.contains("open");
+      this.docModal.classList.toggle("docked-left", Boolean(isDrawerOpen));
+      if (this.docModalBackdrop) {
+        this.docModalBackdrop.classList.toggle("docked-left", Boolean(isDrawerOpen));
+      }
+      return;
+    }
 
     // Titulo y badges
     if (this.docModalTitle) {
@@ -2446,12 +2649,12 @@ class PresentationApp {
     }
     if (this.docModalBreadcrumb) {
       const parts = doc.ruta.split('/');
-      this.docModalBreadcrumb.textContent = parts.join(' › ');
+      this.docModalBreadcrumb.textContent = parts.join(' › ') + (page ? ` (Pág. ${page})` : "");
     }
 
     // Botones de acción directa
     if (this.btnDocNewtab) {
-      this.btnDocNewtab.href = safeUrl;
+      this.btnDocNewtab.href = frameUrl;
     }
     if (this.btnDocDownload) {
       this.btnDocDownload.href = safeUrl;
@@ -2460,22 +2663,35 @@ class PresentationApp {
 
     // Comportamiento según tipo de archivo
     const isImage = ["jpg", "jpeg", "png", "webp", "svg", "gif"].includes(ext);
-    if (ext === "pdf" || ext === "htm" || ext === "html") {
-      if (this.docModalFrame) {
-        this.docModalFrame.style.display = "block";
-        this.docModalFrame.src = safeUrl;
+    if (ext === "pdf") {
+      if (!this._pdfBlobCache.has(safeUrl)) {
+        this.prefetchPdfBlob(safeUrl);
       }
+      const baseSrc = this._pdfBlobCache.get(safeUrl) || safeUrl;
+      const resolvedFrameUrl = page ? `${baseSrc}#page=${page}` : baseSrc;
+      this.mountDocFrame(resolvedFrameUrl, page ? `Abriendo página ${page}…` : "Cargando documento…");
       if (this.docModalImg) {
         this.docModalImg.style.display = "none";
-        this.docModalImg.src = "";
+        this.docModalImg.removeAttribute("src");
+      }
+      if (this.docModalFallback) {
+        this.docModalFallback.style.display = "none";
+      }
+    } else if (ext === "htm" || ext === "html") {
+      this.mountDocFrame(frameUrl, "Cargando anexo…");
+      if (this.docModalImg) {
+        this.docModalImg.style.display = "none";
+        this.docModalImg.removeAttribute("src");
       }
       if (this.docModalFallback) {
         this.docModalFallback.style.display = "none";
       }
     } else if (isImage && this.docModalImg) {
+      const loader = document.querySelector("#doc-modal-body .doc-modal-loading");
+      if (loader) loader.classList.remove("visible");
       if (this.docModalFrame) {
         this.docModalFrame.style.display = "none";
-        this.docModalFrame.src = "";
+        this.docModalFrame.src = "about:blank";
       }
       this.docModalImg.style.display = "block";
       this.docModalImg.src = safeUrl;
@@ -2485,13 +2701,15 @@ class PresentationApp {
       }
     } else {
       // Documentos Word (.docx, .doc) u otros
+      const loader = document.querySelector("#doc-modal-body .doc-modal-loading");
+      if (loader) loader.classList.remove("visible");
       if (this.docModalFrame) {
         this.docModalFrame.style.display = "none";
-        this.docModalFrame.src = "";
+        this.docModalFrame.src = "about:blank";
       }
       if (this.docModalImg) {
         this.docModalImg.style.display = "none";
-        this.docModalImg.src = "";
+        this.docModalImg.removeAttribute("src");
       }
       if (this.docModalFallback) {
         this.docModalFallback.style.display = "flex";
@@ -2518,13 +2736,17 @@ class PresentationApp {
       this.docModalBackdrop.classList.toggle("docked-left", Boolean(isDrawerOpen));
     }
 
-    // Resaltar la tarjeta activa en el catálogo para poder cambiar de documento al instante
+    // Resaltar la tarjeta activa y el botón de salto de página activo
     this.activeDocRuta = doc.ruta;
+    this._activeDocKey = targetKey;
     document.querySelectorAll(".catedra-doc-card").forEach((el) => {
       const isCurrent = el.dataset.docRuta === doc.ruta;
       el.classList.toggle("active-doc", isCurrent);
       const btn = el.querySelector(".btn-catedra-read");
       if (btn) btn.textContent = isCurrent ? "✓ Viendo ahora" : "👁️ Ver Documento";
+    });
+    document.querySelectorAll(".tfg-jump-btn, .tfg-extra-btn").forEach((btn) => {
+      btn.classList.toggle("active", Boolean(page) && Number(btn.dataset.page) === Number(page));
     });
 
     this.docModal.classList.add("open");
@@ -2540,10 +2762,20 @@ class PresentationApp {
       this.docModalBackdrop.classList.remove("open", "docked-left");
     }
     this.activeDocRuta = null;
+    this._activeDocKey = null;
+    if (this._docLoadTimer) {
+      clearTimeout(this._docLoadTimer);
+      this._docLoadTimer = null;
+    }
+    const loader = document.querySelector("#doc-modal-body .doc-modal-loading");
+    if (loader) loader.classList.remove("visible");
     document.querySelectorAll(".catedra-doc-card.active-doc").forEach((el) => {
       el.classList.remove("active-doc");
       const btn = el.querySelector(".btn-catedra-read");
       if (btn) btn.textContent = "👁️ Ver Documento";
+    });
+    document.querySelectorAll(".tfg-jump-btn.active, .tfg-extra-btn.active").forEach((btn) => {
+      btn.classList.remove("active");
     });
     this.isDocMaximized = false;
     if (this.btnDocMaximize) {
