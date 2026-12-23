@@ -56,6 +56,12 @@ class Presentation3D {
     this.previousPointerPos = { x: 0, y: 0 };
     this.dragButton = 0; // 0 = rotar en 3D, 2 = pan/desplazar
 
+    // Persistencia por escena en localStorage (recuerda rotación, pan y zoom de cada objeto)
+    this._poseStorageKey = "curzas_tfg_scene3d_poses_v1";
+    this._poseSaveTimer = null;
+    this._hasUserAdjusted = false;
+    this.savedPoses = this.loadSavedPoses();
+
     // Estado de transición cinemática entre pedestales de galería
     this.transitionState = {
       exitingGroup: null,
@@ -80,7 +86,7 @@ class Presentation3D {
     // Control dinámico de encuadre y prioridad: 'default' | 'object' | 'text'
     this.focusMode = "default";
     this.baseGroupX = 1.85; // Centrado en la mitad derecha libre
-    this.baseGroupScale = 0.94;
+    this.baseGroupScale = 0.90;
     this.focusAnim = { centerXOffset: 0, scaleMultiplier: 1.0, objectBlend: 0, offsetY: 0 };
 
     this.init();
@@ -309,6 +315,10 @@ class Presentation3D {
         // En Tablet/Celular con Ver Objeto + Notas abiertos: elevar la escultura al espacio libre superior
         const offsetY = Math.round(h * (w <= 640 ? 0.21 : 0.19));
         this.camera.setViewOffset(w, h, 0, offsetY, w, h);
+      } else if (w > 1024) {
+        // En escritorio con Ver Objeto: centrar horizontalmente y elevar sobre la barra inferior y la píldora
+        const offsetY = Math.round(h * 0.055);
+        this.camera.setViewOffset(w, h, 0, offsetY, w, h);
       } else {
         this.camera.clearViewOffset();
       }
@@ -317,7 +327,9 @@ class Presentation3D {
 
     if (w > 1024) {
       const offsetX = isNotesOpen ? -w * 0.08 : -w * 0.185;
-      this.camera.setViewOffset(w, h, offsetX, 0, w, h);
+      // Elevar el encuadre para centrarlo en el área libre real entre el top-bar y la píldora/barra inferior
+      const offsetY = Math.round(h * 0.068);
+      this.camera.setViewOffset(w, h, offsetX, offsetY, w, h);
     } else if (w > 640) {
       // Tablet (641px–1024px): escultura centrada horizontalmente en la mitad superior (escenario dividido)
       const offsetY = Math.round(h * 0.22);
@@ -386,12 +398,69 @@ class Presentation3D {
   getBlockScriptForScene(id) {
     if (!id) return null;
     const num = parseInt(String(id).replace("anim_", ""), 10);
-    if (num >= 1 && num <= 5) return "js/objetos/bloque1.js?v=10.1";
-    if (num >= 6 && num <= 10) return "js/objetos/bloque2.js?v=10.1";
-    if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=10.1";
-    if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=10.1";
-    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=10.1";
+    if (num >= 1 && num <= 5) return "js/objetos/bloque1.js?v=10.2";
+    if (num >= 6 && num <= 10) return "js/objetos/bloque2.js?v=10.2";
+    if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=10.3";
+    if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=10.2";
+    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=10.3";
     return null;
+  }
+
+  /**
+   * Calcula una sola vez los límites reales (Box3) de cada escultura para centrarla
+   * verticalmente y escalarla solo si supera el marco seguro (cero recortes arriba/abajo).
+   */
+  computeSceneAutoFit(group, sceneId) {
+    if (!group || !THREE.Box3) return { offsetY: 0, scale: 1 };
+    const prevPos = group.position.clone();
+    const prevRot = group.rotation.clone();
+    const prevScale = group.scale.clone();
+
+    group.position.set(0, 0, 0);
+    group.rotation.set(0, 0, 0);
+    group.scale.setScalar(1);
+    group.updateMatrixWorld(true);
+
+    const box = new THREE.Box3();
+    const tempBox = new THREE.Box3();
+    const tempSize = new THREE.Vector3();
+    let hasBounds = false;
+
+    group.traverse((child) => {
+      if (!child.visible || (!child.isMesh && !child.isSprite)) return;
+      tempBox.setFromObject(child);
+      if (tempBox.isEmpty()) return;
+      tempBox.getSize(tempSize);
+      // Ignorar planos gigantes accidentales o nodos degenerados
+      if (tempSize.x > 10 || tempSize.y > 10 || tempSize.z > 10) return;
+      if (!hasBounds) {
+        box.copy(tempBox);
+        hasBounds = true;
+      } else {
+        box.union(tempBox);
+      }
+    });
+
+    group.position.copy(prevPos);
+    group.rotation.copy(prevRot);
+    group.scale.copy(prevScale);
+    group.updateMatrixWorld(true);
+
+    if (!hasBounds) return { offsetY: 0, scale: 1 };
+
+    const height = Math.max(0.5, box.max.y - box.min.y);
+    const width = Math.max(0.5, box.max.x - box.min.x);
+    const centerY = (box.max.y + box.min.y) * 0.5;
+    const camLookY = this.cameraTargets?.[sceneId]?.lookAt?.[1] ?? 0.08;
+
+    const heightCap = 2.60 / height;
+    const widthCap = 3.25 / width;
+    const scale = Math.max(0.70, Math.min(1.0, Math.min(heightCap, widthCap)));
+
+    // Compensa el centro vertical del objeto + un leve respiro superior para despejar la píldora inferior
+    const rawOffsetY = (camLookY - centerY * scale) + 0.08;
+    const offsetY = Math.max(-0.22, Math.min(0.42, rawOffsetY));
+    return { offsetY, scale };
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -412,6 +481,7 @@ class Presentation3D {
         group.userData._built = true;
         objDef.build(this, group);
         this.refineSceneGeometry(group);
+        group.userData._autoFit = this.computeSceneAutoFit(group, id);
         this._lastInteractMs = performance.now();
         if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
         if (this.currentSceneId === id) {
@@ -583,8 +653,131 @@ class Presentation3D {
     const firstCam = this.cameraTargets[firstId] || { pos: [2.3, 1.4, 6.8], lookAt: [1.4, 0.2, 0] };
     this.targetCamPos.set(...firstCam.pos);
     this.targetLookAt.set(...firstCam.lookAt);
+    this.applySavedPose(firstId, 0);
     this.currentCamPos.copy(this.targetCamPos);
     this.currentLookAt.copy(this.targetLookAt);
+    // Aplicar pan y zoom inicial sin tirón al abrir la presentación
+    this._tmpCamDir.subVectors(this.targetCamPos, this.targetLookAt).normalize();
+    const initDist = this.targetCamPos.distanceTo(this.targetLookAt);
+    const initEffDist = Math.max(2.2, Math.min(12.5, initDist + this.userZoom));
+    this.currentCamPos.copy(this.targetLookAt).addScaledVector(this._tmpCamDir, initEffDist);
+    this.currentCamPos.x += this.userPan.x;
+    this.currentCamPos.y += this.userPan.y;
+    this.currentLookAt.x += this.userPan.x;
+    this.currentLookAt.y += this.userPan.y;
+    this.camera.position.copy(this.currentCamPos);
+    this.camera.lookAt(this.currentLookAt);
+  }
+
+  /** Lee de localStorage las poses guardadas por escena (rotación, pan y zoom) */
+  loadSavedPoses() {
+    try {
+      const raw = window.localStorage.getItem(this._poseStorageKey);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const clean = {};
+      Object.keys(parsed).forEach((sceneId) => {
+        const p = parsed[sceneId];
+        if (!p || typeof p !== "object") return;
+        const rotX = Number.isFinite(p.rotX) ? Math.max(-0.65, Math.min(0.65, p.rotX)) : 0;
+        const rotY = Number.isFinite(p.rotY) ? p.rotY : 0;
+        const panX = Number.isFinite(p.panX) ? Math.max(-1.8, Math.min(1.8, p.panX)) : 0;
+        const panY = Number.isFinite(p.panY) ? Math.max(-1.2, Math.min(1.2, p.panY)) : 0;
+        const zoom = Number.isFinite(p.zoom) ? Math.max(-3.5, Math.min(4.5, p.zoom)) : 0;
+        if (
+          Math.abs(rotX) >= 0.002 ||
+          Math.abs(rotY) >= 0.002 ||
+          Math.abs(panX) >= 0.002 ||
+          Math.abs(panY) >= 0.002 ||
+          Math.abs(zoom) >= 0.002
+        ) {
+          clean[sceneId] = { rotX, rotY, panX, panY, zoom };
+        }
+      });
+      return clean;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  persistSavedPoses() {
+    try {
+      if (Object.keys(this.savedPoses).length === 0) {
+        window.localStorage.removeItem(this._poseStorageKey);
+      } else {
+        window.localStorage.setItem(this._poseStorageKey, JSON.stringify(this.savedPoses));
+      }
+    } catch (_) { }
+  }
+
+  /** Guarda la pose objetivo actual de una escena en localStorage */
+  savePoseForScene(sceneId) {
+    if (!sceneId) return;
+    if (this._poseSaveTimer) {
+      clearTimeout(this._poseSaveTimer);
+      this._poseSaveTimer = null;
+    }
+    const round4 = (v) => Math.round(v * 10000) / 10000;
+    const pose = {
+      rotX: round4(Math.max(-0.65, Math.min(0.65, this.targetUserRotation.x || 0))),
+      rotY: round4(this.targetUserRotation.y || 0),
+      panX: round4(Math.max(-1.8, Math.min(1.8, this.targetUserPan.x || 0))),
+      panY: round4(Math.max(-1.2, Math.min(1.2, this.targetUserPan.y || 0))),
+      zoom: round4(Math.max(-3.5, Math.min(4.5, this.targetUserZoom || 0)))
+    };
+    const isDefault =
+      Math.abs(pose.rotX) < 0.002 &&
+      Math.abs(pose.rotY) < 0.002 &&
+      Math.abs(pose.panX) < 0.002 &&
+      Math.abs(pose.panY) < 0.002 &&
+      Math.abs(pose.zoom) < 0.002;
+
+    if (isDefault) {
+      delete this.savedPoses[sceneId];
+    } else {
+      this.savedPoses[sceneId] = pose;
+    }
+    this._hasUserAdjusted = false;
+    this.persistSavedPoses();
+  }
+
+  scheduleSavePose(sceneId) {
+    if (!sceneId) return;
+    this._hasUserAdjusted = true;
+    if (this._poseSaveTimer) clearTimeout(this._poseSaveTimer);
+    this._poseSaveTimer = setTimeout(() => {
+      this.savePoseForScene(sceneId);
+    }, 220);
+  }
+
+  cancelPoseTweens() {
+    if (!window.gsap) return;
+    gsap.killTweensOf(this.targetUserRotation);
+    gsap.killTweensOf(this.targetUserPan);
+    gsap.killTweensOf(this, "targetUserZoom");
+  }
+
+  /** Restaura la pose guardada de una escena (o 0 si nunca se movió) */
+  applySavedPose(sceneId, duration = 0.48) {
+    const saved = this.savedPoses?.[sceneId] || { rotX: 0, rotY: 0, panX: 0, panY: 0, zoom: 0 };
+    this.cancelPoseTweens();
+    if (duration > 0 && window.gsap) {
+      gsap.to(this.targetUserRotation, { x: saved.rotX, y: saved.rotY, duration, ease: "power2.out" });
+      gsap.to(this.targetUserPan, { x: saved.panX, y: saved.panY, duration, ease: "power2.out" });
+      gsap.to(this, { targetUserZoom: saved.zoom, duration, ease: "power2.out" });
+    } else {
+      this.targetUserRotation.x = saved.rotX;
+      this.targetUserRotation.y = saved.rotY;
+      this.targetUserPan.x = saved.panX;
+      this.targetUserPan.y = saved.panY;
+      this.targetUserZoom = saved.zoom;
+      this.userRotation.x = saved.rotX;
+      this.userRotation.y = saved.rotY;
+      this.userPan.x = saved.panX;
+      this.userPan.y = saved.panY;
+      this.userZoom = saved.zoom;
+    }
   }
 
   touchSceneLRU(sceneId) {
@@ -649,6 +842,7 @@ class Presentation3D {
     this.canvas.addEventListener("pointerdown", (e) => {
       this.isDragging = true;
       this._lastInteractMs = performance.now();
+      this.cancelPoseTweens();
       this.dragButton = e.button;
       this.previousPointerPos = { x: e.clientX, y: e.clientY };
       this.canvas.style.cursor = "grabbing";
@@ -672,6 +866,9 @@ class Presentation3D {
         this.targetUserPan.x = Math.max(-1.8, Math.min(1.8, this.targetUserPan.x));
         this.targetUserPan.y = Math.max(-1.2, Math.min(1.2, this.targetUserPan.y));
       }
+      if (Math.abs(deltaX) > 0 || Math.abs(deltaY) > 0) {
+        this._hasUserAdjusted = true;
+      }
     });
 
     const stopDrag = (e) => {
@@ -680,6 +877,9 @@ class Presentation3D {
         this._lastInteractMs = performance.now();
         this.canvas.style.cursor = "grab";
         try { if (e && e.pointerId) this.canvas.releasePointerCapture(e.pointerId); } catch (_) { }
+        if (this._hasUserAdjusted) {
+          this.savePoseForScene(this.currentSceneId);
+        }
       }
     };
     window.addEventListener("pointerup", stopDrag);
@@ -689,13 +889,15 @@ class Presentation3D {
     this.canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       this._lastInteractMs = performance.now();
+      this.cancelPoseTweens();
       const zoomDelta = e.deltaY * 0.0022;
       this.targetUserZoom = Math.max(-3.5, Math.min(4.5, this.targetUserZoom + zoomDelta));
+      this.scheduleSavePose(this.currentSceneId);
     }, { passive: false });
 
-    // Doble clic para centrar la escultura
+    // Doble clic para centrar la escultura y limpiar su pose guardada
     this.canvas.addEventListener("dblclick", () => {
-      this.resetUserControls();
+      this.resetUserControls(true);
     });
 
     // Gestos multitáctiles (Pinch-to-zoom en celulares y tablets)
@@ -703,6 +905,7 @@ class Presentation3D {
     this.canvas.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
         this._lastInteractMs = performance.now();
+        this.cancelPoseTweens();
         initialTouchDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
@@ -720,13 +923,31 @@ class Presentation3D {
         const diff = (initialTouchDist - currentDist) * 0.006;
         this.targetUserZoom = Math.max(-3.5, Math.min(4.5, this.targetUserZoom + diff));
         initialTouchDist = currentDist;
+        this.scheduleSavePose(this.currentSceneId);
       }
     }, { passive: true });
+
+    // Persistir cualquier ajuste pendiente antes de cerrar o recargar la página
+    window.addEventListener("beforeunload", () => {
+      if (this._hasUserAdjusted || this._poseSaveTimer) {
+        this.savePoseForScene(this.currentSceneId);
+      }
+    });
   }
 
-  /** Restablece la rotación, desplazamiento y zoom a su pose canónica */
-  resetUserControls() {
+  /** Restablece la rotación, desplazamiento y zoom a su pose canónica (y borra su guardado) */
+  resetUserControls(clearSaved = true) {
     this._lastInteractMs = performance.now();
+    this.cancelPoseTweens();
+    if (this._poseSaveTimer) {
+      clearTimeout(this._poseSaveTimer);
+      this._poseSaveTimer = null;
+    }
+    if (clearSaved && this.currentSceneId) {
+      delete this.savedPoses[this.currentSceneId];
+      this._hasUserAdjusted = false;
+      this.persistSavedPoses();
+    }
     if (window.gsap) {
       gsap.to(this.targetUserRotation, { x: 0, y: 0, duration: 0.6, ease: "power2.out" });
       gsap.to(this.targetUserPan, { x: 0, y: 0, duration: 0.6, ease: "power2.out" });
@@ -736,6 +957,13 @@ class Presentation3D {
       this.targetUserPan = { x: 0, y: 0 };
       this.targetUserZoom = 0;
     }
+  }
+
+  /** Borra las poses guardadas de todas las escenas y centra la actual */
+  resetAllSavedPoses() {
+    this.savedPoses = {};
+    this.persistSavedPoses();
+    this.resetUserControls(false);
   }
 
   /** Preconstruye silenciosamente la próxima escena en tiempo libre para 0ms de lag al avanzar */
@@ -760,6 +988,11 @@ class Presentation3D {
     const oldId = this.currentSceneId;
     const oldGroup = this.scenes[oldId];
     const newGroup = this.scenes[targetId];
+
+    // Guardar la pose actual de la escena saliente si el usuario la movió
+    if (this._hasUserAdjusted || this._poseSaveTimer) {
+      this.savePoseForScene(oldId);
+    }
 
     this.currentSceneId = targetId;
 
@@ -797,13 +1030,13 @@ class Presentation3D {
       }
     });
 
-    // Restablecer amortiguadamente las modificaciones de usuario para la nueva escena
-    this.resetUserControls();
-
     const isForward = direction >= 0;
     const exitDuration = isRapid ? 0.16 : 0.34;
     const enterDuration = isRapid ? 0.20 : 0.42;
     const camDuration = isRapid ? 0.24 : 0.48;
+
+    // Restaurar la pose guardada de la nueva escena (o la pose canónica si no se modificó)
+    this.applySavedPose(targetId, camDuration);
 
     // 2. Interpolación de Cámara Cinemática al nuevo ángulo canónico
     const camTarget = this.cameraTargets[targetId] || { pos: [2.3, 1.4, 6.8], lookAt: [1.4, 0.2, 0] };
@@ -1030,7 +1263,7 @@ class Presentation3D {
       : (this.focusMode === "object" && isStackedViewport && isNotesOpenNow
         ? (viewportW <= 640 ? 0.78 : 0.80)
         : 1.0);
-    const baseScaleMult = ((this.baseGroupScale !== undefined) ? this.baseGroupScale : 0.94) * responsiveScaleAdj;
+    const baseScaleMult = ((this.baseGroupScale !== undefined) ? this.baseGroupScale : 0.90) * responsiveScaleAdj;
     const splitPosX = basePosX + centerOffset;
     const lookCenterX = this.currentLookAt ? this.currentLookAt.x : basePosX;
     const focusPosX = splitPosX + (lookCenterX - splitPosX) * objectBlend;
@@ -1038,13 +1271,14 @@ class Presentation3D {
     const activeGroup = this.scenes[this.currentSceneId];
     if (activeGroup) {
       const enter = this.transitionState?.enterOffset || { x: 0, y: 0, z: 0, scale: 1, rotY: 0, opacity: 1 };
+      const fit = activeGroup.userData?._autoFit || { offsetY: 0, scale: 1 };
       activeGroup.position.x = focusPosX + this.userPan.x + enter.x;
-      activeGroup.position.y = focusOffsetY + this.userPan.y + enter.y;
+      activeGroup.position.y = focusOffsetY + fit.offsetY + this.userPan.y + enter.y;
       activeGroup.position.z = enter.z;
       activeGroup.rotation.y = this.userRotation.y + enter.rotY;
       activeGroup.rotation.x = this.userRotation.x;
       const baseScale = enter.scale !== undefined ? enter.scale : 1;
-      const effectiveScale = baseScale * scaleMult * baseScaleMult;
+      const effectiveScale = baseScale * scaleMult * baseScaleMult * fit.scale;
       activeGroup.scale.setScalar(effectiveScale);
       this.applyGroupOpacity(activeGroup, enter.opacity !== undefined ? enter.opacity : 1);
 
@@ -1062,13 +1296,14 @@ class Presentation3D {
     const exitingGroup = this.transitionState?.exitingGroup;
     if (exitingGroup && exitingGroup !== activeGroup) {
       const exit = this.transitionState.exitOffset;
+      const exitFit = exitingGroup.userData?._autoFit || { offsetY: 0, scale: 1 };
       exitingGroup.position.x = focusPosX + exit.x;
-      exitingGroup.position.y = focusOffsetY + exit.y;
+      exitingGroup.position.y = focusOffsetY + exitFit.offsetY + exit.y;
       exitingGroup.position.z = exit.z;
       exitingGroup.rotation.y = exit.rotY !== undefined ? exit.rotY : 0;
       exitingGroup.rotation.x = exit.rotX !== undefined ? exit.rotX : 0;
       const baseScale = exit.scale !== undefined ? exit.scale : 1;
-      exitingGroup.scale.setScalar(baseScale * scaleMult * baseScaleMult);
+      exitingGroup.scale.setScalar(baseScale * scaleMult * baseScaleMult * exitFit.scale);
       this.applyGroupOpacity(exitingGroup, exit.opacity !== undefined ? exit.opacity : 1);
     }
 

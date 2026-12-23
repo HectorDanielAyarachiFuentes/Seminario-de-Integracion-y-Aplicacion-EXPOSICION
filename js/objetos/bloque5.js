@@ -1246,18 +1246,17 @@ window.Presentation3D_Objects["anim_27"] = {
       group.add(endPlate);
     });
 
-    // Placa frontal de referencia bibliográfica
-    const bibPlaque = engine.createEngravedPlaque(
-      1.24,
+    // Placa frontal de referencia bibliográfica (100% despejada en el frente central)
+    const bibPlaque = engine.createMountedPlaque(
+      1.16,
       0.26,
       "BIBLIOGRAFÍA DEL TFG (JERÁRQUICA)",
       "35 Fuentes Ordenadas por Filminas (F1–F11) • APA 7",
-      ["B1: Ley 24.521, Ord. 0988/25, Longo • B2: De la Garza, 360°, Cao", "B2b: Torraco, Cariaga • B3: Sampieri, Flyvbjerg, Bourdieu, Ley 25.326"],
-      { theme: "dark" }
+      ["Eje 1 · Eje 2a · Eje 2b · Eje 3", "Normativa UNCo y Metodología"],
+      { theme: "dark", floorY: -1.0385 }
     );
-    bibPlaque.position.set(0, -0.68, 0.56);
-    bibPlaque.rotation.x = -0.32;
-    group.add(bibPlaque);
+    bibPlaque.position.set(0, 0, 0.74);
+    g.add(bibPlaque);
 
     // Aro armilar editorial flotando sobre la colección
     const bibRing = new THREE.Mesh(
@@ -1271,16 +1270,18 @@ window.Presentation3D_Objects["anim_27"] = {
 
     const titleSprite = engine.createLabelSprite(
       "BIBLIOGRAFÍA DE REFERENCIA",
-      "36 Fuentes Académicas, Jurídicas e Institucionales • APA 7",
+      "35 Fuentes Académicas, Jurídicas e Institucionales • APA 7",
       "#0f2d59",
       true
     );
     titleSprite.position.set(0, 1.24, 0);
     group.add(titleSprite);
 
-    // ── MESA DE LECTURA CON LIBRO ABIERTO + 3 DAVIDS BIBLIOTECARIOS CON LUPA ──
+    // ── MESA DE LECTURA Y 3 DAVIDS BIBLIOTECARIOS FLANQUEANDO LA PLACA (CERO OBSTRUCCIÓN) ──
     const deskGroup = new THREE.Group();
-    deskGroup.position.set(0, -0.68, 0.56);
+    deskGroup.position.set(0.86, -0.85, 0.84);
+    deskGroup.rotation.y = -0.45;
+    deskGroup.scale.setScalar(0.86);
     const deskPed = new THREE.Mesh(
       new THREE.CylinderGeometry(0.08, 0.12, 0.34, 20),
       engine.graniteMat(0x1e293b)
@@ -1303,9 +1304,9 @@ window.Presentation3D_Objects["anim_27"] = {
     group.add(deskGroup);
 
     const cast27 = [
-      { x: -0.96, z: 0.44, scale: 0.45, pose: "inspecting", col: 0x0f766e, rotY: 0.58, laurel: false, role: "lupaLeft", phase: 0.3 },
-      { x: 0.0,   z: 0.88, scale: 0.46, pose: "inspecting", col: 0x0f2d59, rotY: Math.PI, laurel: true,  role: "lupaCenter", phase: 1.1 },
-      { x: 0.96,  z: 0.44, scale: 0.45, pose: "dialogue",   col: 0x7c2d12, rotY: -0.58, laurel: false, role: "archivist", phase: 2.0 }
+      { x: -1.08, z: 0.22, scale: 0.45, pose: "inspecting", col: 0x0f766e, rotY: 0.68, laurel: false, role: "lupaLeft", phase: 0.3 },
+      { x: -0.86, z: 0.86, scale: 0.46, pose: "inspecting", col: 0x0f2d59, rotY: 2.38, laurel: true,  role: "lupaCenter", phase: 1.1 },
+      { x:  1.08, z: 0.22, scale: 0.45, pose: "dialogue",   col: 0x7c2d12, rotY: -0.68, laurel: false, role: "archivist", phase: 2.0 }
     ];
     engine.anim27_figs = [];
     cast27.forEach((actor) => {
