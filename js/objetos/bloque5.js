@@ -1153,7 +1153,11 @@ window.Presentation3D_Objects["anim_26"] = {
         });
         // Saludo cálido y expresivo de la mano derecha en alto
         if (fig.rightArm) {
-          fig.rightArm.rotation.z = Math.sin(t * 4.2 + phase) * 0.28;
+          const wave = Math.sin(t * 4.2 + phase) * 0.28;
+          fig.rightArm.rotation.z = wave;
+          if (fig.userData?._animUniforms) {
+            fig.userData._animUniforms.uRightArmZ.value = wave * 0.72;
+          }
         }
       });
     }
@@ -1371,8 +1375,14 @@ window.Presentation3D_Objects["anim_27"] = {
         });
         // Barrido lento de la lupa examinando citas y tomos
         if ((role === "lupaLeft" || role === "lupaCenter") && fig.rightArm) {
-          fig.rightArm.rotation.y = Math.sin(t * 1.6 + phase) * 0.24;
-          fig.rightArm.rotation.x = Math.sin(t * 1.1 + phase) * 0.12;
+          const ry = Math.sin(t * 1.6 + phase) * 0.24;
+          const rx = Math.sin(t * 1.1 + phase) * 0.12;
+          fig.rightArm.rotation.y = ry;
+          fig.rightArm.rotation.x = rx;
+          if (fig.userData?._animUniforms) {
+            fig.userData._animUniforms.uRightArmZ.value = ry * 0.65;
+            fig.userData._animUniforms.uRightArmX.value = rx * 0.9;
+          }
         }
       });
     }

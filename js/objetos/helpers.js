@@ -913,6 +913,10 @@
         open: {
           l: [[-0.21, 0.36, 0], [-0.34, 0.32, 0.10], [-0.42, 0.38, 0.18]],
           r: [[0.21, 0.36, 0], [0.34, 0.32, 0.10], [0.42, 0.38, 0.18]]
+        },
+        lifting: {
+          l: [[-0.21, 0.36, 0], [-0.27, 0.49, 0.18], [-0.14, 0.72, 0.25]],
+          r: [[0.21, 0.36, 0], [0.27, 0.49, 0.18], [0.14, 0.72, 0.25]]
         }
       };
 
@@ -964,6 +968,21 @@
      * Soporta poses expresivas: 'teaching' | 'burdened' | 'open' | 'raisingOrb' | 'dialogue' | 'reaching'
      */
     createClassicalFigure(opts = {}) {
+      // Todos los Davids usan ahora la escultura real `hy3d-model.glb` con rig GPU y respaldo procedural
+      if (opts.useRealGLB !== false && !opts._isFallback) {
+        return this.createRealDavidFigure({
+          height: (opts.scale !== undefined ? opts.scale : 1.0) * 1.38,
+          togaColor: opts.togaColor !== undefined ? opts.togaColor : 0x163868,
+          beltColor: opts.beltColor !== undefined ? opts.beltColor : 0xdcb54b,
+          marbleColor: opts.marbleColor !== undefined ? opts.marbleColor : 0xf7f4ed,
+          fallbackPose: opts.pose || "open",
+          fallbackScale: opts.scale !== undefined ? opts.scale : 1.0,
+          laurel: Boolean(opts.laurel),
+          torsoLeanX: opts.torsoLeanX || 0,
+          headRotY: opts.headRotY || 0
+        });
+      }
+
       const fig = new THREE.Group();
       const geo = this.getDavidGeoCache();
       const scale = opts.scale !== undefined ? opts.scale : 1.0;
@@ -1096,7 +1115,14 @@
         const crown = new THREE.Mesh(geo.laurel, goldMat);
         crown.rotation.x = Math.PI / 2.35;
         crown.position.set(0, 0.045, -0.005);
+        crown.userData._isLaurel = true;
         headGroup.add(crown);
+      }
+
+      if (opts.sculptedHead) {
+        this.attachSculptedHead(headGroup, {
+          url: opts.sculptedHeadUrl || "assets/models/marble_bust_01/marble_head_only.gltf"
+        });
       }
 
       upperBody.add(headGroup);
@@ -1131,7 +1157,353 @@
         headY: headGroup.rotation.y
       };
       fig.scale.setScalar(scale);
+      // Guardar lista de mallas del cuerpo procedural para poder ocultarlas al montar el GLB
+      // sin esconder jamás los props (lupas, orbes, escudos, libritos) que las escenas agregan después.
+      const bodyMeshes = [];
+      fig.traverse((ch) => {
+        if (ch.isMesh) bodyMeshes.push(ch);
+      });
+      fig.userData._bodyMeshes = bodyMeshes;
       return fig;
+    },
+
+    /**
+     * Reemplaza la cabeza procedural de un David por el modelo esculpido real CC0
+     * (Poly Haven `marble_bust_01`, recortado a cabeza y cuello en `marble_head_only.gltf`).
+     * Usa caché compartida (`_sharedGeo` / `_sharedMat`) y cae sin error al respaldo en `file://`.
+     */
+    attachSculptedHead(headGroup, opts = {}) {
+      if (!headGroup || !window.THREE || typeof THREE.GLTFLoader !== "function") return;
+      if (window.location.protocol === "file:") return;
+      const url = opts.url || "assets/models/marble_bust_01/marble_head_only.gltf";
+
+      const mount = (protoMesh) => {
+        if (!protoMesh || !headGroup.parent) return;
+        // Ocultar la cabeza procedural manteniendo la corona de laurel si existe
+        headGroup.children.forEach((ch) => {
+          if (ch.userData?._isLaurel) {
+            ch.scale.set(1.12, 1.18, 1.12);
+            ch.position.set(0, 0.056, -0.012);
+          } else {
+            ch.visible = false;
+          }
+        });
+        const realHead = protoMesh.clone(false);
+        realHead.scale.setScalar(0.86);
+        realHead.position.set(0, -0.145, 0.0);
+        realHead.castShadow = true;
+        realHead.receiveShadow = true;
+        headGroup.add(realHead);
+        this._lastInteractMs = performance.now();
+        if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
+      };
+
+      if (window._sculptedHeadCache) {
+        mount(window._sculptedHeadCache);
+        return;
+      }
+
+      if (!window._sculptedHeadPromise) {
+        window._sculptedHeadPromise = new Promise((resolve) => {
+          const loader = new THREE.GLTFLoader();
+          loader.load(
+            url,
+            (gltf) => {
+              let mesh = null;
+              gltf.scene.traverse((node) => {
+                if (!mesh && node.isMesh && node.geometry) {
+                  mesh = node;
+                }
+              });
+              if (!mesh) {
+                resolve(null);
+                return;
+              }
+              if (mesh.geometry.userData) mesh.geometry.userData._sharedGeo = true;
+              const norMap = mesh.material?.normalMap || null;
+              if (norMap) {
+                norMap.anisotropy = Math.min(16, this.renderer?.capabilities?.getMaxAnisotropy?.() || 8);
+              }
+              const carraraMat = new THREE.MeshStandardMaterial({
+                color: 0xf8f6f0,
+                roughness: 0.40,
+                metalness: 0.02,
+                normalMap: norMap,
+                normalScale: new THREE.Vector2(1.15, 1.15),
+                envMapIntensity: 0.72
+              });
+              carraraMat.userData._sharedMat = true;
+              mesh.material = carraraMat;
+              window._sculptedHeadCache = mesh;
+              resolve(mesh);
+            },
+            undefined,
+            () => resolve(null)
+          );
+        });
+      }
+
+      window._sculptedHeadPromise.then((mesh) => {
+        if (mesh) mount(mesh);
+      });
+    },
+
+    /**
+     * Crea una figura David de cuerpo entero usando la malla esculpida real `assets/models/hy3d-model.glb`
+     * (20.000 triángulos, 352 KB), con pintado limpio por zonas (mármol Carrara, túnica y cinturón dorado).
+     * Si se abre por `file://` o falla la carga, cae limpiamente al David procedural de respaldo.
+     */
+    createRealDavidFigure(opts = {}) {
+      const container = new THREE.Group();
+      const targetHeight = opts.height !== undefined ? opts.height : 1.29;
+      const togaHex = opts.togaColor !== undefined ? opts.togaColor : 0x0284c7;
+      const beltHex = opts.beltColor !== undefined ? opts.beltColor : 0xdcb54b;
+      const marbleHex = opts.marbleColor !== undefined ? opts.marbleColor : 0xf7f4ed;
+      const fallbackScale = opts.fallbackScale !== undefined ? opts.fallbackScale : (targetHeight / 1.38);
+      const url = opts.url || "assets/models/hy3d-model.glb";
+
+      // Respaldo inmediato (mantiene rightArm/leftArm y props compatibles al 100%)
+      const fallback = this.createClassicalFigure({
+        _isFallback: true,
+        scale: fallbackScale,
+        pose: opts.fallbackPose || "lifting",
+        togaColor: togaHex,
+        marbleColor: marbleHex,
+        laurel: Boolean(opts.laurel),
+        torsoLeanX: opts.torsoLeanX || 0,
+        headRotY: opts.headRotY || 0
+      });
+      container.add(fallback);
+      container.leftArm = fallback.leftArm;
+      container.rightArm = fallback.rightArm;
+      container.upperBody = fallback.upperBody;
+      container.headGroup = fallback.headGroup;
+      container.userData._isRealDavid = true;
+      container.userData._fallback = fallback;
+      container.userData._basePose = {
+        upperX: opts.fallbackPose === "burdened" ? 0.16 : (opts.torsoLeanX ? opts.torsoLeanX * 0.65 : 0),
+        headX: opts.fallbackPose === "burdened" ? 0.12 : 0,
+        headY: opts.headRotY || 0
+      };
+
+      if (!window.THREE || typeof THREE.GLTFLoader !== "function" || window.location.protocol === "file:") {
+        return container;
+      }
+
+      const mountReal = (baseGeo, isAsync = false) => {
+        if (!baseGeo || container.userData._realMounted) return;
+        // En carga asíncrona evitamos mutar escenas ya removidas por LRU; en caché síncrona
+        // `container` todavía no fue agregado al grupo padre cuando se llama desde build().
+        if (isAsync && !container.parent) return;
+        container.userData._realMounted = true;
+
+        // Clon liviano de geometría para teñir la túnica sin pisar otras instancias
+        const geo = baseGeo.clone();
+        const posAttr = geo.attributes.position;
+        const colors = new Float32Array(posAttr.count * 3);
+        const marbleCol = new THREE.Color(marbleHex);
+        const togaCol = new THREE.Color(togaHex);
+        const beltCol = new THREE.Color(beltHex);
+        const outCol = new THREE.Color();
+
+        const baseY = -1.0008;
+        for (let i = 0; i < posAttr.count; i++) {
+          const dx = posAttr.getX(i);
+          const yLocal = posAttr.getY(i);
+          const dz = posAttr.getZ(i);
+          const y = yLocal + baseY;
+          const adx = Math.abs(dx);
+
+          if (y >= 0.088 && y <= 0.148 && adx < 0.215) {
+            outCol.copy(beltCol);
+          } else if (y >= -0.365 && y < 0.088 && adx < 0.29) {
+            outCol.copy(togaCol);
+          } else if (y > 0.148 && y <= 0.615) {
+            const frontScoop = dz > 0.01 && y > 0.49 && adx < (0.095 - (y - 0.49) * 0.08);
+            const backScoop = dz <= 0.01 && y > 0.56 && adx < 0.085;
+            const maxW = y < 0.44 ? 0.245 : (y < 0.55 ? 0.245 - (y - 0.44) * 0.36 : 0.205);
+            if (!frontScoop && !backScoop && adx < maxW) {
+              outCol.copy(togaCol);
+            } else {
+              outCol.copy(marbleCol);
+            }
+          } else {
+            outCol.copy(marbleCol);
+          }
+
+          colors[i * 3] = outCol.r;
+          colors[i * 3 + 1] = outCol.g;
+          colors[i * 3 + 2] = outCol.b;
+        }
+        geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+        // Uniforms de animación orgánica en GPU (pies fijos en y=0, torso/cabeza/brazos independientes)
+        const animUniforms = {
+          uBreath: { value: 0 },
+          uTorsoYaw: { value: 0 },
+          uTorsoPitch: { value: container.userData._basePose.upperX || 0 },
+          uTorsoRoll: { value: 0 },
+          uHeadYaw: { value: container.userData._basePose.headY || 0 },
+          uHeadPitch: { value: container.userData._basePose.headX || 0 },
+          uLeftArmX: { value: 0 },
+          uLeftArmZ: { value: 0 },
+          uRightArmX: { value: 0 },
+          uRightArmZ: { value: 0 }
+        };
+
+        const mat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.44,
+          metalness: 0.04,
+          envMapIntensity: 0.72
+        });
+        mat.customProgramCacheKey = () => "david_real_rig_v1";
+        mat.onBeforeCompile = (shader) => {
+          Object.assign(shader.uniforms, animUniforms);
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              "#include <common>",
+              `#include <common>
+              uniform float uBreath;
+              uniform float uTorsoYaw;
+              uniform float uTorsoPitch;
+              uniform float uTorsoRoll;
+              uniform float uHeadYaw;
+              uniform float uHeadPitch;
+              uniform float uLeftArmX;
+              uniform float uLeftArmZ;
+              uniform float uRightArmX;
+              uniform float uRightArmZ;
+              vec2 davidRot2D(vec2 v, float a) {
+                float s = sin(a);
+                float c = cos(a);
+                return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+              }`
+            )
+            .replace(
+              "#include <begin_vertex>",
+              `#include <begin_vertex>
+              vec3 dP = transformed;
+              float headW = smoothstep(1.55, 1.66, dP.y) * (1.0 - smoothstep(0.15, 0.22, abs(dP.x)));
+              if (headW > 0.001) {
+                vec3 hc = dP - vec3(0.0, 1.60, -0.02);
+                vec2 hy = davidRot2D(hc.yz, uHeadPitch * headW);
+                hc.y = hy.x; hc.z = hy.y;
+                vec2 hx = davidRot2D(vec2(hc.x, hc.z), uHeadYaw * headW);
+                hc.x = hx.x; hc.z = hx.y;
+                dP = hc + vec3(0.0, 1.60, -0.02);
+              }
+              float lArmW = smoothstep(0.19, 0.29, -dP.x) * smoothstep(1.32, 1.50, dP.y);
+              if (lArmW > 0.001) {
+                vec3 lc = dP - vec3(-0.22, 1.48, -0.02);
+                vec2 lz = davidRot2D(lc.xy, uLeftArmZ * lArmW);
+                lc.x = lz.x; lc.y = lz.y;
+                vec2 lx = davidRot2D(lc.yz, uLeftArmX * lArmW);
+                lc.y = lx.x; lc.z = lx.y;
+                dP = lc + vec3(-0.22, 1.48, -0.02);
+              }
+              float rArmW = smoothstep(0.19, 0.29, dP.x) * smoothstep(1.32, 1.50, dP.y);
+              if (rArmW > 0.001) {
+                vec3 rc = dP - vec3(0.22, 1.48, -0.02);
+                vec2 rz = davidRot2D(rc.xy, uRightArmZ * rArmW);
+                rc.x = rz.x; rc.y = rz.y;
+                vec2 rx = davidRot2D(rc.yz, uRightArmX * rArmW);
+                rc.y = rx.x; rc.z = rx.y;
+                dP = rc + vec3(0.22, 1.48, -0.02);
+              }
+              float breathW = smoothstep(0.95, 1.42, dP.y) * (1.0 - smoothstep(1.58, 1.72, dP.y));
+              dP.x *= 1.0 + uBreath * 0.16 * breathW;
+              dP.z *= 1.0 + uBreath * 0.22 * breathW;
+              dP.y += uBreath * 0.10 * smoothstep(0.90, 1.55, dP.y);
+              float torsoW = smoothstep(0.68, 1.18, dP.y);
+              if (torsoW > 0.001) {
+                vec3 tc = dP - vec3(0.0, 1.08, 0.0);
+                vec2 tr = davidRot2D(tc.xy, uTorsoRoll * torsoW);
+                tc.x = tr.x; tc.y = tr.y;
+                vec2 tp = davidRot2D(tc.yz, uTorsoPitch * torsoW);
+                tc.y = tp.x; tc.z = tp.y;
+                vec2 ty = davidRot2D(vec2(tc.x, tc.z), uTorsoYaw * torsoW);
+                tc.x = ty.x; tc.z = ty.y;
+                dP = tc + vec3(0.0, 1.08, 0.0);
+              }
+              transformed = dP;`
+            );
+        };
+
+        const mesh = new THREE.Mesh(geo, mat);
+        const s = targetHeight / 1.9602;
+        mesh.scale.setScalar(s);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+
+        // Ocultar solo las mallas del cuerpo procedural, dejando visibles props (lupas, orbes, escudos, libritos)
+        const bodyMeshes = fallback.userData?._bodyMeshes || [];
+        const bodySet = new Set(bodyMeshes);
+        bodyMeshes.forEach((m) => { m.visible = false; });
+
+        // Alinear props de mano (orbes, escudos, lupas, pergaminos, libritos) a las palmas reales del GLB
+        // Tanto para carga síncrona (actualiza handPos antes del prop) como asíncrona (desplaza props ya montados).
+        const k = s / Math.max(0.001, fallbackScale);
+        const alignHandProp = (armPivot, realPalm) => {
+          if (!armPivot || !armPivot.userData?.handPos) return;
+          const prev = armPivot.userData.handPos.clone();
+          const delta = realPalm.clone().sub(prev);
+          armPivot.children.forEach((ch) => {
+            if (!bodySet.has(ch)) {
+              ch.position.add(delta);
+            }
+          });
+          armPivot.userData.handPos.copy(realPalm);
+        };
+        alignHandProp(fallback.leftArm, new THREE.Vector3(-0.4671 * k + 0.21, 1.8193 * k - 0.99, 0.3054 * k));
+        alignHandProp(fallback.rightArm, new THREE.Vector3(0.4650 * k - 0.21, 1.8168 * k - 0.99, 0.3002 * k));
+
+        container.add(mesh);
+        container.userData._realMesh = mesh;
+        container.userData._baseScale = s;
+        container.userData._animUniforms = animUniforms;
+        this._lastInteractMs = performance.now();
+        if (this.renderer?.shadowMap) this.renderer.shadowMap.needsUpdate = true;
+      };
+
+      if (window._davidGLBGeo) {
+        mountReal(window._davidGLBGeo, false);
+        return container;
+      }
+
+      if (!window._davidGLBPromise) {
+        window._davidGLBPromise = new Promise((resolve) => {
+          const loader = new THREE.GLTFLoader();
+          loader.load(
+            url,
+            (gltf) => {
+              let foundGeo = null;
+              gltf.scene.traverse((node) => {
+                if (!foundGeo && node.isMesh && node.geometry) {
+                  foundGeo = node.geometry;
+                }
+              });
+              if (!foundGeo) {
+                resolve(null);
+                return;
+              }
+              foundGeo.translate(0.020, 1.0008, 0.132);
+              foundGeo.computeVertexNormals();
+              if (foundGeo.userData) foundGeo.userData._sharedGeo = true;
+              window._davidGLBGeo = foundGeo;
+              resolve(foundGeo);
+            },
+            undefined,
+            () => resolve(null)
+          );
+        });
+      }
+
+      window._davidGLBPromise.then((geo) => {
+        if (geo) mountReal(geo, true);
+      });
+
+      return container;
     },
 
     /**
@@ -1176,6 +1548,26 @@
 
       const lArmW = opts.leftArmWeight !== undefined ? opts.leftArmWeight : 1.0;
       const rArmW = opts.rightArmWeight !== undefined ? opts.rightArmWeight : 1.0;
+
+      const u = fig.userData?._animUniforms;
+      if (u) {
+        // Alimenta el rig GPU del David real (hy3d-model.glb) preservando la personalidad de cada escena
+        const lPitchWave = asym ? Math.sin(wt * 0.92 + 0.6) : Math.sin(wt * 0.92);
+        const rPitchWave = asym ? Math.sin(wt * 1.06 + 2.3) : Math.sin(wt * 0.92);
+        const lRollWave = asym ? Math.sin(wt * 0.74 + 1.4) : Math.sin(wt * 0.74);
+        const rRollWave = asym ? Math.sin(wt * 0.80 + 3.2) : Math.sin(wt * 0.74);
+
+        u.uBreath.value = breathWave * Math.min(0.18, breathAmp * 2.4);
+        u.uTorsoYaw.value = Math.max(-0.22, Math.min(0.22, torsoTurnWave * torsoYawAmp * 0.68));
+        u.uTorsoPitch.value = Math.max(-0.20, Math.min(0.28, base.upperX + (opts.torsoPitchBias || 0) * 0.5 + breathWave * breathAmp * 0.6));
+        u.uTorsoRoll.value = Math.max(-0.10, Math.min(0.10, swayWave * torsoRollAmp * 0.85));
+        u.uHeadYaw.value = Math.max(-0.26, Math.min(0.26, base.headY + gazeWave * headYawAmp * 0.72));
+        u.uHeadPitch.value = Math.max(-0.16, Math.min(0.20, base.headX + (opts.headPitchBias || 0) * 0.5 + breathWave * headPitchAmp * 0.75));
+        u.uLeftArmX.value = Math.max(-0.22, Math.min(0.22, (opts.leftArmPitchBias || 0) * 0.25 + lPitchWave * armPitchAmp * lArmW * 0.55));
+        u.uLeftArmZ.value = Math.max(-0.22, Math.min(0.22, (opts.leftArmRollBias || 0) * 0.25 - lRollWave * armRollAmp * lArmW * 0.65));
+        u.uRightArmX.value = Math.max(-0.22, Math.min(0.22, (opts.rightArmPitchBias || 0) * 0.25 + rPitchWave * armPitchAmp * rArmW * 0.55));
+        u.uRightArmZ.value = Math.max(-0.26, Math.min(0.26, (opts.rightArmRollBias || 0) * 0.25 + rRollWave * armRollAmp * rArmW * 0.65));
+      }
 
       if (fig.leftArm) {
         const lPitchWave = asym ? (Math.sin(wt * 0.95 - 0.3) * 0.75 + Math.sin(wt * 1.9 + 0.5) * 0.25) : breathWave;

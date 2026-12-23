@@ -400,9 +400,9 @@ class Presentation3D {
     const num = parseInt(String(id).replace("anim_", ""), 10);
     if (num >= 1 && num <= 5) return "js/objetos/bloque1.js?v=10.2";
     if (num >= 6 && num <= 10) return "js/objetos/bloque2.js?v=10.2";
-    if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=10.3";
-    if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=10.2";
-    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=10.3";
+    if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=10.6";
+    if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=10.3";
+    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=10.4";
     return null;
   }
 
@@ -821,7 +821,7 @@ class Presentation3D {
       if (obj.material) {
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         mats.forEach((mat) => {
-          if (!mat || sharedMats.has(mat)) return;
+          if (!mat || sharedMats.has(mat) || mat.userData?._sharedMat) return;
           if (mat.map && mat.map.isCanvasTexture) {
             mat.map.dispose();
           }

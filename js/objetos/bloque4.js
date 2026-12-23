@@ -189,11 +189,6 @@ window.Presentation3D_Objects["anim_17"] = {
     const slateMat = engine.graniteMat(0x1e293b, 0.54, 0.15);
     const goldMat = engine.goldMat(0xe0ba56);
     const brassMat = engine.brassMat(0xcfa346);
-    const togaMat = new THREE.MeshStandardMaterial({
-      color: 0x163868,
-      roughness: 0.62,
-      metalness: 0.08
-    });
 
     // 1. Rotonda circular escalonada y altar central amplio (sin chasis cuadrado ni desbordes)
     const base0 = new THREE.Mesh(
@@ -322,221 +317,27 @@ window.Presentation3D_Objects["anim_17"] = {
     group.add(archGroup);
 
     // ────────────────────────────────────────────────────────────────────────
-    // ESCULTURA DE ALTA POLIGONIZACIÓN: EL ORÁCULO DEL CONOCIMIENTO (SIN CAJAS)
+    // ESCULTURA REAL: EL ORÁCULO DEL CONOCIMIENTO (hy3d-model.glb con rig GPU)
     // ────────────────────────────────────────────────────────────────────────
     const figureGroup = new THREE.Group();
     figureGroup.position.set(0, -0.36, 0.02);
 
-    // Helper orgánico para extremidades esculpidas suaves por Lathe
-    const makeLimb = (rBot, rMid, rTop, len, mat) => {
-      const pts = [
-        new THREE.Vector2(0, 0),
-        new THREE.Vector2(rBot, 0),
-        new THREE.Vector2(rBot * 1.15, len * 0.18),
-        new THREE.Vector2(rMid, len * 0.56),
-        new THREE.Vector2(rTop * 0.96, len * 0.86),
-        new THREE.Vector2(rTop, len),
-        new THREE.Vector2(0, len)
-      ];
-      const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), mat);
-      m.castShadow = true;
-      return m;
-    };
-
-    // Calzado/Sandalias esculpidas orgánicamente (sin bloques rectangulares)
-    const buildSandaledFoot = (px, pz, yaw) => {
-      const f = new THREE.Group();
-      const sole = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 14), ivoryMat);
-      sole.scale.set(0.76, 0.36, 1.65);
-      sole.position.y = 0.018;
-      f.add(sole);
-      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.007, 12, 24), goldMat);
-      strap.rotation.x = Math.PI / 2.4;
-      strap.position.set(0, 0.034, 0.015);
-      f.add(strap);
-      f.position.set(px, 0, pz);
-      f.rotation.y = yaw;
-      return f;
-    };
-
-    figureGroup.add(buildSandaledFoot(0.11, 0.04, 0.12));
-    figureGroup.add(buildSandaledFoot(-0.15, -0.02, -0.22));
-
-    // Piernas en contrapposto (pantorrilla torneada y rodilla suavizada)
-    const rightLeg = makeLimb(0.036, 0.056, 0.054, 0.34, ivoryMat);
-    rightLeg.position.set(0.11, 0.02, 0.02);
-    figureGroup.add(rightLeg);
-
-    const leftLeg = makeLimb(0.035, 0.054, 0.052, 0.34, ivoryMat);
-    leftLeg.position.set(-0.14, 0.02, -0.01);
-    leftLeg.rotation.z = -0.07;
-    leftLeg.rotation.x = 0.08;
-    figureGroup.add(leftLeg);
-
-    // Túnica inferior académica drapeada (Lathe acampanado con pliegues y fajín dorado)
-    const skirtProfile = [
-      new THREE.Vector2(0, 0.30),
-      new THREE.Vector2(0.24, 0.30),
-      new THREE.Vector2(0.22, 0.38),
-      new THREE.Vector2(0.19, 0.50),
-      new THREE.Vector2(0.165, 0.62),
-      new THREE.Vector2(0.15, 0.66),
-      new THREE.Vector2(0, 0.66)
-    ];
-    const tunicSkirt = new THREE.Mesh(new THREE.LatheGeometry(skirtProfile, 48), togaMat);
-    tunicSkirt.scale.set(1.12, 1, 0.86);
-    tunicSkirt.castShadow = true;
-    figureGroup.add(tunicSkirt);
-
-    // Pliegues verticales esculpidos en la caída de la túnica
-    for (let i = 0; i < 6; i++) {
-      const a = -0.9 + i * 0.36;
-      const foldCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(Math.sin(a) * 0.17, 0.64, Math.cos(a) * 0.14),
-        new THREE.Vector3(Math.sin(a) * 0.21, 0.48, Math.cos(a) * 0.16),
-        new THREE.Vector3(Math.sin(a) * 0.24, 0.31, Math.cos(a) * 0.18)
-      ]);
-      const fold = new THREE.Mesh(
-        new THREE.TubeGeometry(foldCurve, 16, 0.018, 12, false),
-        togaMat
-      );
-      figureGroup.add(fold);
-    }
-
-    const hemTrim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.235, 0.008, 14, 56),
-      goldMat
-    );
-    hemTrim.rotation.x = Math.PI / 2;
-    hemTrim.scale.set(1.12, 0.86, 1);
-    hemTrim.position.y = 0.305;
-    figureGroup.add(hemTrim);
-
-    const waistBelt = new THREE.Mesh(
-      new THREE.TorusGeometry(0.168, 0.013, 16, 48),
-      goldMat
-    );
-    waistBelt.rotation.x = Math.PI / 2;
-    waistBelt.scale.set(1.12, 0.84, 1);
-    waistBelt.position.y = 0.65;
-    figureGroup.add(waistBelt);
-
-    // Torso anatómico esculpido por Lathe (perfil orgánico pecho-cintura-clavícula)
-    const torsoProfile = [
-      new THREE.Vector2(0, 0.62),
-      new THREE.Vector2(0.155, 0.62),
-      new THREE.Vector2(0.145, 0.72),
-      new THREE.Vector2(0.168, 0.84),
-      new THREE.Vector2(0.188, 0.96),
-      new THREE.Vector2(0.175, 1.03),
-      new THREE.Vector2(0.105, 1.06),
-      new THREE.Vector2(0.062, 1.08),
-      new THREE.Vector2(0, 1.08)
-    ];
-    const torsoMesh = new THREE.Mesh(new THREE.LatheGeometry(torsoProfile, 48), ivoryMat);
-    torsoMesh.scale.set(1.22, 1.0, 0.72);
-    torsoMesh.castShadow = true;
-    figureGroup.add(torsoMesh);
-
-    // Deltoides hombros redondeados + banda/manto diagonal académico con fíbula dorada
-    const shoulderLeft = new THREE.Mesh(new THREE.SphereGeometry(0.072, 24, 24), ivoryMat);
-    shoulderLeft.position.set(-0.22, 0.99, 0.0);
-    figureGroup.add(shoulderLeft);
-
-    const shoulderRight = new THREE.Mesh(new THREE.SphereGeometry(0.070, 24, 24), ivoryMat);
-    shoulderRight.position.set(0.22, 0.98, 0.0);
-    figureGroup.add(shoulderRight);
-
-    const sashCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.20, 1.02, -0.04),
-      new THREE.Vector3(0.18, 0.96, 0.11),
-      new THREE.Vector3(0.02, 0.80, 0.15),
-      new THREE.Vector3(-0.18, 0.65, 0.10),
-      new THREE.Vector3(-0.21, 0.45, 0.04)
-    ]);
-    const togaSash = new THREE.Mesh(
-      new THREE.TubeGeometry(sashCurve, 32, 0.036, 16, false),
-      togaMat
-    );
-    figureGroup.add(togaSash);
-
-    const fibula = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.016, 24), goldMat);
-    fibula.rotation.x = Math.PI / 2.2;
-    fibula.position.set(0.17, 0.98, 0.11);
-    figureGroup.add(fibula);
-
-    // Cuello y Cabeza Clásica Laureada (MIRADA DESPEJADA SIN OBSTRUCCIÓN)
-    const neck = makeLimb(0.068, 0.056, 0.054, 0.12, ivoryMat);
-    neck.position.set(0, 1.06, 0.01);
-    figureGroup.add(neck);
-
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 1.22, 0.02);
-    headGroup.rotation.y = 0.22; // Ligera inclinación noble hacia el códice del estado del arte
-
-    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.092, 32, 28), ivoryMat);
-    cranium.scale.set(0.90, 1.12, 1.00);
-    cranium.castShadow = true;
-    headGroup.add(cranium);
-
-    // Perfil facial suave (sin cajas): puente nasal y arco supraciliar sutiles
-    const noseCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.024, 0.088),
-      new THREE.Vector3(0, -0.014, 0.105)
-    ]);
-    const nose = new THREE.Mesh(new THREE.TubeGeometry(noseCurve, 8, 0.011, 10, false), ivoryMat);
-    headGroup.add(nose);
-
-    const chin = new THREE.Mesh(new THREE.SphereGeometry(0.034, 18, 16), ivoryMat);
-    chin.scale.set(0.88, 0.95, 0.92);
-    chin.position.set(0, -0.072, 0.055);
-    headGroup.add(chin);
-
-    // Corona de Laurel Académica dorada enmarcando la frente
-    const laurelCrown = new THREE.Mesh(
-      new THREE.TorusGeometry(0.095, 0.012, 14, 36),
-      goldMat
-    );
-    laurelCrown.rotation.x = Math.PI / 2.35;
-    laurelCrown.position.set(0, 0.048, -0.005);
-    headGroup.add(laurelCrown);
-
-    // Rulos clásicos posteriores alrededor de la nuca y sienes
-    [
-      [-0.07, 0.06, -0.03], [0.07, 0.06, -0.03], [-0.08, 0.02, -0.05],
-      [0.08, 0.02, -0.05], [0, 0.07, -0.06], [-0.05, -0.02, -0.07],
-      [0.05, -0.02, -0.07], [0, 0.09, -0.01], [-0.04, 0.08, 0.02], [0.04, 0.08, 0.02]
-    ].forEach(([hx, hy, hz]) => {
-      const curl = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 14), warmMarbleMat);
-      curl.position.set(hx, hy, hz);
-      headGroup.add(curl);
+    const oracleFig = engine.createRealDavidFigure({
+      height: 1.38,
+      togaColor: 0x163868,
+      beltColor: 0xdcb54b,
+      marbleColor: 0xf7f4ed,
+      fallbackPose: "open",
+      laurel: true,
+      headRotY: 0.22
     });
-
-    figureGroup.add(headGroup);
-    engine.anim17_head = headGroup;
+    figureGroup.add(oracleFig);
+    engine.anim17_fig = oracleFig;
+    engine.anim17_head = null;
 
     // ────────────────────────────────────────────────────────────────────────
-    // BRAZO IZQUIERDO DEL VISOR (-X): Alza el Báculo del Astrolabio y Gema Geodésica
-    // (Ubicado lateralmente en X = -0.50 para dejar el rostro 100% despejado)
+    // BÁCULO DEL ASTROLABIO Y GEMA GEODÉSICA (-X): A la izquierda del David real
     // ────────────────────────────────────────────────────────────────────────
-    const leftArmCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.22, 0.99, 0.0),
-      new THREE.Vector3(-0.35, 0.98, 0.07),
-      new THREE.Vector3(-0.44, 1.09, 0.12),
-      new THREE.Vector3(-0.47, 1.18, 0.12)
-    ]);
-    const leftArmMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(leftArmCurve, 28, 0.040, 16, false),
-      ivoryMat
-    );
-    leftArmMesh.castShadow = true;
-    figureGroup.add(leftArmMesh);
-
-    const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 18, 18), ivoryMat);
-    leftHand.position.set(-0.47, 1.18, 0.12);
-    figureGroup.add(leftHand);
-
-    // Báculo astronómico de latón apoyado desde el altar hasta la gema geodésica
     const staffShaft = new THREE.Mesh(
       new THREE.CylinderGeometry(0.015, 0.020, 1.24, 24),
       brassMat
@@ -576,24 +377,8 @@ window.Presentation3D_Objects["anim_17"] = {
     figureGroup.add(gemHolder);
 
     // ────────────────────────────────────────────────────────────────────────
-    // BRAZO DERECHO DEL VISOR (+X): Señala el Atril y Códice del Estado del Arte
+    // ATRIL Y CÓDICE DEL ESTADO DEL ARTE (+X): Flanqueando la escultura real
     // ────────────────────────────────────────────────────────────────────────
-    const rightArmCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.22, 0.98, 0.0),
-      new THREE.Vector3(0.32, 0.82, 0.04),
-      new THREE.Vector3(0.37, 0.68, 0.11),
-      new THREE.Vector3(0.41, 0.64, 0.14)
-    ]);
-    const rightArmMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(rightArmCurve, 24, 0.039, 16, false),
-      ivoryMat
-    );
-    rightArmMesh.castShadow = true;
-    figureGroup.add(rightArmMesh);
-
-    const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.040, 16, 16), ivoryMat);
-    rightHand.position.set(0.41, 0.64, 0.14);
-    figureGroup.add(rightHand);
 
     // Atril esbelto torneado por revolución junto a la figura (+X) sosteniendo códice abierto y pergamino
     const lecternPts = [
@@ -668,7 +453,18 @@ window.Presentation3D_Objects["anim_17"] = {
   },
 
   animate(engine, t) {
-    if (engine.anim17_head) {
+    if (engine.anim17_fig) {
+      engine.animateClassicalFigure(engine.anim17_fig, t, {
+        phase: 0.4,
+        speed: 1.35,
+        breathAmp: 0.045,
+        torsoYawAmp: 0.12,
+        headYawAmp: 0.20,
+        headPitchAmp: 0.055,
+        armPitchAmp: 0.10,
+        armRollAmp: 0.08
+      });
+    } else if (engine.anim17_head) {
       engine.anim17_head.rotation.y = 0.22 + Math.sin(t * 0.75) * 0.11;
       engine.anim17_head.rotation.x = Math.sin(t * 1.15) * 0.05;
     }

@@ -763,339 +763,216 @@ window.Presentation3D_Objects["anim_14"] = {
 };
 
 // ──────────────────────────────────────────────────────────────────────────
-// 15. DISPOSITIVO 360° Y POLIGOBERNANZA: Pirámide de 4 Planos + Red Armilar 360°
+// 15. CONCEPTO C — LOS TRES DAVIDS EN DIÁLOGO: Poligobernanza, Estado y Poder Compartido
+//     (Cao y Blutman • Oszlak • Matus) — 3 Davids reales (hy3d-model.glb) con rig GPU
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_15"] = {
   build(engine, g) {
-    engine.createMuseumPlinth(g, 1.78, 0.22, -1.22);
+    // 1. Basamento circular de mármol con dos anillos concéntricos minimalistas
+    engine.createMuseumPlinth(g, 1.56, 0.22, -1.22);
+    const floorY = -1.0385;
 
-    const chassis = engine.createMachinedChassis(1.56, 0.10, 1.24, { color: 0x1e293b });
-    chassis.position.set(0, -0.92, -0.06);
-    g.add(chassis);
-
-    // Atril frontal independiente sobre el borde delantero del plinto (100% despejado)
-    const plaqueCradle = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.14, 0.13, 0.16, 0.015, 3),
-      engine.graniteMat(0x1e293b, 0.54, 0.15)
-    );
-    plaqueCradle.position.set(0, -0.96, 0.94);
-    plaqueCradle.castShadow = true;
-    plaqueCradle.receiveShadow = true;
-    g.add(plaqueCradle);
-
-    const plaqueMaster = engine.createEngravedPlaque(
-      1.18,
-      0.24,
-      "DISPOSITIVO 360° Y POLIGOBERNANZA",
-      "Macro (CS) • Meso (CURZAS) • Micro (10 Nodos) • ADUNC",
-      ["4 MIRADAS FORMATIVAS", "PODER COMPARTIDO (MATUS)", "ANONIMATO (OSZLAK)"],
-      { theme: "dark" }
-    );
-    plaqueMaster.position.set(0, -0.87, 1.00);
-    plaqueMaster.rotation.x = -0.32;
-    g.add(plaqueMaster);
-
-    const poliGroup = new THREE.Group();
-    const ivoryMat = engine.marbleMat(0xf7f5ef, 0.44);
+    const ivoryMat = engine.marbleMat(0xf7f5ef, 0.42);
     const brassMat = engine.brassMat(0xcfa346);
     const goldMat = engine.goldMat(0xe0ba56);
 
-    // Helper para placa frontal nítida en cada escalón de Poligobernanza
-    const makeTierBanner = (w, h, title, subs, accentHex) => {
-      const cw = Math.round(w * 1500);
-      const ch = Math.round(h * 1500);
-      const canvas = document.createElement("canvas");
-      canvas.width = cw;
-      canvas.height = ch;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.fillStyle = accentHex;
-      ctx.fillRect(0, 0, cw, Math.max(8, ch * 0.10));
-      ctx.fillRect(0, ch - Math.max(6, ch * 0.07), cw, Math.max(6, ch * 0.07));
-
-      const fitAndDraw = (txt, maxSize, minSize, weight, fam, color, yFrac) => {
-        let px = maxSize;
-        ctx.font = `${weight} ${px}px ${fam}`;
-        while (px > minSize && ctx.measureText(txt).width > cw * 0.92) {
-          px -= 2;
-          ctx.font = `${weight} ${px}px ${fam}`;
-        }
-        ctx.fillStyle = color;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(txt, cw / 2, ch * yFrac);
-      };
-
-      fitAndDraw(title, Math.round(ch * 0.44), 24, "800", "'Cinzel', Georgia, serif", accentHex, 0.36);
-      fitAndDraw(subs, Math.round(ch * 0.28), 18, "700", "'Inter', sans-serif", "#0f172a", 0.72);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = THREE.ClampToEdgeWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.generateMipmaps = true;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.anisotropy = 8;
-
-      return new THREE.Mesh(
-        new THREE.PlaneGeometry(w, h),
-        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
-      );
-    };
-
-    // 1. Tres Planos Decisionales de Poligobernanza (Cao & Blutman; Aguilar Villanueva)
-    const govTiers = [
-      {
-        w: 1.44, h: 0.16, d: 1.04, y: -0.79, col: 0x1e3a8a, accent: "#1e3a8a",
-        title: "1. NIVEL MACRO • CS Y RECTORADO UNCo",
-        subs: "Estatuto UNCo (Ord. 0988/25) • Carrera Docente"
-      },
-      {
-        w: 1.18, h: 0.16, d: 0.84, y: -0.61, col: 0x0f766e, accent: "#0f766e",
-        title: "2. NIVEL MESO • CD CURZAS Y DPTO.",
-        subs: "Gestión Académica • Capacitación (Art. 76)"
-      },
-      {
-        w: 0.92, h: 0.16, d: 0.64, y: -0.43, col: 0xb45309, accent: "#92400e",
-        title: "3. NIVEL MICRO • 10 NODOS HÍBRIDOS",
-        subs: "Res. 196/22 • Tutoría Territorial Río Negro"
-      }
-    ];
-
-    govTiers.forEach((tier) => {
-      const mat = new THREE.MeshStandardMaterial({
-        color: tier.col,
-        roughness: 0.50,
-        metalness: 0.12,
-        envMapIntensity: 0.80
-      });
-      const body = new THREE.Mesh(engine.getRoundedBoxGeo(tier.w, tier.h, tier.d, 0.014, 3), mat);
-      body.position.set(0, tier.y, -0.10);
-      body.castShadow = true;
-      body.receiveShadow = true;
-      poliGroup.add(body);
-
-      const inlayD = tier.d * 1.02;
-      const inlayH = tier.h * 0.72;
-      const inlay = new THREE.Mesh(
-        engine.getRoundedBoxGeo(tier.w * 0.92, inlayH, inlayD, 0.008, 2),
-        ivoryMat
-      );
-      inlay.position.set(0, tier.y, -0.10);
-      poliGroup.add(inlay);
-
-      const banner = makeTierBanner(tier.w * 0.88, inlayH * 0.90, tier.title, tier.subs, tier.accent);
-      banner.position.set(0, tier.y, -0.10 + inlayD / 2 + 0.004);
-      poliGroup.add(banner);
-    });
-
-    // Anillo Transversal de Concertación Paritaria (ADUNC • Poder Compartido de Matus)
-    const parityRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.86, 0.015, 18, 72),
-      goldMat
-    );
-    parityRing.rotation.x = Math.PI / 2 - 0.12;
-    parityRing.position.set(0, -0.56, -0.10);
-    poliGroup.add(parityRing);
-    engine.anim15_parityRing = parityRing;
-
-    // Estación Paritaria lateral (ADUNC)
-    const aduncPost = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.030, 0.036, 0.42, 20),
-      brassMat
-    );
-    aduncPost.position.set(0.86, -0.58, 0.08);
-    poliGroup.add(aduncPost);
-
-    const aduncOrb = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.058, 1),
-      engine.glassMat(0xeab308, { opacity: 0.94, roughness: 0.06 })
-    );
-    aduncOrb.position.set(0.86, -0.34, 0.08);
-    poliGroup.add(aduncOrb);
-
-    const aduncLabel = engine.createLabelSprite(
-      "4. PARITARIA ADUNC",
-      "Poder Compartido (Matus)",
-      "#92400e",
-      false,
-      { x: 0.62, y: 0.18 }
-    );
-    aduncLabel.position.set(1.06, -0.14, 0.12);
-    poliGroup.add(aduncLabel);
-
-    // 2. Pedestal central elevado y Núcleo Plataforma 360° (Oszlak: PEDCO/SIU anónimo)
-    const stemPts = [
-      new THREE.Vector2(0, -0.35),
-      new THREE.Vector2(0.18, -0.35),
-      new THREE.Vector2(0.075, -0.20),
-      new THREE.Vector2(0.060, 0.02),
-      new THREE.Vector2(0.12, 0.08),
-      new THREE.Vector2(0, 0.08)
-    ];
-    const centerStem = new THREE.Mesh(new THREE.LatheGeometry(stemPts, 40), ivoryMat);
-    centerStem.position.z = -0.10;
-    centerStem.castShadow = true;
-    poliGroup.add(centerStem);
-
-    const corePos = new THREE.Vector3(0, 0.32, -0.10);
-
-    const coreCrystal = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.165, 1),
-      engine.glassMat(0x0284c7, { opacity: 0.88, roughness: 0.06, transmission: 0.65 })
-    );
-    coreCrystal.position.copy(corePos);
-    poliGroup.add(coreCrystal);
-    engine.anim15_core = coreCrystal;
-
-    const innerCoreGold = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.082, 0),
-      goldMat
-    );
-    innerCoreGold.position.copy(corePos);
-    poliGroup.add(innerCoreGold);
-
-    const coreLight = new THREE.PointLight(0x38bdf8, 1.5, 2.2);
-    coreLight.position.copy(corePos);
-    poliGroup.add(coreLight);
-
-    const ring1 = engine.createBrassArmillaryRing(0.26, 0.011);
-    ring1.position.copy(corePos);
-    poliGroup.add(ring1);
-    engine.anim15_ring1 = ring1;
-
-    const ring2 = engine.createBrassArmillaryRing(0.34, 0.009);
-    ring2.position.copy(corePos);
-    ring2.rotation.x = Math.PI / 3;
-    poliGroup.add(ring2);
-    engine.anim15_ring2 = ring2;
-
-    // 3. Cuatro Miradas del Dispositivo 360° en constelación abierta (sin colisiones entre carteles)
-    const actors360 = [
-      {
-        title: "AUTOEVALUACIÓN", sub: "Reflexión Docente",
-        pos: [-0.70, 0.22, 0.34], labelY: 0.48, hex: 0x0284c7, color: "#0369a1"
-      },
-      {
-        title: "COEVALUACIÓN PARES", sub: "O Pares Horizontales",
-        pos: [0.70, 0.22, 0.34], labelY: 0.48, hex: 0x10b981, color: "#047857"
-      },
-      {
-        title: "ESTUDIANTES", sub: "Sede y 10 Nodos",
-        pos: [-0.66, 0.54, -0.44], labelY: 0.82, hex: 0xf59e0b, color: "#b45309"
-      },
-      {
-        title: "DIRECCIÓN DPTO.", sub: "Articulación Art. 76",
-        pos: [0.66, 0.54, -0.44], labelY: 0.82, hex: 0x7c3aed, color: "#6d28d9"
-      }
-    ];
-
-    actors360.forEach((act) => {
-      const pVec = new THREE.Vector3(act.pos[0], act.pos[1], act.pos[2]);
-
-      const beamCurve = new THREE.LineCurve3(corePos, pVec);
-      const beam = new THREE.Mesh(
-        new THREE.TubeGeometry(beamCurve, 12, 0.008, 8, false),
+    [1.18, 0.68].forEach((rad, i) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, i === 0 ? 0.011 : 0.009, 14, 72),
         brassMat
       );
-      poliGroup.add(beam);
-
-      const orb = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.068, 1),
-        engine.glassMat(act.hex, { opacity: 0.92, roughness: 0.08 })
-      );
-      orb.position.copy(pVec);
-      poliGroup.add(orb);
-
-      const orbHalo = engine.createBrassArmillaryRing(0.095, 0.005);
-      orbHalo.position.copy(pVec);
-      orbHalo.rotation.x = Math.PI / 2;
-      poliGroup.add(orbHalo);
-
-      const actLabel = engine.createLabelSprite(
-        act.title,
-        act.sub,
-        act.color,
-        false,
-        { x: 0.62, y: 0.18 }
-      );
-      actLabel.position.set(act.pos[0], act.labelY, act.pos[2]);
-      poliGroup.add(actLabel);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = floorY + 0.008;
+      g.add(ring);
     });
 
-    const labelCore = engine.createLabelSprite(
-      "MODELO 360° Y POLIGOBERNANZA",
-      "4 Miradas • 4 Planos • Estado Plataforma (Oszlak)",
+    // 2. Tres Davids protagonistas grandes en triángulo (1 David = 1 autor)
+    const cast15 = [
+      {
+        id: "cao",
+        label: "Cao y Blutman",
+        color: "#186098",
+        x: -0.84, z: 0.24, rotY: 0.56,
+        scale: 0.88, toga: 0x186098, laurel: false, useRealGLB: true,
+        lblPos: [-0.94, floorY + 0.14, 0.72], lblW: 0.56
+      },
+      {
+        id: "oszlak",
+        label: "Oszlak",
+        color: "#0284c7",
+        x: 0.0, z: -0.44, rotY: 0.0,
+        scale: 0.90, toga: 0x0284c7, laurel: true, useRealGLB: true,
+        lblPos: [0.0, floorY + 0.14, 0.42], lblW: 0.36
+      },
+      {
+        id: "matus",
+        label: "Matus",
+        color: "#7c3aed",
+        x: 0.84, z: 0.24, rotY: -0.56,
+        scale: 0.88, toga: 0x7c3aed, laurel: false, useRealGLB: true,
+        lblPos: [0.94, floorY + 0.14, 0.72], lblW: 0.36
+      }
+    ];
+
+    engine.anim15_figs = [];
+    engine.anim15_artifacts = [];
+    const artifactAnchors = [];
+
+    cast15.forEach((actor, idx) => {
+      const fig = engine.createRealDavidFigure({
+        height: actor.id === "oszlak" ? 1.32 : 1.29,
+        togaColor: actor.toga,
+        beltColor: 0xdcb54b,
+        marbleColor: 0xf7f4ed,
+        laurel: actor.laurel
+      });
+      fig.position.set(actor.x, floorY, actor.z);
+      fig.rotation.y = actor.rotY;
+      g.add(fig);
+      engine.anim15_figs.push({ fig, phase: idx * 1.65, baseRotY: actor.rotY });
+
+      // Posición exacta de la pieza simbólica flotando sobre ambas manos levantadas
+      const forward = new THREE.Vector3(Math.sin(actor.rotY), 0, Math.cos(actor.rotY));
+      const hLift = actor.id === "oszlak" ? 1.34 : 1.31;
+      const artPos = new THREE.Vector3(
+        actor.x + forward.x * 0.21,
+        floorY + hLift,
+        actor.z + forward.z * 0.21
+      );
+      artifactAnchors.push(artPos);
+
+      const artGroup = new THREE.Group();
+      artGroup.position.copy(artPos);
+
+      if (actor.id === "cao") {
+        // Esfera armilar dorada entrelazada (poligobernanza en red)
+        const r1 = engine.createBrassArmillaryRing(0.18, 0.011);
+        const r2 = engine.createBrassArmillaryRing(0.18, 0.011);
+        r2.rotation.x = Math.PI / 2;
+        const r3 = engine.createBrassArmillaryRing(0.15, 0.009);
+        r3.rotation.y = Math.PI / 3;
+        r3.rotation.z = Math.PI / 5;
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 16), goldMat);
+        artGroup.add(r1, r2, r3, core);
+        engine.anim15_armillary = artGroup;
+      } else if (actor.id === "oszlak") {
+        // Cristal octaedro celeste translúcido (capacidades estatales digitales)
+        const crystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.165, 0),
+          engine.glassMat(0x38bdf8, { opacity: 0.88, roughness: 0.06, transmission: 0.65 })
+        );
+        crystal.scale.set(1.05, 0.92, 1.05);
+        const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.072, 0), ivoryMat);
+        artGroup.add(crystal, inner);
+        const glow = new THREE.PointLight(0x38bdf8, 1.15, 2.0);
+        glow.position.set(0, 0, 0.08);
+        artGroup.add(glow);
+        engine.anim15_core = artGroup;
+      } else {
+        // Arco / balanza semicircular abierta de latón (poder compartido)
+        const arc = new THREE.Mesh(
+          new THREE.TorusGeometry(0.16, 0.016, 14, 40, Math.PI),
+          goldMat
+        );
+        arc.rotation.z = Math.PI;
+        const bar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.009, 0.009, 0.36, 12),
+          brassMat
+        );
+        bar.rotation.z = Math.PI / 2;
+        [-0.18, 0.18].forEach((sx) => {
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), goldMat);
+          cap.position.x = sx;
+          artGroup.add(cap);
+        });
+        artGroup.rotation.y = actor.rotY;
+        artGroup.add(arc, bar);
+        engine.anim15_balance = artGroup;
+      }
+
+      g.add(artGroup);
+      engine.anim15_artifacts.push({ grp: artGroup, baseY: artPos.y, phase: idx * 1.4 });
+
+      // Micro-etiqueta minimalista (solo el apellido del autor)
+      const tag = engine.createLabelSprite(actor.label, "", actor.color, false, { x: actor.lblW, y: 0.12 });
+      tag.position.set(actor.lblPos[0], actor.lblPos[1], actor.lblPos[2]);
+      g.add(tag);
+    });
+
+    // 3. Perla luminosa central suspendida y 3 arcos dorados convergentes
+    const apexPos = new THREE.Vector3(0, 1.02, -0.02);
+    const pearl = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 24, 20),
+      new THREE.MeshStandardMaterial({
+        color: 0xfffdf8,
+        emissive: 0xfef3c7,
+        emissiveIntensity: 0.45,
+        roughness: 0.18,
+        metalness: 0.08
+      })
+    );
+    pearl.position.copy(apexPos);
+    g.add(pearl);
+    engine.anim15_pearl = pearl;
+
+    artifactAnchors.forEach((pVec, idx) => {
+      const start = pVec.clone().add(new THREE.Vector3(0, idx === 1 ? 0.17 : 0.18, 0));
+      const ctrl = new THREE.Vector3(
+        THREE.MathUtils.lerp(start.x, apexPos.x, 0.35),
+        apexPos.y + (idx === 1 ? -0.18 : 0.06),
+        THREE.MathUtils.lerp(start.z, apexPos.z, 0.35)
+      );
+      const curve = new THREE.QuadraticBezierCurve3(start, ctrl, apexPos);
+      const arcTube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 24, 0.011, 10, false),
+        goldMat
+      );
+      g.add(arcTube);
+    });
+
+    // 4. Un único título sobrio en la cúspide
+    const titleSprite = engine.createLabelSprite(
+      "POLIGOBERNANZA Y PODER COMPARTIDO",
+      "Cao y Blutman • Oszlak • Matus",
       "#0f2d59",
       true
     );
-    labelCore.position.set(0, 1.32, 0);
-    poliGroup.add(labelCore);
-
-    g.add(poliGroup);
-
-    // ── ELENCO DE DAVIDS EN ESCENA: Los 4 actores de la Poligobernanza en arena compartida ──
-    const cast15 = [
-      {
-        x: -1.04, z: 0.42, scale: 0.44, pose: "dialogue", col: 0x0f2d59, laurel: true,
-        anim: { phase: 0.2, speed: 1.52, breathAmp: 0.052, torsoYawAmp: 0.16, headYawAmp: 0.24, headPitchAmp: 0.085, armPitchAmp: 0.19, armRollAmp: 0.14, armAsym: true }
-      },
-      {
-        x: 1.04, z: 0.42, scale: 0.44, pose: "teaching", col: 0xb45309, laurel: false,
-        anim: { phase: 1.7, speed: 1.58, breathAmp: 0.05, torsoYawAmp: 0.18, headYawAmp: 0.24, headPitchAmp: 0.08, armPitchAmp: 0.20, armRollAmp: 0.15, armAsym: true }
-      },
-      {
-        x: -1.04, z: -0.52, scale: 0.42, pose: "open", col: 0x0f766e, laurel: false,
-        anim: { phase: 3.1, speed: 1.48, breathAmp: 0.055, torsoYawAmp: 0.14, headYawAmp: 0.22, headPitchAmp: 0.085, armPitchAmp: 0.20, armRollAmp: 0.15, armAsym: true }
-      },
-      {
-        x: 1.04, z: -0.52, scale: 0.42, pose: "reaching", col: 0x6d28d9, laurel: false,
-        anim: { phase: 4.5, speed: 1.54, breathAmp: 0.052, torsoYawAmp: 0.13, headYawAmp: 0.20, headPitchBias: -0.05, headPitchAmp: 0.075, armPitchAmp: 0.21, armRollAmp: 0.14, leftArmWeight: 0.36, rightArmWeight: 1.0, armAsym: false }
-      }
-    ];
-    engine.anim15_figs = [];
-    cast15.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
-      );
-      ped.position.set(actor.x, -1.0085, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
-
-      const fig = engine.createClassicalFigure({
-        scale: actor.scale,
-        pose: actor.pose,
-        togaColor: actor.col,
-        laurel: actor.laurel
-      });
-      fig.position.set(actor.x, -0.9785, actor.z);
-      fig.rotation.y = Math.atan2(-actor.x, -0.10 - actor.z);
-      g.add(fig);
-      engine.anim15_figs.push({ fig, anim: actor.anim });
-    });
+    titleSprite.position.set(0, 1.38, 0);
+    g.add(titleSprite);
   },
 
   animate(engine, t) {
+    if (engine.anim15_armillary) {
+      engine.anim15_armillary.rotation.y = t * 0.45;
+      engine.anim15_armillary.rotation.x = Math.sin(t * 0.6) * 0.15;
+    }
     if (engine.anim15_core) {
-      engine.anim15_core.rotation.y = t * 0.45;
+      engine.anim15_core.rotation.y = -t * 0.55;
     }
-    if (engine.anim15_ring1) {
-      engine.anim15_ring1.rotation.x = t * 0.55;
-      engine.anim15_ring1.rotation.y = t * 0.35;
+    if (engine.anim15_balance) {
+      engine.anim15_balance.rotation.z = Math.sin(t * 1.1) * 0.10;
     }
-    if (engine.anim15_ring2) {
-      engine.anim15_ring2.rotation.y = -t * 0.45;
-      engine.anim15_ring2.rotation.z = t * 0.30;
+    if (engine.anim15_artifacts) {
+      engine.anim15_artifacts.forEach(({ grp, baseY, phase }) => {
+        grp.position.y = baseY + Math.sin(t * 1.5 + phase) * 0.018;
+      });
     }
-    if (engine.anim15_parityRing) {
-      engine.anim15_parityRing.rotation.z = t * 0.18;
+    if (engine.anim15_pearl) {
+      engine.anim15_pearl.position.y = 1.02 + Math.sin(t * 1.4) * 0.016;
     }
     if (engine.anim15_figs) {
-      engine.anim15_figs.forEach(({ fig, anim }) => {
-        engine.animateClassicalFigure(fig, t, anim);
+      engine.anim15_figs.forEach(({ fig, phase }) => {
+        engine.animateClassicalFigure(fig, t, {
+          phase,
+          speed: 1.35,
+          breathAmp: 0.048,
+          torsoYawAmp: 0.14,
+          headYawAmp: 0.20,
+          headPitchAmp: 0.06,
+          armPitchAmp: 0.09,
+          armRollAmp: 0.06,
+          armAsym: false
+        });
       });
     }
   }

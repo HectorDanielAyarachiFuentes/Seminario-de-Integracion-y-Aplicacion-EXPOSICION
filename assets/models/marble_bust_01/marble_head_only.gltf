@@ -1,0 +1,139 @@
+{
+  "asset": {
+    "generator": "CURZAS TFG head crop from Poly Haven marble_bust_01 (CC0)",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "marble_head_only"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "marble_head_carrara",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.97,
+          0.96,
+          0.94,
+          1.0
+        ],
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.4
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "marble_head_only",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "marble_bust_01_nor_gl",
+      "uri": "textures/marble_bust_01_nor_gl_1k.jpg"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 6343,
+      "type": "VEC3",
+      "min": [
+        -0.10168749838722305,
+        0.0003714128732681399,
+        -0.13804638693843424
+      ],
+      "max": [
+        0.09551332225657892,
+        0.25068384552001954,
+        0.1263481725116287
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 6343,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 6343,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 34560,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 76116
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 76116,
+      "byteLength": 76116
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 152232,
+      "byteLength": 50744
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 202976,
+      "byteLength": 69120
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 272096,
+      "uri": "marble_head_only.bin"
+    }
+  ]
+}
