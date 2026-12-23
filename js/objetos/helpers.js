@@ -1708,6 +1708,154 @@
     },
 
     /**
+     * Aplica una pose articular fluida y con personalidad propia al rig GPU del David real.
+     * Utiliza un resorte ágil con perfiles por rol (`opts.style`: energetic | heroic | graceful |
+     * methodical | curious | heavy) para conservar energía, contraste y naturalidad sin rigidez ni lentitud.
+     */
+    applyDavidPose(fig, target = {}, opts = {}) {
+      if (!fig) return target;
+      fig.userData = fig.userData || {};
+
+      const keys = [
+        "uBreath", "uTorsoYaw", "uTorsoPitch", "uTorsoRoll",
+        "uHeadYaw", "uHeadPitch",
+        "uLeftArmX", "uLeftArmZ", "uRightArmX", "uRightArmZ"
+      ];
+
+      // Perfiles de movimiento con temperamento distinto (rigidez + relación de amortiguación)
+      const styleProfiles = {
+        energetic:  { mult: 1.42, zeta: 0.80, headBoost: 1.35 }, // Chispa, rebote mínimo expresivo
+        heroic:     { mult: 1.18, zeta: 0.86, headBoost: 1.15 }, // Golpe de pose seguro y firme
+        curious:    { mult: 1.16, zeta: 0.88, headBoost: 1.48 }, // Cabeza inquisitiva lidera el gesto
+        methodical: { mult: 1.28, zeta: 0.98, headBoost: 1.12 }, // Precisión limpia sin rebote
+        graceful:   { mult: 0.90, zeta: 0.95, headBoost: 1.08 }, // Arcos amplios y fluidos
+        heavy:      { mult: 0.62, zeta: 1.00, headBoost: 0.88 }  // Peso real y esfuerzo contenido
+      };
+      const prof = styleProfiles[opts.style] || { mult: 1.08, zeta: 0.90, headBoost: 1.20 };
+      const scale = (opts.speedScale !== undefined ? opts.speedScale : 1.0) * prof.mult;
+
+      const jointK = {
+        uBreath:     6.2 * scale,
+        uTorsoYaw:   8.4 * scale,
+        uTorsoPitch: 8.2 * scale,
+        uTorsoRoll:  7.8 * scale,
+        uHeadYaw:    9.8 * scale * prof.headBoost,
+        uHeadPitch:  9.4 * scale * prof.headBoost,
+        uLeftArmX:   8.6 * scale,
+        uLeftArmZ:   8.8 * scale,
+        uRightArmX:  8.6 * scale,
+        uRightArmZ:  8.8 * scale
+      };
+
+      const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+      let state = fig.userData._poseState;
+      let vel = fig.userData._poseVel;
+      if (!state || !vel || opts.instant) {
+        state = {};
+        vel = {};
+        keys.forEach((k) => {
+          state[k] = target[k] || 0;
+          vel[k] = 0;
+        });
+        fig.userData._poseState = state;
+        fig.userData._poseVel = vel;
+        fig.userData._poseLastMs = nowMs;
+        if (fig.userData._poseSeed === undefined) {
+          fig.userData._poseSeed = ((nowMs * 0.13) % 6.283) + Math.random() * 6.283;
+        }
+      } else {
+        const rawDt = (nowMs - (fig.userData._poseLastMs || nowMs)) / 1000;
+        const dt = rawDt > 0.0005 ? Math.min(0.04, rawDt) : 0.016;
+        fig.userData._poseLastMs = nowMs;
+
+        // Resorte subamortiguado/crítico (rápido, elástico y orgánico — sin efecto cámara lenta)
+        const zeta = prof.zeta;
+        keys.forEach((k) => {
+          const goal = target[k] || 0;
+          const omega = jointK[k];
+          const x = state[k] - goal;
+          const acc = -omega * omega * x - 2 * zeta * omega * vel[k];
+          vel[k] += acc * dt;
+          state[k] += vel[k] * dt;
+        });
+      }
+
+      // Micro-vida única por figura (evita estatuas congeladas entre poses)
+      const sec = nowMs * 0.001 + (fig.userData._poseSeed || 0);
+      const microBreath = Math.sin(sec * 1.9) * 0.009;
+      const microSway = Math.sin(sec * 1.1) * 0.011;
+      const microNod = Math.sin(sec * 1.4 + 1.2) * 0.010;
+
+      const u = fig.userData?._animUniforms;
+      if (u) {
+        u.uBreath.value = state.uBreath + microBreath;
+        u.uTorsoYaw.value = state.uTorsoYaw + microSway;
+        u.uTorsoPitch.value = state.uTorsoPitch;
+        u.uTorsoRoll.value = state.uTorsoRoll + microSway * 0.55;
+        u.uHeadYaw.value = state.uHeadYaw - microSway * 0.6;
+        u.uHeadPitch.value = state.uHeadPitch + microNod;
+        u.uLeftArmX.value = state.uLeftArmX;
+        u.uLeftArmZ.value = state.uLeftArmZ;
+        u.uRightArmX.value = state.uRightArmX;
+        u.uRightArmZ.value = state.uRightArmZ;
+      }
+      if (fig.upperBody) {
+        fig.upperBody.rotation.set(state.uTorsoPitch, state.uTorsoYaw + microSway, state.uTorsoRoll + microSway * 0.55);
+      }
+      if (fig.headGroup) {
+        fig.headGroup.rotation.set(state.uHeadPitch + microNod, state.uHeadYaw - microSway * 0.6, 0);
+      }
+      if (fig.leftArm) {
+        fig.leftArm.rotation.set(state.uLeftArmX, 0, state.uLeftArmZ);
+      }
+      if (fig.rightArm) {
+        fig.rightArm.rotation.set(state.uRightArmX, 0, state.uRightArmZ);
+      }
+      return state;
+    },
+
+    /**
+     * Espejo exacto en JS de la cinemática de palmas de `david_real_rig_v1`
+     * para anclar props reales (pergaminos, tablets, escudos, lupas, libros) a la mano exacta.
+     */
+    evalDavidHandLocal(side, scaleVal, p = {}) {
+      const rot2D = (vx, vy, a) => {
+        const s = Math.sin(a);
+        const c = Math.cos(a);
+        return [c * vx - s * vy, s * vx + c * vy];
+      };
+      const s = (scaleVal * 1.38) / 1.9602;
+      let px = side === "left" ? -0.4671 : 0.4650;
+      let py = side === "left" ? 1.8193 : 1.8168;
+      let pz = side === "left" ? 0.3054 : 0.3002;
+
+      const pivX = side === "left" ? -0.22 : 0.22;
+      const pivY = 1.48;
+      const pivZ = -0.02;
+      let cx = px - pivX;
+      let cy = py - pivY;
+      let cz = pz - pivZ;
+
+      const az = side === "left" ? (p.uLeftArmZ || 0) : (p.uRightArmZ || 0);
+      const ax = side === "left" ? (p.uLeftArmX || 0) : (p.uRightArmX || 0);
+      [cx, cy] = rot2D(cx, cy, az);
+      [cy, cz] = rot2D(cy, cz, ax);
+      px = cx + pivX;
+      py = cy + pivY;
+      pz = cz + pivZ;
+
+      py += (p.uBreath || 0) * 0.10 * THREE.MathUtils.smoothstep(py, 0.90, 1.55);
+
+      let tx = px;
+      let ty = py - 1.08;
+      let tz = pz;
+      [tx, ty] = rot2D(tx, ty, p.uTorsoRoll || 0);
+      [ty, tz] = rot2D(ty, tz, p.uTorsoPitch || 0);
+      [tx, tz] = rot2D(tx, tz, p.uTorsoYaw || 0);
+      return new THREE.Vector3(tx * s, (ty + 1.08) * s, tz * s);
+    },
+
+    /**
      * Lupa clásica de latón y cristal (prop para Davids bibliotecarios / investigadores)
      */
     createMagnifyingGlass(scale = 1.0) {

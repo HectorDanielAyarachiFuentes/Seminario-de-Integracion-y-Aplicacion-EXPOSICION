@@ -464,17 +464,37 @@ window.Presentation3D_Objects["anim_06"] = {
 
   animate(engine, t) {
     if (engine.anim06_almaFig) {
-      engine.animateClassicalFigure(engine.anim06_almaFig, t, {
-        speed: 1.65,
-        breathAmp: 0.055,
-        torsoYawAmp: 0.24,
-        torsoRollAmp: 0.045,
-        headYawAmp: 0.28,
-        headPitchAmp: 0.08,
-        armPitchAmp: 0.24,
-        armRollAmp: 0.18,
-        armAsym: true
-      });
+      // Alma Mater en Viedma: gira hacia el nodo activo de Río Negro y le envía la señal territorial
+      const activeIdx0 = engine.sedes06 && engine.sedes06.length > 0
+        ? Math.floor(t / 3.0) % engine.sedes06.length
+        : 0;
+      const viedma = engine.sedes06?.[0];
+      const activeNode = engine.sedes06?.[activeIdx0];
+      let targetYaw = -0.55;
+      if (viedma && activeNode && !activeNode.isCentral) {
+        targetYaw = Math.atan2(activeNode.x - viedma.x, activeNode.z - viedma.z);
+      } else {
+        targetYaw = Math.sin(t * 0.7) * 0.5;
+      }
+      // Interpolación suave hacia el nodo activo
+      const prevYaw = engine.anim06_almaFig.rotation.y;
+      let deltaYaw = ((targetYaw - prevYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      engine.anim06_almaFig.rotation.y = prevYaw + deltaYaw * 0.08;
+
+      const sendPulse = Math.sin(t * 2.2);
+      engine.applyDavidPose(engine.anim06_almaFig, {
+        uBreath: 0.035 + Math.abs(sendPulse) * 0.025,
+        uTorsoPitch: 0.10 + sendPulse * 0.06, // Se inclina señalando el territorio
+        uTorsoYaw: Math.sin(t * 1.1) * 0.10,
+        uTorsoRoll: Math.sin(t * 1.1) * 0.03,
+        uHeadPitch: 0.04 + sendPulse * 0.06,
+        uHeadYaw: Math.sin(t * 1.6) * 0.12,
+        // Mano derecha baja señalando hacia la red; izquierda firme junto al pecho
+        uRightArmX: 0.84 + sendPulse * 0.18,
+        uRightArmZ: 0.12,
+        uLeftArmX: 1.05,
+        uLeftArmZ: -0.34
+      }, { style: "heroic" });
     }
     if (engine.sedes06 && engine.sedes06.length > 0) {
       const cycleDuration = 3.0;
@@ -851,51 +871,87 @@ window.Presentation3D_Objects["anim_07"] = {
       engine.anim07_centralRing.rotation.z = t * 0.35;
     }
     if (engine.anim07_prof) {
-      engine.anim07_prof.rotation.y = 0;
-      engine.animateClassicalFigure(engine.anim07_prof, t, {
-        speed: 1.65,
-        breathAmp: 0.045,
-        torsoPitchBias: 0.01,
-        torsoYawAmp: 0.24,
-        torsoRollAmp: 0.04,
-        headYawAmp: 0.28,
-        headPitchBias: -0.02,
-        headPitchAmp: 0.08,
-        armPitchAmp: 0.22,
-        armRollAmp: 0.17,
-        armAsym: true
-      });
+      // Director central: brazos a altura natural de pecho/escritorio (nunca pegados arriba), conduciendo la red
+      const sweep = Math.sin(t * 0.78);
+      const talk = Math.sin(t * 2.5);
+      const targetYaw = sweep * 0.90;
+      engine.anim07_prof.rotation.y += (targetYaw - engine.anim07_prof.rotation.y) * 0.08;
+      engine.applyDavidPose(engine.anim07_prof, {
+        uBreath: 0.042 + (talk * 0.5 + 0.5) * 0.022,
+        uTorsoPitch: 0.08 + talk * 0.07,
+        uTorsoYaw: sweep * 0.22,
+        uTorsoRoll: talk * 0.04,
+        uHeadPitch: -0.02 + Math.sin(t * 2.0) * 0.08,
+        uHeadYaw: sweep * 0.28,
+        // Mano derecha gesticula a nivel del pecho (0.95–1.30); izquierda descansa firme cerca del escritorio (1.42–1.62)
+        uRightArmX: 1.02 + Math.sin(t * 2.4) * 0.22,
+        uRightArmZ: 0.20 + sweep * 0.14,
+        uLeftArmX: 1.48 + Math.cos(t * 1.9) * 0.14,
+        uLeftArmZ: -0.26
+      }, { style: "heroic" });
     }
     if (engine.anim07_presenciales) {
+      // Dos departamentos internos: cada uno con postura natural propia (brazos entre cintura y pecho)
+      const phase = (t / 2.8) % 3;
       engine.anim07_presenciales.forEach((stFig, idx) => {
-        engine.animateClassicalFigure(stFig, t, {
-          phase: idx * 2.15 + 0.7,
-          speed: 1.48,
-          breathAmp: 0.05,
-          torsoYawAmp: 0.12,
-          torsoRollAmp: 0.038,
-          headYawAmp: 0.20,
-          headPitchBias: -0.03,
-          headPitchAmp: 0.095,
-          leftArmPitchBias: -0.08,
-          rightArmPitchBias: -0.08,
-          armPitchAmp: 0.17,
-          armRollAmp: 0.12,
-          armAsym: true
-        });
+        const side = idx === 0 ? -1 : 1;
+        const beat = Math.sin(t * (2.6 + idx * 0.45) + idx * 1.9);
+        const cross = Math.sin(t * 1.8 + idx * 1.2);
+        let tYaw = 0, tPitch = 0.08, hPitch = 0.0, lX = 1.52, rX = 1.18, lZ = -0.26, rZ = 0.20;
+        let style = idx === 0 ? "energetic" : "curious";
+
+        if (phase < 1.0) {
+          // Retroalimentación hacia el director central: uno apoya el codo y señala con la otra a nivel pecho
+          tYaw = -side * 0.18 + cross * 0.10;
+          tPitch = -0.04 + beat * 0.07;
+          hPitch = -0.18 + beat * 0.05;
+          rX = idx === 0 ? (0.96 + beat * 0.20) : (1.28 + beat * 0.12);
+          lX = idx === 0 ? 1.62 : (1.02 - beat * 0.18);
+        } else if (phase < 2.0) {
+          // Dialogan entre sí a través del escritorio central
+          tYaw = -side * 0.50 + cross * 0.12;
+          tPitch = 0.12 + beat * 0.06;
+          hPitch = 0.04 + beat * 0.05;
+          rX = 1.08 + beat * 0.20;
+          lX = 1.54 - beat * 0.16;
+          style = "curious";
+        } else {
+          // Transmiten bajada / revisan apuntes del sector de los 10 nodos
+          tYaw = side * 0.40 + cross * 0.14;
+          tPitch = 0.14 + beat * 0.05;
+          hPitch = 0.06;
+          rX = 1.22 + beat * 0.18;
+          lX = 1.46;
+          style = "methodical";
+        }
+
+        engine.applyDavidPose(stFig, {
+          uBreath: 0.038,
+          uTorsoPitch: tPitch,
+          uTorsoYaw: tYaw,
+          uTorsoRoll: beat * 0.04,
+          uHeadPitch: hPitch,
+          uHeadYaw: tYaw * 0.65,
+          uLeftArmX: lX,
+          uLeftArmZ: lZ,
+          uRightArmX: rX,
+          uRightArmZ: rZ
+        }, { style });
       });
     }
     if (engine.anim07_lasers) {
+      // Flujo bidireccional real: pares bajan del director a los nodos, impares suben como retroalimentación
       engine.anim07_lasers.forEach((item, i) => {
-        const prog = (t * 0.55 + i * 0.1) % 1.0;
+        const raw = (t * 0.62 + i * 0.12) % 1.0;
+        const prog = i % 2 === 0 ? raw : 1.0 - raw;
         if (item.curve && item.pulse) {
           item.pulse.position.copy(item.curve.getPoint(prog));
         }
       });
     }
     if (engine.nodos07 && engine.nodos07.length > 0) {
-      const slotProg = (t / 2.6) % 1.0;
-      const activeIdx = Math.floor(t / 2.6) % engine.nodos07.length;
+      const slotProg = (t / 2.2) % 1.0;
+      const activeIdx = Math.floor(t / 2.2) % engine.nodos07.length;
       if (activeIdx !== engine.activeNodeIndex07) {
         engine.activeNodeIndex07 = activeIdx;
         if (window.updateNodeHUD) {
@@ -903,29 +959,109 @@ window.Presentation3D_Objects["anim_07"] = {
         }
       }
       if (engine.anim07_termBeacons) {
+        const swap = Math.floor(t / 2.8) % 2;
         engine.anim07_termBeacons.forEach((beacon, idx) => {
-          const activeWeight = idx === activeIdx ? Math.sin(slotProg * Math.PI) : 0;
+          const ringDist = Math.min(
+            Math.abs(idx - activeIdx),
+            engine.nodos07.length - Math.abs(idx - activeIdx)
+          );
+          const feedUp = ringDist <= 1 ? (ringDist === 0 ? 1.0 : 0.55) * Math.sin(slotProg * Math.PI) : 0;
+          const pairDir = idx % 2 === 0 ? 1 : -1;
+          const chat = Math.sin(t * (2.1 + (idx % 4) * 0.38) + idx * 0.95);
+          const slow = Math.sin(t * (0.95 + (idx % 3) * 0.22) + idx * 1.4);
+          const archetype = idx % 5; // 5 roles humanos distintos para que NO se vean iguales ni con brazos arriba
+
           if (beacon.fig) {
-            engine.animateClassicalFigure(beacon.fig, t, {
-              phase: idx * 0.63,
-              speed: 1.55,
-              breathAmp: 0.065,
-              torsoPitchBias: -0.08 * activeWeight,
-              torsoYawAmp: 0.15,
-              torsoRollAmp: 0.048,
-              headYawAmp: 0.22,
-              headPitchBias: -0.22 * activeWeight,
-              headPitchAmp: 0.085,
-              armPitchAmp: 0.24,
-              armRollAmp: 0.18,
-              armAsym: true,
-              rightArmPitchBias: -0.58 * activeWeight,
-              rightArmRollBias: 0.52 * activeWeight
-            });
+            if (idx === activeIdx && feedUp >= 0.38) {
+              // Solo el nodo que pide la palabra alza UNA mano cortésmente; la otra descansa abajo
+              engine.applyDavidPose(beacon.fig, {
+                uBreath: 0.042,
+                uTorsoPitch: -0.04 + chat * 0.04,
+                uTorsoYaw: slow * 0.14,
+                uTorsoRoll: chat * 0.035,
+                uHeadPitch: -0.22,
+                uHeadYaw: slow * 0.16,
+                uLeftArmX: 1.62,
+                uLeftArmZ: 0.24,
+                uRightArmX: 0.62 + chat * 0.10,
+                uRightArmZ: 0.10
+              }, { style: "energetic" });
+            } else if (archetype === 0) {
+              // Analista / Anotador: brazos bajos escribiendo y alzando la vista hacia el director
+              engine.applyDavidPose(beacon.fig, {
+                uBreath: 0.034,
+                uTorsoPitch: 0.16 + slow * 0.04,
+                uTorsoYaw: slow * 0.18,
+                uTorsoRoll: 0.02,
+                uHeadPitch: 0.22 - Math.max(0, slow) * 0.30,
+                uHeadYaw: slow * 0.20,
+                uLeftArmX: 1.38,
+                uLeftArmZ: -0.28,
+                uRightArmX: 1.32 + chat * 0.08,
+                uRightArmZ: 0.24 + Math.cos(t * 2.8 + idx) * 0.06
+              }, { style: "methodical" });
+            } else if (archetype === 1) {
+              // Vocero: brazo izquierdo relajado en cadera, derecho gesticula a altura del pecho hacia el vecino
+              engine.applyDavidPose(beacon.fig, {
+                uBreath: 0.038,
+                uTorsoPitch: 0.10 + chat * 0.05,
+                uTorsoYaw: pairDir * 0.44 + slow * 0.16,
+                uTorsoRoll: pairDir * 0.04,
+                uHeadPitch: 0.02 + chat * 0.07,
+                uHeadYaw: pairDir * 0.42,
+                uLeftArmX: 1.72,
+                uLeftArmZ: 0.26,
+                uRightArmX: 1.04 + chat * 0.22,
+                uRightArmZ: 0.18
+              }, { style: "energetic" });
+            } else if (archetype === 2) {
+              // Reflexivo: mano al mentón pensando, otra abajo descansando al costado
+              engine.applyDavidPose(beacon.fig, {
+                uBreath: 0.036,
+                uTorsoPitch: 0.06,
+                uTorsoYaw: slow * 0.24,
+                uTorsoRoll: 0.05 * slow,
+                uHeadPitch: 0.08 + slow * 0.12,
+                uHeadYaw: slow * 0.28,
+                uLeftArmX: 1.28,
+                uLeftArmZ: -0.44,
+                uRightArmX: 1.76,
+                uRightArmZ: -0.26
+              }, { style: "curious" });
+            } else if (archetype === 3) {
+              // Dialogante: ambas manos bajas al frente explicando y asintiendo hacia su par
+              const dir = ((Math.floor(idx / 2) + swap) % 2 === 0) ? pairDir : -pairDir;
+              engine.applyDavidPose(beacon.fig, {
+                uBreath: 0.036,
+                uTorsoPitch: 0.12 + chat * 0.04,
+                uTorsoYaw: dir * 0.36 + chat * 0.12,
+                uTorsoRoll: chat * 0.035,
+                uHeadPitch: 0.04 + chat * 0.06,
+                uHeadYaw: dir * 0.34,
+                uLeftArmX: 1.22 + chat * 0.14,
+                uLeftArmZ: -0.28,
+                uRightArmX: 1.26 - chat * 0.14,
+                uRightArmZ: 0.26
+              }, { style: "graceful" });
+            } else {
+              // Escucha activo: brazos relajados abajo al costado, cuerpo erguido girando hacia el intercambio
+              engine.applyDavidPose(beacon.fig, {
+                uBreath: 0.035,
+                uTorsoPitch: -0.02 + slow * 0.04,
+                uTorsoYaw: slow * 0.38,
+                uTorsoRoll: slow * 0.03,
+                uHeadPitch: -0.08 + chat * 0.08,
+                uHeadYaw: slow * 0.42,
+                uLeftArmX: 1.78 + slow * 0.06,
+                uLeftArmZ: 0.26,
+                uRightArmX: 1.74 - slow * 0.06,
+                uRightArmZ: -0.26
+              }, { style: "heroic" });
+            }
           }
           if (beacon.mesh) {
-            beacon.mesh.scale.setScalar(1 + 0.42 * activeWeight);
-            beacon.mesh.position.y = 0.40 + 0.032 * activeWeight;
+            beacon.mesh.scale.setScalar(1 + 0.48 * feedUp);
+            beacon.mesh.position.y = 0.40 + 0.036 * feedUp;
           }
         });
       }
@@ -1340,51 +1476,62 @@ window.Presentation3D_Objects["anim_09"] = {
 
   animate(engine, t) {
     if (engine.anim09_heavy) {
-      engine.anim09_heavy.position.y = 1.21 + Math.sin(t * 1.65) * 0.022;
+      engine.anim09_heavy.position.y = 1.19 + Math.sin(t * 1.8) * 0.034;
+      engine.anim09_heavy.rotation.z = Math.sin(t * 0.9) * 0.035;
     }
     if (engine.anim09_burdenFig) {
-      engine.animateClassicalFigure(engine.anim09_burdenFig, t, {
-        speed: 1.65,
-        breathAmp: 0.055,
-        torsoYawAmp: 0.06,
-        torsoRollAmp: 0.028,
-        headYawAmp: 0.14,
-        headPitchAmp: 0.065,
-        armPitchAmp: 0.075,
-        armRollAmp: 0.04,
-        armAsym: false
-      });
+      // Docente bajo carga normativa: respiración pesada, torso encorvado, brazos firmes arriba sosteniendo la losa
+      const strain = Math.sin(t * 1.8) * 0.5 + 0.5;
+      engine.applyDavidPose(engine.anim09_burdenFig, {
+        uBreath: 0.06 + strain * 0.06,
+        uTorsoPitch: 0.14 + (1 - strain) * 0.08,
+        uTorsoYaw: Math.sin(t * 0.9) * 0.06,
+        uTorsoRoll: Math.sin(t * 0.9) * 0.04,
+        uHeadPitch: 0.16 + (1 - strain) * 0.08, // Cabeza gacha bajo el peso
+        uHeadYaw: Math.sin(t * 1.45) * 0.22, // Mira con cautela a ambos lados
+        uLeftArmX: 0.04 + (1 - strain) * 0.08,
+        uLeftArmZ: -0.08,
+        uRightArmX: 0.04 + (1 - strain) * 0.08,
+        uRightArmZ: 0.08
+      }, { style: "heavy" });
     }
     if (engine.anim09_openFig) {
-      engine.animateClassicalFigure(engine.anim09_openFig, t, {
-        phase: 0.4,
-        speed: 1.45,
-        breathAmp: 0.048,
-        torsoYawAmp: 0.22,
-        torsoRollAmp: 0.042,
-        headYawAmp: 0.26,
-        headPitchAmp: 0.075,
-        armPitchAmp: 0.19,
-        armRollAmp: 0.15,
-        armAsym: false
-      });
+      // Docente libre en 360°: erguido, gira hablando cálidamente con Pares, Estudiantes y Dirección
+      const speakerSlot = (t / 2.5) % 3;
+      const peerYaw = speakerSlot < 1 ? -0.45 : (speakerSlot < 2 ? 0.45 : 0.0);
+      engine.anim09_openFig.rotation.y += (peerYaw - engine.anim09_openFig.rotation.y) * 0.06;
+      const openWave = Math.sin(t * 2.1);
+      engine.applyDavidPose(engine.anim09_openFig, {
+        uBreath: 0.04,
+        uTorsoPitch: -0.06 + openWave * 0.04,
+        uTorsoYaw: openWave * 0.12,
+        uTorsoRoll: openWave * 0.03,
+        uHeadPitch: -0.08,
+        uHeadYaw: openWave * 0.18,
+        uLeftArmX: 0.48 + openWave * 0.18,
+        uLeftArmZ: -0.22,
+        uRightArmX: 0.48 - openWave * 0.18,
+        uRightArmZ: 0.22
+      }, { style: "heroic" });
     }
     if (engine.anim09_companions) {
+      // Diálogo colegiado por turnos: uno expone inclinándose adelante mientras los otros dos escuchan y asienten
+      const activePeer = Math.floor(t / 2.5) % 3;
       engine.anim09_companions.forEach((peer, idx) => {
-        engine.animateClassicalFigure(peer, t, {
-          phase: idx * 2.05 + 0.5,
-          speed: 1.62,
-          breathAmp: 0.052,
-          torsoYawAmp: 0.14,
-          torsoRollAmp: 0.038,
-          headYawAmp: 0.22,
-          headPitchAmp: 0.09,
-          leftArmPitchBias: -0.08,
-          rightArmPitchBias: -0.08,
-          armPitchAmp: 0.19,
-          armRollAmp: 0.13,
-          armAsym: true
-        });
+        const isSpeaking = idx === activePeer ? 1 : 0;
+        const g = Math.sin(t * 2.0 + idx * 1.4);
+        engine.applyDavidPose(peer, {
+          uBreath: 0.035 + isSpeaking * 0.022,
+          uTorsoPitch: 0.14 * isSpeaking + 0.02 * (1 - isSpeaking),
+          uTorsoYaw: g * 0.13 * isSpeaking,
+          uTorsoRoll: g * 0.028 * isSpeaking,
+          uHeadPitch: isSpeaking ? (-0.05 + g * 0.07) : (0.04 + Math.sin(t * 1.5 + idx) * 0.06),
+          uHeadYaw: g * 0.13,
+          uLeftArmX: isSpeaking ? (0.72 + g * 0.16) : 1.04,
+          uLeftArmZ: isSpeaking ? -0.24 : -0.32,
+          uRightArmX: isSpeaking ? (0.68 - g * 0.18) : 1.04,
+          uRightArmZ: isSpeaking ? 0.24 : 0.32
+        }, { style: isSpeaking ? "energetic" : "curious" });
       });
     }
     if (engine.anim09_rings) {
@@ -1437,6 +1584,55 @@ window.Presentation3D_Objects["anim_10"] = {
     orbGroup.add(new THREE.PointLight(0xffd700, 1.4, 2.2));
     pentGroup.add(orbGroup);
     engine.anim10_orb = orbGroup;
+
+    // Incógnitas flotantes estilo marfil/oro orbitando alrededor de la cabeza del investigador
+    const makeIncognitaBadge = (sym, accentHex, size = 0.16) => {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fdfcf9";
+      ctx.beginPath();
+      ctx.arc(64, 64, 52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 9;
+      ctx.stroke();
+      ctx.strokeStyle = "#e2b84a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(64, 64, 44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = accentHex;
+      ctx.font = sym.length > 1 ? "900 50px 'Inter', Georgia, sans-serif" : "900 66px 'Inter', Georgia, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sym, 64, 68);
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false })
+      );
+      sp.scale.set(size, size, 1);
+      return sp;
+    };
+
+    const incSpecs = [
+      { sym: "?",  col: "#164487", r: 0.42, y: 0.48, size: 0.17 },
+      { sym: "¿?", col: "#b4690e", r: 0.46, y: 0.34, size: 0.15 },
+      { sym: "?",  col: "#0d6e66", r: 0.40, y: 0.56, size: 0.14 },
+      { sym: "…",  col: "#5311c4", r: 0.44, y: 0.40, size: 0.14 },
+      { sym: "¿",  col: "#9f1d35", r: 0.43, y: 0.50, size: 0.15 }
+    ];
+    engine.anim10_incognitas = [];
+    incSpecs.forEach((spec, idx) => {
+      const sp = makeIncognitaBadge(spec.sym, spec.col, spec.size);
+      const ang = (idx / incSpecs.length) * Math.PI * 2;
+      sp.position.set(Math.cos(ang) * spec.r, spec.y, 0.16 + Math.sin(ang) * spec.r * 0.65);
+      pentGroup.add(sp);
+      engine.anim10_incognitas.push({ sprite: sp, baseAngle: ang, r: spec.r, baseY: spec.y, size: spec.size, idx });
+    });
 
     // Etiqueta maestra de la Pregunta Central
     const lblPregunta = engine.createLabelSprite(
@@ -1573,19 +1769,91 @@ window.Presentation3D_Objects["anim_10"] = {
     if (engine.anim10_group) {
       engine.anim10_group.rotation.y = Math.sin(t * 0.35) * 0.12;
     }
+    const activeDim10 = Math.floor(t / 2.2) % 5;
+    const dimAngles10 = [-0.62, -0.34, 0.0, 0.34, 0.62];
     if (engine.anim10_thinker) {
-      engine.animateClassicalFigure(engine.anim10_thinker, t, {
-        speed: 1.50,
-        breathAmp: 0.045,
-        torsoYawAmp: 0.14,
-        torsoRollAmp: 0.032,
-        headYawAmp: 0.24,
-        headPitchAmp: 0.07,
-        armPitchAmp: 0.18,
-        armRollAmp: 0.11,
-        leftArmWeight: 0.32,
-        rightArmWeight: 1.0,
-        armAsym: true
+      // Rutina de dudas e incógnitas: 1) pensativo al mentón, 2) encoge hombros "¿cómo?", 3) mira el orbe, 4) recorre columnas
+      const targetYaw = dimAngles10[activeDim10];
+      engine.anim10_thinker.rotation.y += (targetYaw - engine.anim10_thinker.rotation.y) * 0.08;
+
+      const beat = (t / 2.2) % 4;
+      const sway = Math.sin(t * 1.9);
+      let pose;
+      let style = "curious";
+      if (beat < 1.0) {
+        // Mano izquierda pensativa al mentón inclinando cabeza dudando
+        pose = {
+          uBreath: 0.038,
+          uTorsoPitch: 0.10,
+          uTorsoYaw: sway * 0.14,
+          uTorsoRoll: 0.07 + sway * 0.03,
+          uHeadPitch: 0.14 + Math.sin(t * 2.2) * 0.06,
+          uHeadYaw: -0.22 + sway * 0.14,
+          uLeftArmX: 1.28,
+          uLeftArmZ: -0.46,
+          uRightArmX: 0.92 + sway * 0.12,
+          uRightArmZ: 0.24
+        };
+      } else if (beat < 2.0) {
+        // Abre ambas manos como preguntándose "¿y si…? ¿será viable?"
+        style = "energetic";
+        pose = {
+          uBreath: 0.045,
+          uTorsoPitch: -0.02 + Math.sin(t * 2.6) * 0.06,
+          uTorsoYaw: sway * 0.22,
+          uTorsoRoll: sway * 0.06,
+          uHeadPitch: -0.06 + Math.sin(t * 3.0) * 0.08,
+          uHeadYaw: sway * 0.28,
+          uLeftArmX: 0.72 + Math.sin(t * 2.8) * 0.18,
+          uLeftArmZ: -0.26,
+          uRightArmX: 0.72 - Math.sin(t * 2.8) * 0.18,
+          uRightArmZ: 0.26
+        };
+      } else if (beat < 3.0) {
+        // Alza la vista y la mano derecha hacia el orbe buscando la respuesta
+        style = "heroic";
+        pose = {
+          uBreath: 0.046,
+          uTorsoPitch: -0.10,
+          uTorsoYaw: 0.10 + sway * 0.08,
+          uTorsoRoll: -0.03,
+          uHeadPitch: -0.26,
+          uHeadYaw: 0.16,
+          uLeftArmX: 1.18,
+          uLeftArmZ: -0.40,
+          uRightArmX: 0.12 + Math.sin(t * 2.2) * 0.10,
+          uRightArmZ: 0.10
+        };
+      } else {
+        // Vuelve a dudar ladeando cabeza hacia el otro lado y comparando columnas
+        pose = {
+          uBreath: 0.038,
+          uTorsoPitch: 0.12,
+          uTorsoYaw: -0.14 + sway * 0.12,
+          uTorsoRoll: -0.07 + sway * 0.03,
+          uHeadPitch: 0.08 + Math.sin(t * 2.5) * 0.08,
+          uHeadYaw: 0.28 + sway * 0.16,
+          uLeftArmX: 0.88,
+          uLeftArmZ: -0.22,
+          uRightArmX: 1.26,
+          uRightArmZ: 0.44
+        };
+      }
+      engine.applyDavidPose(engine.anim10_thinker, pose, { style });
+    }
+    if (engine.anim10_incognitas) {
+      // Órbita viva de dudas alrededor del investigador; la incógnita ligada a la dimensión activa crece
+      engine.anim10_incognitas.forEach(({ sprite, baseAngle, r, baseY, size, idx }) => {
+        const ang = baseAngle + t * 0.55;
+        const bob = Math.sin(t * 2.4 + idx * 1.3) * 0.048;
+        const isActive = idx === activeDim10 ? 1 : 0;
+        const pulse = 1.0 + isActive * 0.34 + Math.sin(t * 3.8 + idx) * 0.08;
+        sprite.position.set(
+          Math.cos(ang) * r,
+          baseY + bob + isActive * 0.055,
+          0.16 + Math.sin(ang) * r * 0.65
+        );
+        sprite.scale.set(size * pulse, size * pulse, 1);
       });
     }
     if (engine.anim10_orb) {
@@ -1595,6 +1863,8 @@ window.Presentation3D_Objects["anim_10"] = {
     if (engine.anim10_arms) {
       engine.anim10_arms.forEach((emblem, idx) => {
         emblem.rotation.y = t * 0.9 + idx * 0.8;
+        const sc = idx === activeDim10 ? 1.18 + Math.sin(t * 4.5) * 0.08 : 1.0;
+        emblem.scale.setScalar(sc);
       });
     }
   }

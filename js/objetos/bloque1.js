@@ -748,14 +748,161 @@ window.Presentation3D_Objects["anim_03"] = {
     foundationGroup.add(baseBridge);
 
     const items = [
-      { x: -0.92, z: 0.06, h: 0.70, title: "1. EL PROBLEMA", sub: "Ámbito y Objetivos", meta: "EJE 1 • F3–F7", labelOffY: 0.36 },
-      { x: 0.00, z: -0.06, h: 0.92, title: "2. ESTADO DE LA CUESTIÓN", sub: "y Marco Teórico", meta: "EJE 2 • F8–F11", labelOffY: 0.56 },
-      { x: 0.92, z: 0.06, h: 1.12, title: "3. METODOLOGÍA", sub: "CUAL→cuan y Ética", meta: "EJE 3 • F12–F15", labelOffY: 0.52 }
+      { x: -0.92, z: 0.06, h: 0.70, title: "1. EL PROBLEMA", sub: "Ámbito y Objetivos", meta: "EJE 1 • F3–F7", labelOffY: 0.68 },
+      { x: 0.00, z: -0.06, h: 0.92, title: "2. ESTADO DE LA CUESTIÓN", sub: "y Marco Teórico", meta: "EJE 2 • F8–F11", labelOffY: 0.74 },
+      { x: 0.92, z: 0.06, h: 1.12, title: "3. METODOLOGÍA", sub: "CUAL→cuan y Ética", meta: "EJE 3 • F12–F15", labelOffY: 0.80 }
     ];
+
+    // Helper para mini insignias expresivas ("!", "?", estrellas de flex) en estilo marfil/oro
+    const makeBadgeSprite = (symbol, accentHex, size = 0.095) => {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fdfcf9";
+      ctx.beginPath();
+      ctx.arc(64, 64, 54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.strokeStyle = "#e2b84a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(64, 64, 46, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = accentHex;
+      ctx.font = "900 66px 'Inter', Georgia, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(symbol, 64, 68);
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false })
+      );
+      sp.scale.set(size, size, 1);
+      return sp;
+    };
+
+    // Helper para superficie reflectante del espejo con silueta del David haciendo fuerza
+    const makeMirrorTex = () => {
+      const cw = 256;
+      const ch = 384;
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, cw, ch);
+      grad.addColorStop(0, "#e0f2fe");
+      grad.addColorStop(0.42, "#bae6fd");
+      grad.addColorStop(0.7, "#e8f4fc");
+      grad.addColorStop(1, "#93c5fd");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Destellos diagonales de cristal
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+      ctx.beginPath();
+      ctx.moveTo(28, 0);
+      ctx.lineTo(84, 0);
+      ctx.lineTo(0, 148);
+      ctx.lineTo(0, 96);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(148, 0);
+      ctx.lineTo(176, 0);
+      ctx.lineTo(0, 272);
+      ctx.lineTo(0, 234);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Reflejo estilizado del David haciendo doble bíceps en el espejo
+      ctx.save();
+      ctx.translate(cw / 2, ch * 0.57);
+      ctx.globalAlpha = 0.80;
+
+      // Piernas marfil
+      ctx.fillStyle = "#f6f2ea";
+      ctx.fillRect(-26, 48, 20, 74);
+      ctx.fillRect(6, 48, 20, 74);
+
+      // Brazos en pose doble bíceps (elevados y flexionados hacia adentro)
+      ctx.strokeStyle = "#f6f2ea";
+      ctx.lineWidth = 22;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-36, -34);
+      ctx.lineTo(-82, -26);
+      ctx.lineTo(-76, -86);
+      ctx.moveTo(36, -34);
+      ctx.lineTo(82, -26);
+      ctx.lineTo(76, -86);
+      ctx.stroke();
+
+      // Túnica jade esmeralda
+      ctx.fillStyle = "#0d9583";
+      ctx.beginPath();
+      ctx.moveTo(-38, -42);
+      ctx.lineTo(38, -42);
+      ctx.lineTo(30, 8);
+      ctx.lineTo(44, 62);
+      ctx.lineTo(-44, 62);
+      ctx.lineTo(-30, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cinturón dorado
+      ctx.fillStyle = "#e2b84a";
+      ctx.fillRect(-31, 4, 62, 12);
+
+      // Cabeza y rizos clásicos
+      ctx.fillStyle = "#f6f2ea";
+      ctx.beginPath();
+      ctx.arc(0, -76, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Destellos dorados junto a los bíceps
+      ctx.fillStyle = "#e2b84a";
+      [[-84, -56], [84, -56]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 16);
+        ctx.lineTo(sx + 5, sy - 5);
+        ctx.lineTo(sx + 16, sy);
+        ctx.lineTo(sx + 5, sy + 5);
+        ctx.lineTo(sx, sy + 16);
+        ctx.lineTo(sx - 5, sy + 5);
+        ctx.lineTo(sx - 16, sy);
+        ctx.lineTo(sx - 5, sy - 5);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      return tex;
+    };
 
     engine.anim03_blocks = [];
     engine.anim03_rings = null;
     engine.anim03_prism = null;
+    engine.anim03_actors = {
+      arguers: [],
+      badges: [],
+      flexer: null,
+      sparkles: [],
+      actor: null,
+      audience: [],
+      flashes: []
+    };
 
     items.forEach((item, idx) => {
       const blockGroup = new THREE.Group();
@@ -796,42 +943,179 @@ window.Presentation3D_Objects["anim_03"] = {
       topCap.position.y = item.h / 2 - 0.02;
       blockGroup.add(topCap);
 
+      const topY = item.h / 2 - 0.002;
+
       if (idx === 0) {
-        const dial = engine.createGraduatedDial(0.12, {
+        // ── BLOQUE 1 (EL PROBLEMA): Dos Davids discutiendo acaloradamente ──
+        const dial = engine.createGraduatedDial(0.085, {
           title: "01",
           sub: "CASO",
-          divisions: 24,
+          divisions: 16,
           theme: "dark"
         });
-        dial.position.y = item.h / 2 + 0.025;
+        dial.position.set(0, topY + 0.008, -0.14);
         blockGroup.add(dial);
+
+        const debatePair = [
+          { x: -0.145, z: 0.05, rotY: 1.24, col: 0xb81d38, badge: "!", bCol: "#b01122", phase: 0.0 },
+          { x: 0.145,  z: 0.05, rotY: -1.24, col: 0x1652c4, badge: "?", bCol: "#164487", phase: Math.PI }
+        ];
+        debatePair.forEach((d) => {
+          const fig = engine.createClassicalFigure({
+            scale: 0.255,
+            pose: "open",
+            togaColor: d.col
+          });
+          fig.position.set(d.x, topY, d.z);
+          fig.rotation.y = d.rotY;
+          blockGroup.add(fig);
+          engine.anim03_actors.arguers.push({ fig, phase: d.phase });
+
+          const badge = makeBadgeSprite(d.badge, d.bCol, 0.095);
+          badge.position.set(d.x * 0.85, topY + 0.43, d.z);
+          blockGroup.add(badge);
+          engine.anim03_actors.badges.push({ sprite: badge, baseY: topY + 0.43, phase: d.phase });
+        });
       } else if (idx === 1) {
+        // ── BLOQUE 2 (ESTADO / TEORÍA): David mirándose al espejo haciendo fuerza ──
         const armillary = new THREE.Group();
-        armillary.position.y = item.h / 2 + 0.17;
-        const r1 = engine.createBrassArmillaryRing(0.14, 0.012);
+        armillary.position.set(0, topY + 0.45, -0.16);
+        const r1 = engine.createBrassArmillaryRing(0.085, 0.009);
         r1.rotation.x = Math.PI / 3;
-        const r2 = engine.createBrassArmillaryRing(0.14, 0.012);
+        const r2 = engine.createBrassArmillaryRing(0.085, 0.009);
         r2.rotation.y = Math.PI / 3;
         const core = new THREE.Mesh(
-          new THREE.SphereGeometry(0.048, 24, 24),
-          engine.goldMat(0xffd700)
+          new THREE.SphereGeometry(0.028, 20, 20),
+          engine.goldMat(0xe2b84a)
         );
         armillary.add(r1, r2, core);
         blockGroup.add(armillary);
         engine.anim03_rings = armillary;
-      } else if (idx === 2) {
-        const prismBase = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.12, 0.14, 0.028, 32),
-          engine.brassMat(0xd4af37)
-        );
-        prismBase.position.y = item.h / 2 + 0.015;
-        blockGroup.add(prismBase);
 
-        const prism = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.12, 0),
-          engine.glassMat(0x0ea5e9, { roughness: 0.05, opacity: 0.88 })
+        // Espejo de pie dorado inclinado levemente hacia el público y hacia el David
+        const mirrorGroup = new THREE.Group();
+        mirrorGroup.position.set(0.135, topY, -0.02);
+        mirrorGroup.rotation.y = -0.82;
+
+        const mirrorFoot = new THREE.Mesh(
+          engine.getRoundedBoxGeo(0.24, 0.024, 0.12, 0.006, 2),
+          engine.graniteMat(0x1e293b)
         );
-        prism.position.y = item.h / 2 + 0.16;
+        mirrorFoot.position.y = 0.012;
+        mirrorGroup.add(mirrorFoot);
+
+        const mirrorFrame = new THREE.Mesh(
+          engine.getRoundedBoxGeo(0.24, 0.36, 0.024, 0.012, 2),
+          engine.goldMat(0xe2b84a)
+        );
+        mirrorFrame.position.y = 0.21;
+        mirrorFrame.castShadow = true;
+        mirrorGroup.add(mirrorFrame);
+
+        const mirrorGlass = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.195, 0.31),
+          new THREE.MeshBasicMaterial({ map: makeMirrorTex(), toneMapped: false })
+        );
+        mirrorGlass.position.set(0, 0.21, 0.014);
+        mirrorGroup.add(mirrorGlass);
+        blockGroup.add(mirrorGroup);
+
+        // David real posando doble bíceps frente al espejo
+        const flexer = engine.createClassicalFigure({
+          scale: 0.275,
+          pose: "open",
+          togaColor: 0x0d8c7b
+        });
+        flexer.position.set(-0.115, topY, 0.065);
+        flexer.rotation.y = 1.08;
+        blockGroup.add(flexer);
+        engine.anim03_actors.flexer = flexer;
+
+        // Dos destellos dorados sutiles marcando la "fuerza" de los bíceps
+        [-0.06, 0.06].forEach((ox, si) => {
+          const sp = makeBadgeSprite("✦", "#c9810c", 0.072);
+          sp.position.set(-0.115 + ox, topY + 0.37, 0.09);
+          blockGroup.add(sp);
+          engine.anim03_actors.sparkles.push({ sprite: sp, baseY: topY + 0.37, phase: si * 0.8 });
+        });
+      } else if (idx === 2) {
+        // ── BLOQUE 3 (METODOLOGÍA): Actor famoso dando discurso ante varios Davids ──
+        // Tarima alfombra carmesí para el orador estrella
+        const stageBase = new THREE.Mesh(
+          engine.getRoundedBoxGeo(0.28, 0.042, 0.19, 0.008, 2),
+          engine.goldMat(0xe2b84a)
+        );
+        stageBase.position.set(0, topY + 0.021, -0.105);
+        stageBase.castShadow = true;
+        blockGroup.add(stageBase);
+
+        const carpet = new THREE.Mesh(
+          engine.getRoundedBoxGeo(0.25, 0.012, 0.16, 0.004, 2),
+          new THREE.MeshStandardMaterial({ color: 0x9f1d35, roughness: 0.65, metalness: 0.04 })
+        );
+        carpet.position.set(0, topY + 0.045, -0.105);
+        blockGroup.add(carpet);
+
+        // Mini atril y micrófono delante del actor famoso
+        const miniPod = new THREE.Mesh(
+          new THREE.BoxGeometry(0.068, 0.12, 0.046),
+          engine.graniteMat(0x1e293b)
+        );
+        miniPod.position.set(0, topY + 0.11, -0.02);
+        blockGroup.add(miniPod);
+
+        const micHead = new THREE.Mesh(
+          new THREE.SphereGeometry(0.011, 10, 10),
+          engine.goldMat(0xe2b84a)
+        );
+        micHead.position.set(0, topY + 0.195, -0.02);
+        blockGroup.add(micHead);
+
+        // David "actor famoso" con corona de laurel dando su discurso
+        const starActor = engine.createClassicalFigure({
+          scale: 0.265,
+          pose: "open",
+          togaColor: 0xd98a0b,
+          laurel: true
+        });
+        starActor.position.set(0, topY + 0.051, -0.115);
+        starActor.rotation.y = 0.0;
+        blockGroup.add(starActor);
+        engine.anim03_actors.actor = starActor;
+
+        // 4 Davids público en semicírculo mirando hacia arriba y aplaudiendo
+        const audienceSpecs = [
+          { x: -0.185, z: 0.135, col: 0x1652c4, rotY: 2.68, phase: 0.0 },
+          { x: -0.065, z: 0.168, col: 0x0d8c7b, rotY: 2.96, phase: 1.1 },
+          { x: 0.065,  z: 0.168, col: 0xb81d38, rotY: -2.96, phase: 2.2 },
+          { x: 0.185,  z: 0.135, col: 0x7c3aed, rotY: -2.68, phase: 3.3 }
+        ];
+        audienceSpecs.forEach((aud) => {
+          const fan = engine.createClassicalFigure({
+            scale: 0.155,
+            pose: "waving",
+            togaColor: aud.col
+          });
+          fan.position.set(aud.x, topY, aud.z);
+          fan.rotation.y = aud.rotY;
+          blockGroup.add(fan);
+          engine.anim03_actors.audience.push({ fig: fan, baseY: topY, phase: aud.phase });
+        });
+
+        // Flashes sutiles de "alfombra roja" flanqueando al orador
+        [-0.165, 0.165].forEach((fx, fi) => {
+          const fl = makeBadgeSprite("✧", "#c9810c", 0.072);
+          fl.position.set(fx, topY + 0.36, -0.06);
+          blockGroup.add(fl);
+          engine.anim03_actors.flashes.push({ sprite: fl, phase: fi * 1.9 });
+        });
+
+        // Prisma insignia de Metodología coronando suavemente el escenario
+        const prism = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.08, 0),
+          engine.glassMat(0x0ea5e9, { roughness: 0.06, opacity: 0.90 })
+        );
+        prism.position.set(0, topY + 0.54, -0.11);
         blockGroup.add(prism);
         engine.anim03_prism = prism;
       }
@@ -870,6 +1154,103 @@ window.Presentation3D_Objects["anim_03"] = {
     if (engine.anim03_prism) {
       engine.anim03_prism.rotation.y = -t * 0.9;
     }
+
+    const actors = engine.anim03_actors;
+    if (!actors) return;
+
+    const applyPose = (fig, p, opts) => engine.applyDavidPose(fig, p, opts);
+
+    // 1. Discusión intensa con chispa y contraste (uno arremete, el otro se defiende indignado)
+    actors.arguers.forEach(({ fig, phase }, idx) => {
+      const arg = Math.sin(t * 3.8 + phase);
+      const wave = Math.sin(t * 2.1 + phase);
+      const style = idx === 0 ? "energetic" : "curious";
+      applyPose(fig, {
+        uBreath: 0.04 + (arg * 0.5 + 0.5) * 0.04,
+        uTorsoPitch: 0.16 + arg * 0.12,
+        uTorsoYaw: wave * 0.24,
+        uTorsoRoll: Math.sin(t * 3.8 + phase + 0.4) * 0.065,
+        uHeadYaw: Math.sin(t * 4.4 + phase + 0.2) * 0.26,
+        uHeadPitch: arg * 0.14,
+        uLeftArmX: 0.66 + Math.sin(t * 4.2 + phase + 0.9) * 0.42,
+        uLeftArmZ: -0.15 + Math.cos(t * 2.9 + phase) * 0.22,
+        uRightArmX: 0.78 + Math.sin(t * 4.2 + phase) * 0.46,
+        uRightArmZ: 0.18 + Math.sin(t * 2.9 + phase + 0.6) * 0.24
+      }, { style });
+    });
+    actors.badges.forEach(({ sprite, baseY, phase }) => {
+      const lift = Math.sin(t * 3.8 + phase) * 0.5 + 0.5;
+      const pop = 0.86 + lift * 0.30;
+      sprite.position.y = baseY + lift * 0.036;
+      sprite.scale.set(0.095 * pop, 0.095 * pop, 1);
+    });
+
+    // 2. David vanidoso frente al espejo: gira perfil izquierdo, derecho y marca doble bíceps
+    if (actors.flexer) {
+      const admire = Math.sin(t * 1.15);
+      const squeeze = Math.pow(Math.sin(t * 2.2) * 0.5 + 0.5, 1.8);
+      applyPose(actors.flexer, {
+        uBreath: 0.08 + squeeze * 0.10,
+        uTorsoPitch: -0.12 - squeeze * 0.10,
+        uTorsoYaw: admire * 0.26,
+        uTorsoRoll: admire * 0.08,
+        uHeadYaw: admire * 0.18,
+        uHeadPitch: -0.09 + Math.sin(t * 2.2) * 0.05,
+        uLeftArmX: 0.08 + squeeze * 0.06,
+        uLeftArmZ: 0.44 + squeeze * 0.22,
+        uRightArmX: 0.08 + squeeze * 0.06,
+        uRightArmZ: -(0.44 + squeeze * 0.22)
+      }, { style: "heroic" });
+    }
+    actors.sparkles.forEach(({ sprite, baseY, phase }) => {
+      const pulse = Math.pow(Math.sin(t * 3.2 + phase) * 0.5 + 0.5, 1.6);
+      const sc = 0.03 + pulse * 0.065;
+      sprite.position.y = baseY + pulse * 0.025;
+      sprite.scale.set(sc, sc, 1);
+    });
+
+    // 3. Actor famoso carismático + fans con energía individual diferente
+    if (actors.actor) {
+      const speech = Math.sin(t * 1.9);
+      const sweep = Math.sin(t * 0.92);
+      applyPose(actors.actor, {
+        uBreath: 0.045 + (speech * 0.5 + 0.5) * 0.035,
+        uTorsoPitch: 0.08 + speech * 0.10,
+        uTorsoYaw: sweep * 0.32,
+        uTorsoRoll: sweep * 0.06,
+        uHeadYaw: Math.sin(t * 0.92 - 0.18) * 0.28,
+        uHeadPitch: -0.09 + Math.sin(t * 2.2) * 0.09,
+        uLeftArmX: 0.26 + Math.sin(t * 2.4) * 0.36,
+        uLeftArmZ: 0.16 + speech * 0.18,
+        uRightArmX: 0.28 + Math.cos(t * 2.4) * 0.38,
+        uRightArmZ: -0.16 - speech * 0.18
+      }, { style: "heroic" });
+    }
+    actors.audience.forEach(({ fig, baseY, phase }, idx) => {
+      // Cada fan tiene su propio ritmo y estilo de festejo
+      const freq = 3.2 + (idx % 3) * 0.85;
+      const cheer = Math.sin(t * freq + phase);
+      const lift = cheer * 0.5 + 0.5;
+      fig.position.y = baseY + lift * (0.012 + (idx % 2) * 0.008);
+      const fanStyle = idx % 2 === 0 ? "energetic" : "curious";
+      applyPose(fig, {
+        uBreath: 0.04,
+        uTorsoPitch: -0.07 + cheer * 0.04,
+        uTorsoYaw: Math.sin(t * 1.8 + phase) * 0.15,
+        uTorsoRoll: cheer * 0.075,
+        uHeadPitch: -0.20 + Math.sin(t * freq * 0.7 + phase) * 0.06,
+        uHeadYaw: Math.sin(t * 1.6 + phase) * 0.12,
+        uLeftArmX: 0.12 + cheer * 0.26,
+        uLeftArmZ: 0.10 + Math.sin(t * freq + phase) * 0.20,
+        uRightArmX: 0.12 - cheer * 0.26,
+        uRightArmZ: -0.10 - Math.sin(t * freq + phase) * 0.20
+      }, { style: fanStyle });
+    });
+    actors.flashes.forEach(({ sprite, phase }) => {
+      const fl = Math.pow(Math.max(0, Math.sin(t * 4.1 + phase)), 7);
+      const sc = 0.02 + fl * 0.095;
+      sprite.scale.set(sc, sc, 1);
+    });
   }
 };
 

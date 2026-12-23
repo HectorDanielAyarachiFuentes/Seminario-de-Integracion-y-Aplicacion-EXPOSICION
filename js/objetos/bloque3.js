@@ -83,8 +83,43 @@ window.Presentation3D_Objects["anim_11"] = {
       }
     ];
 
+    const makeDebateBadge = (sym, colHex, size = 0.14) => {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fdfcf9";
+      ctx.beginPath();
+      ctx.arc(64, 64, 52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = colHex;
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.strokeStyle = "#e2b84a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(64, 64, 44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = colHex;
+      ctx.font = "900 62px 'Inter', Georgia, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sym, 64, 68);
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false })
+      );
+      sp.scale.set(size, size, 1);
+      return sp;
+    };
+
+    const debateSyms = ["!", "?", "⇄", "…"];
+    const debateCols = ["#164487", "#0d6e66", "#b4690e", "#9f1d35"];
     engine.anim11_figs = [];
-    axes.forEach((ax) => {
+    engine.anim11_badges = [];
+    axes.forEach((ax, idx) => {
       const ped = new THREE.Mesh(
         new THREE.CylinderGeometry(0.18, 0.21, 0.08, 28),
         engine.marbleMat(0xf8f6f0, 0.35)
@@ -101,6 +136,11 @@ window.Presentation3D_Objects["anim_11"] = {
       figOE.rotation.y = Math.atan2(-ax.x, -0.14 - ax.z);
       targetGroup.add(figOE);
       engine.anim11_figs.push(figOE);
+
+      const badge = makeDebateBadge(debateSyms[idx], debateCols[idx], 0.14);
+      badge.position.set(ax.x, 0.10, ax.z);
+      targetGroup.add(badge);
+      engine.anim11_badges.push({ sprite: badge, baseY: 0.10, idx });
 
       // Atributo simbólico junto a cada figura
       if (ax.prop === "scroll") {
@@ -177,23 +217,71 @@ window.Presentation3D_Objects["anim_11"] = {
       engine.anim11_halo.rotation.y = t * 0.35;
     }
     if (engine.anim11_figs) {
+      // Mesa redonda de debate vivo entre los 4 Objetivos Específicos
+      const slot = (t / 2.0) % 4;
+      const speaker = Math.floor(slot);
+      const rival = (speaker + 1) % 4;
+      const localP = slot - speaker;
       engine.anim11_figs.forEach((figOE, idx) => {
-        engine.animateClassicalFigure(figOE, t, {
-          phase: idx * 1.57,
-          speed: 1.55,
-          breathAmp: 0.052,
-          torsoYawAmp: 0.13,
-          torsoRollAmp: 0.035,
-          headYawAmp: 0.20,
-          headPitchBias: -0.06,
-          headPitchAmp: 0.075,
-          armPitchAmp: 0.22,
-          armRollAmp: 0.14,
-          leftArmWeight: 0.38,
-          rightArmWeight: 1.0,
-          armAsym: false
-        });
+        const isSpeaker = idx === speaker;
+        const isRival = idx === rival;
+        const beat = Math.sin(t * 3.6 + idx * 1.35);
+        const cross = Math.sin(t * 1.9 + idx * 1.8);
+
+        if (isSpeaker) {
+          // Expone con energía natural (brazos a altura de pecho/cintura, no pegados arriba)
+          engine.applyDavidPose(figOE, {
+            uBreath: 0.045 + (beat * 0.5 + 0.5) * 0.03,
+            uTorsoPitch: 0.14 + beat * 0.08,
+            uTorsoYaw: cross * 0.28,
+            uTorsoRoll: beat * 0.05,
+            uHeadPitch: -0.02 + beat * 0.08,
+            uHeadYaw: cross * 0.30,
+            uLeftArmX: 1.54 + Math.cos(t * 2.4 + idx) * 0.14,
+            uLeftArmZ: 0.20,
+            uRightArmX: 1.02 + Math.sin(t * 3.4 + idx) * 0.22,
+            uRightArmZ: 0.20 + Math.sin(t * 2.4 + idx) * 0.12
+          }, { style: "energetic" });
+        } else if (isRival) {
+          // Replica / interpela con una mano al mentón o gesticulando a nivel del pecho
+          engine.applyDavidPose(figOE, {
+            uBreath: 0.038,
+            uTorsoPitch: 0.12 - beat * 0.06,
+            uTorsoYaw: -cross * 0.24,
+            uTorsoRoll: -beat * 0.04,
+            uHeadPitch: 0.02 - beat * 0.07,
+            uHeadYaw: cross * 0.26,
+            uLeftArmX: 1.28,
+            uLeftArmZ: -0.44,
+            uRightArmX: 1.12 + beat * 0.18,
+            uRightArmZ: 0.22
+          }, { style: "curious" });
+        } else {
+          // Los otros dos comentan y escuchan con brazos relajados abajo
+          const lookSide = idx % 2 === 0 ? 0.26 : -0.26;
+          engine.applyDavidPose(figOE, {
+            uBreath: 0.032,
+            uTorsoPitch: 0.06 + Math.sin(t * 2.1 + idx) * 0.04,
+            uTorsoYaw: lookSide + cross * 0.14,
+            uTorsoRoll: cross * 0.03,
+            uHeadPitch: 0.04 + Math.sin(t * 2.9 + idx) * 0.08,
+            uHeadYaw: Math.sin(t * 3.2 + idx) * 0.22,
+            uLeftArmX: 1.68 + Math.sin(t * 2.0 + idx) * 0.08,
+            uLeftArmZ: 0.24,
+            uRightArmX: 1.48 - Math.sin(t * 2.0 + idx) * 0.12,
+            uRightArmZ: -0.18
+          }, { style: "graceful" });
+        }
       });
+
+      if (engine.anim11_badges) {
+        engine.anim11_badges.forEach(({ sprite, baseY, idx }) => {
+          const active = idx === speaker ? 1 : (idx === rival ? 0.65 : 0.2);
+          const sc = (0.075 + active * 0.095) * (1 + Math.sin(t * 4.5 + idx) * 0.08);
+          sprite.scale.set(sc, sc, 1);
+          sprite.position.y = baseY + active * 0.06 + Math.sin(t * 3.2 + idx) * 0.015;
+        });
+      }
     }
   }
 };
@@ -524,8 +612,57 @@ window.Presentation3D_Objects["anim_12"] = {
       });
     }
     if (engine.anim12_figs) {
-      engine.anim12_figs.forEach(({ fig, anim }) => {
-        engine.animateClassicalFigure(fig, t, anim);
+      // Reunión de subsistemas Longo: Empleo y Desarrollo dialogan alternadamente hacia Rendimiento (centro)
+      const turn = Math.sin(t * 0.92); // Suave transición entre izq y der sin picos bruscos
+      const leftTalk = turn * 0.5 + 0.5;
+      const rightTalk = 1 - leftTalk;
+      engine.anim12_figs.forEach(({ fig }, idx) => {
+        if (idx === 0) {
+          // Empleo (izq): consulta la estructura de Longo atrás y le explica al centro
+          const refWall = (Math.sin(t * 0.52) * 0.5 + 0.5) * 0.28;
+          engine.applyDavidPose(fig, {
+            uBreath: 0.03 + leftTalk * 0.025,
+            uTorsoPitch: 0.11 * leftTalk - refWall * 0.14,
+            uTorsoYaw: -0.18 * refWall + 0.16 * leftTalk,
+            uTorsoRoll: Math.sin(t * 1.5) * 0.028,
+            uHeadPitch: 0.04 - refWall * 0.22,
+            uHeadYaw: Math.sin(t * 1.7) * 0.12 + 0.14 * leftTalk,
+            uLeftArmX: 0.94 - leftTalk * 0.18,
+            uLeftArmZ: -0.32,
+            uRightArmX: 0.98 - leftTalk * 0.24 + Math.sin(t * 2.1) * 0.10 * leftTalk,
+            uRightArmZ: 0.28 + leftTalk * 0.10
+          }, { style: "energetic" });
+        } else if (idx === 1) {
+          // Rendimiento (centro): pivota mediando entre ambos subsistemas y señalando el anillo 360°
+          const sweep = Math.sin(t * 0.92);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.035,
+            uTorsoPitch: 0.06 + (sweep * sweep) * 0.05,
+            uTorsoYaw: sweep * 0.26,
+            uTorsoRoll: sweep * 0.035,
+            uHeadPitch: -0.05 + Math.sin(t * 1.5) * 0.07,
+            uHeadYaw: sweep * 0.28,
+            uLeftArmX: 0.86 + rightTalk * 0.20,
+            uLeftArmZ: -0.26 - leftTalk * 0.12,
+            uRightArmX: 0.86 + leftTalk * 0.20,
+            uRightArmZ: 0.26 + rightTalk * 0.12
+          }, { style: "heroic" });
+        } else {
+          // Desarrollo (der): asiente cuando habla izq y responde hacia el centro en su turno
+          const nod = Math.sin(t * 1.9) * 0.06 * leftTalk;
+          engine.applyDavidPose(fig, {
+            uBreath: 0.03 + rightTalk * 0.025,
+            uTorsoPitch: 0.11 * rightTalk,
+            uTorsoYaw: -0.16 * rightTalk,
+            uTorsoRoll: Math.sin(t * 1.5 + 1.2) * 0.028,
+            uHeadPitch: 0.04 + nod,
+            uHeadYaw: -0.14 * rightTalk + Math.sin(t * 1.6) * 0.10,
+            uLeftArmX: 0.98 - rightTalk * 0.22 + Math.sin(t * 2.1) * 0.10 * rightTalk,
+            uLeftArmZ: -0.28 - rightTalk * 0.10,
+            uRightArmX: 0.94 - rightTalk * 0.16,
+            uRightArmZ: 0.32
+          }, { style: "graceful" });
+        }
       });
     }
   }
@@ -961,18 +1098,54 @@ window.Presentation3D_Objects["anim_15"] = {
       engine.anim15_pearl.position.y = 1.02 + Math.sin(t * 1.4) * 0.016;
     }
     if (engine.anim15_figs) {
-      engine.anim15_figs.forEach(({ fig, phase }) => {
-        engine.animateClassicalFigure(fig, t, {
-          phase,
-          speed: 1.35,
-          breathAmp: 0.048,
-          torsoYawAmp: 0.14,
-          headYawAmp: 0.20,
-          headPitchAmp: 0.06,
-          armPitchAmp: 0.09,
-          armRollAmp: 0.06,
-          armAsym: false
-        });
+      // Tres teóricos actuando su concepto sin soltar sus piezas elevadas sobre las palmas
+      engine.anim15_figs.forEach(({ fig }, idx) => {
+        if (idx === 0) {
+          // Cao y Blutman (esfera armilar / poligobernanza): teje vínculos girando suavemente entre ambos pares
+          const weave = Math.sin(t * 1.15);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.04 + Math.abs(weave) * 0.025,
+            uTorsoPitch: 0.05 + Math.cos(t * 1.5) * 0.04,
+            uTorsoYaw: weave * 0.24,
+            uTorsoRoll: weave * 0.06,
+            uHeadPitch: -0.06 + Math.sin(t * 1.5) * 0.05,
+            uHeadYaw: weave * 0.26,
+            uLeftArmX: 0.06 + Math.sin(t * 1.5) * 0.08,
+            uLeftArmZ: -0.04 + weave * 0.08,
+            uRightArmX: 0.06 - Math.sin(t * 1.5) * 0.08,
+            uRightArmZ: 0.04 + weave * 0.08
+          }, { style: "graceful" });
+        } else if (idx === 1) {
+          // Oszlak (cristal estatal, laurel): porte firme, pecho alzado y gesto solemne sosteniendo capacidades
+          const pulse = Math.sin(t * 1.4);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.045 + pulse * 0.03,
+            uTorsoPitch: -0.06 + pulse * 0.03,
+            uTorsoYaw: Math.sin(t * 0.65) * 0.14,
+            uTorsoRoll: 0,
+            uHeadPitch: -0.10 + pulse * 0.04,
+            uHeadYaw: Math.sin(t * 0.65) * 0.18,
+            uLeftArmX: 0.02 + pulse * 0.05,
+            uLeftArmZ: -0.06,
+            uRightArmX: 0.02 + pulse * 0.05,
+            uRightArmZ: 0.06
+          }, { style: "heroic" });
+        } else {
+          // Matus (balanza / poder compartido): inclina el torso acompañando exactamente el vaivén de la balanza
+          const bal = Math.sin(t * 1.1);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.04,
+            uTorsoPitch: 0.04,
+            uTorsoYaw: -bal * 0.18,
+            uTorsoRoll: -bal * 0.09,
+            uHeadPitch: -0.04,
+            uHeadYaw: bal * 0.22,
+            uLeftArmX: 0.05 + bal * 0.09,
+            uLeftArmZ: bal * 0.08,
+            uRightArmX: 0.05 - bal * 0.09,
+            uRightArmZ: bal * 0.08
+          }, { style: "methodical" });
+        }
       });
     }
   }
@@ -1186,8 +1359,52 @@ window.Presentation3D_Objects["anim_29"] = {
       });
     }
     if (engine.anim29_figs) {
-      engine.anim29_figs.forEach(({ fig, anim }) => {
-        engine.animateClassicalFigure(fig, t, anim);
+      // Configuración Abierta: los dos extremos tejen arcos hacia el centro mientras el centro moldea la red
+      engine.anim29_figs.forEach(({ fig }, idx) => {
+        if (idx === 0) {
+          const w = Math.sin(t * 1.25);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.035,
+            uTorsoPitch: 0.08 - Math.max(0, w) * 0.12,
+            uTorsoYaw: 0.20 + w * 0.12,
+            uTorsoRoll: w * 0.04,
+            uHeadPitch: -0.14 - w * 0.08,
+            uHeadYaw: 0.18 + w * 0.14,
+            uLeftArmX: 0.72 + w * 0.28,
+            uLeftArmZ: -0.22,
+            uRightArmX: 0.42 - w * 0.28,
+            uRightArmZ: 0.18 + w * 0.16
+          }, { style: "curious" });
+        } else if (idx === 1) {
+          // Figura central laureada: sigue los arcos giratorios y los "esculpe" suavemente en el aire
+          const arc = Math.sin(t * 0.9);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.045,
+            uTorsoPitch: -0.06 + Math.sin(t * 1.3) * 0.06,
+            uTorsoYaw: arc * 0.24,
+            uTorsoRoll: Math.cos(t * 0.9) * 0.05,
+            uHeadPitch: -0.22 + Math.sin(t * 1.3) * 0.08,
+            uHeadYaw: arc * 0.26,
+            uLeftArmX: 0.34 + Math.sin(t * 1.2) * 0.24,
+            uLeftArmZ: 0.16 * arc,
+            uRightArmX: 0.34 + Math.cos(t * 1.2) * 0.24,
+            uRightArmZ: 0.16 * arc
+          }, { style: "heroic" });
+        } else {
+          const w = Math.sin(t * 1.25 + Math.PI);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.035,
+            uTorsoPitch: 0.08 - Math.max(0, w) * 0.12,
+            uTorsoYaw: -0.20 + w * 0.12,
+            uTorsoRoll: w * 0.04,
+            uHeadPitch: -0.14 - w * 0.08,
+            uHeadYaw: -0.18 + w * 0.14,
+            uLeftArmX: 0.42 - w * 0.28,
+            uLeftArmZ: -0.18 + w * 0.16,
+            uRightArmX: 0.72 + w * 0.28,
+            uRightArmZ: 0.22
+          }, { style: "graceful" });
+        }
       });
     }
   }

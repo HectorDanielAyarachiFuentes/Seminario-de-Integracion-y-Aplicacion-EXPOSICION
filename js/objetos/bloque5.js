@@ -154,19 +154,19 @@ window.Presentation3D_Objects["anim_21"] = {
         togaColor: actor.col,
         laurel: actor.laurel
       });
-      if (actor.shield && fig.rightArm?.userData?.handPos) {
-        const shield = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.14, 0.14, 0.025, 6),
-          engine.goldMat(0xe0ba56)
+      let shieldMesh = null;
+      if (actor.shield) {
+        shieldMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.135, 0.135, 0.024, 6),
+          engine.goldMat(0xe2b84a)
         );
-        shield.rotation.x = Math.PI / 2;
-        shield.position.copy(fig.rightArm.userData.handPos).add(new THREE.Vector3(0, 0.02, 0.05));
-        fig.rightArm.add(shield);
+        shieldMesh.rotation.x = Math.PI / 2;
+        fig.add(shieldMesh);
       }
       fig.position.set(actor.x, -0.9785, actor.z);
       fig.rotation.y = actor.rotY;
       g.add(fig);
-      engine.anim21_figs.push({ fig, anim: actor.anim });
+      engine.anim21_figs.push({ fig, anim: actor.anim, scale: actor.scale, shieldMesh, isLeft: actor.x < 0 });
     });
   },
 
@@ -180,7 +180,44 @@ window.Presentation3D_Objects["anim_21"] = {
       });
     }
     if (engine.anim21_figs) {
-      engine.anim21_figs.forEach(({ fig, anim }) => engine.animateClassicalFigure(fig, t, anim));
+      // Cronograma: izq rastrea la espiral mes a mes hacia arriba; der custodia con el escudo frente al pecho
+      const prog = (t * 0.28) % 1.0; // Avance continuo F1 -> F6
+      engine.anim21_figs.forEach(({ fig, scale, shieldMesh, isLeft }) => {
+        if (isLeft) {
+          engine.applyDavidPose(fig, {
+            uBreath: 0.036,
+            uTorsoPitch: 0.12 - prog * 0.24,
+            uTorsoYaw: Math.sin(prog * Math.PI * 4) * 0.20,
+            uTorsoRoll: Math.sin(t * 1.4) * 0.03,
+            uHeadPitch: 0.10 - prog * 0.40, // Mira ascendiendo de Mayo a Noviembre
+            uHeadYaw: Math.sin(prog * Math.PI * 4) * 0.24,
+            uLeftArmX: 1.08,
+            uLeftArmZ: -0.30,
+            uRightArmX: 0.92 - prog * 0.65, // Señala cada fase subiendo por la espiral
+            uRightArmZ: 0.16
+          }, { style: "curious" });
+        } else {
+          const watch = Math.sin(t * 0.95);
+          const pose = {
+            uBreath: 0.035,
+            uTorsoPitch: -0.02,
+            uTorsoYaw: watch * 0.16,
+            uTorsoRoll: 0,
+            uHeadPitch: -0.04,
+            uHeadYaw: watch * 0.26, // Vigila ambos lados protegiendo los datos
+            uLeftArmX: 1.02,
+            uLeftArmZ: -0.26,
+            uRightArmX: 1.04,
+            uRightArmZ: 0.28
+          };
+          const actualPose = engine.applyDavidPose(fig, pose, { style: "heroic" });
+          if (shieldMesh) {
+            const rp = engine.evalDavidHandLocal("right", scale, actualPose);
+            shieldMesh.position.copy(rp).add(new THREE.Vector3(-0.02, 0.01, 0.055));
+            shieldMesh.rotation.set(Math.PI / 2, 0, watch * 0.16);
+          }
+        }
+      });
     }
   }
 };
@@ -878,7 +915,7 @@ window.Presentation3D_Objects["anim_25"] = {
         anim: { phase: 1.8, speed: 1.50, breathAmp: 0.046, torsoYawAmp: 0.16, headYawAmp: 0.22, armPitchAmp: 0.16, armRollAmp: 0.12 }
       },
       {
-        x: 1.04, z: -0.02, baseY: -1.0085, scale: 0.48, pose: "open", col: 0x996515, rotY: -0.78, laurel: true,
+        x: 1.04, z: -0.02, baseY: -1.0085, scale: 0.48, pose: "open", col: 0x996515, rotY: 0.14, laurel: true,
         anim: { phase: 2.6, speed: 1.46, breathAmp: 0.05, torsoYawAmp: 0.15, headYawAmp: 0.20, armPitchAmp: 0.18, armRollAmp: 0.12 }
       }
     ];
@@ -902,7 +939,7 @@ window.Presentation3D_Objects["anim_25"] = {
       fig.position.set(actor.x, actor.baseY + 0.0275, actor.z);
       fig.rotation.y = actor.rotY;
       g.add(fig);
-      engine.anim25_figs.push({ fig, anim: actor.anim });
+      engine.anim25_figs.push({ fig, anim: actor.anim, scale: actor.scale });
 
       // Arco dorado conectando cada actor con la brújula central
       const arcCurve = new THREE.QuadraticBezierCurve3(
@@ -915,6 +952,27 @@ window.Presentation3D_Objects["anim_25"] = {
         engine.brassMat(0xe0ba56)
       );
       group.add(arcMesh);
+    });
+
+    // Roca esculpida que lanza el David derecho para medir el "alcance" + ondas doradas al caer
+    const stone = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.052, 0),
+      engine.graniteMat(0x475569, 0.65, 0.08)
+    );
+    stone.castShadow = true;
+    g.add(stone);
+    engine.anim25_stone = stone;
+
+    engine.anim25_ripples = [];
+    [0, 1].forEach(() => {
+      const rip = new THREE.Mesh(
+        new THREE.RingGeometry(0.06, 0.082, 32),
+        new THREE.MeshBasicMaterial({ color: 0xe2b84a, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+      );
+      rip.rotation.x = -Math.PI / 2;
+      rip.position.set(1.18, -1.032, 0.96);
+      g.add(rip);
+      engine.anim25_ripples.push(rip);
     });
 
     const titleSprite = engine.createLabelSprite(
@@ -939,7 +997,164 @@ window.Presentation3D_Objects["anim_25"] = {
       engine.anim25_beacon.position.y = Math.sin(t * 1.8) * 0.03;
     }
     if (engine.anim25_figs) {
-      engine.anim25_figs.forEach(({ fig, anim }) => engine.animateClassicalFigure(fig, t, anim));
+      // Filmina 16: Buscando sentido y mirando el alcance mientras el David derecho lanza una roca
+      const throwPeriod = 3.4;
+      const p = (t % throwPeriod) / throwPeriod; // 0..0.32 toma impulso, 0.32..0.46 lanza, 0.46..0.84 vuela, 0.84..1 mira alcance
+      const quintic = (u) => u * u * u * (u * (u * 6 - 15) + 10);
+
+      let throwerPose = {
+        uBreath: 0.045, uTorsoPitch: 0, uTorsoYaw: 0, uTorsoRoll: 0,
+        uHeadPitch: -0.06, uHeadYaw: 0,
+        uLeftArmX: 0.85, uLeftArmZ: -0.22, uRightArmX: 0.35, uRightArmZ: 0.10
+      };
+      if (p < 0.32) {
+        // Toma impulso echando torso y brazo derecho bien atrás
+        const w = quintic(p / 0.32);
+        throwerPose = {
+          uBreath: 0.07,
+          uTorsoPitch: -0.12 * w,
+          uTorsoYaw: -0.68 * w,
+          uTorsoRoll: -0.08 * w,
+          uHeadPitch: -0.10 * w,
+          uHeadYaw: 0.48 * w, // Mira lejos donde va a tirar
+          uLeftArmX: 0.72,
+          uLeftArmZ: -0.26,
+          uRightArmX: -0.32 * w,
+          uRightArmZ: -0.18 * w
+        };
+      } else if (p < 0.46) {
+        // ¡Lanzamiento explosivo!
+        const w = quintic((p - 0.32) / 0.14);
+        throwerPose = {
+          uBreath: 0.09,
+          uTorsoPitch: -0.12 + 0.38 * w,
+          uTorsoYaw: -0.68 + 1.12 * w,
+          uTorsoRoll: -0.08 + 0.18 * w,
+          uHeadPitch: -0.10 + 0.14 * w,
+          uHeadYaw: 0.48 - 0.56 * w,
+          uLeftArmX: 0.72 + 0.38 * w,
+          uLeftArmZ: -0.26,
+          uRightArmX: -0.32 + 1.38 * w,
+          uRightArmZ: -0.18 + 0.36 * w
+        };
+      } else {
+        // Sigue la trayectoria de la roca con la mirada y la mano
+        const settle = Math.min(1, (p - 0.46) / 0.25);
+        throwerPose = {
+          uBreath: 0.05,
+          uTorsoPitch: 0.26 - 0.18 * settle,
+          uTorsoYaw: 0.44 - 0.26 * settle,
+          uTorsoRoll: 0.10 * (1 - settle),
+          uHeadPitch: 0.04 - 0.18 * Math.sin(Math.min(1, (p - 0.46) / 0.38) * Math.PI),
+          uHeadYaw: -0.08,
+          uLeftArmX: 1.04,
+          uLeftArmZ: -0.28,
+          uRightArmX: 1.06 - 0.24 * settle,
+          uRightArmZ: 0.18
+        };
+      }
+
+      let actualThrower = throwerPose;
+      engine.anim25_figs.forEach(({ fig, scale }, idx) => {
+        if (idx === 0) {
+          // Vigía izquierdo: se lleva la mano a la frente "ojeando el horizonte / alcance"
+          const scan = Math.sin(t * 0.95);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.038,
+            uTorsoPitch: 0.14,
+            uTorsoYaw: scan * 0.36,
+            uTorsoRoll: scan * 0.04,
+            uHeadPitch: -0.14 + Math.sin(t * 1.4) * 0.06,
+            uHeadYaw: scan * 0.42,
+            uLeftArmX: 1.10,
+            uLeftArmZ: -0.32,
+            uRightArmX: 0.70, // Visera frente a los ojos mirando lejos
+            uRightArmZ: 0.38
+          }, { style: "curious" });
+        } else if (idx === 1) {
+          // Buscador de sentido: alterna entre leer el atril y consultar la brújula 360°
+          const lookUp = Math.sin(t * 1.1) * 0.5 + 0.5;
+          engine.applyDavidPose(fig, {
+            uBreath: 0.036,
+            uTorsoPitch: 0.20 * (1 - lookUp) - 0.08 * lookUp,
+            uTorsoYaw: Math.sin(t * 0.8) * 0.18,
+            uTorsoRoll: Math.sin(t * 1.3) * 0.03,
+            uHeadPitch: 0.26 * (1 - lookUp) - 0.26 * lookUp,
+            uHeadYaw: Math.sin(t * 1.0) * 0.16,
+            uLeftArmX: 1.24 * (1 - lookUp) + 0.62 * lookUp, // Mano al mentón / luego abierta
+            uLeftArmZ: -0.44 * (1 - lookUp) - 0.12 * lookUp,
+            uRightArmX: 1.08 * (1 - lookUp) + 0.28 * lookUp,
+            uRightArmZ: 0.26 * (1 - lookUp) - 0.08 * lookUp
+          }, { style: "graceful" });
+        } else if (idx === 2) {
+          // Observador frente derecho: sigue la roca volando y señala dónde cae (alcance)
+          const flight = p >= 0.46 && p <= 0.86 ? (p - 0.46) / 0.40 : 0;
+          const arcWatch = Math.sin(flight * Math.PI);
+          engine.applyDavidPose(fig, {
+            uBreath: 0.038,
+            uTorsoPitch: 0.06 + flight * 0.14,
+            uTorsoYaw: -0.34 + flight * 0.82, // Sigue de la mano al impacto
+            uTorsoRoll: 0.04,
+            uHeadPitch: -0.24 * arcWatch + 0.16 * (1 - arcWatch),
+            uHeadYaw: -0.36 + flight * 0.84,
+            uLeftArmX: 0.96,
+            uLeftArmZ: -0.28,
+            uRightArmX: 0.72 - 0.34 * arcWatch + 0.22 * flight,
+            uRightArmZ: 0.22
+          }, { style: "curious" });
+        } else {
+          actualThrower = engine.applyDavidPose(fig, throwerPose, { style: "energetic" });
+        }
+      });
+
+      // Trayectoria real de la roca: en la palma durante impulso -> arco parabólico -> impacto con ondas
+      const stone = engine.anim25_stone;
+      const throwerObj = engine.anim25_figs[3];
+      if (stone && throwerObj) {
+        const handLocal = engine.evalDavidHandLocal("right", throwerObj.scale, actualThrower);
+        const rotY = throwerObj.fig.rotation.y;
+        const handWorld = new THREE.Vector3(
+          throwerObj.fig.position.x + handLocal.x * Math.cos(rotY) + handLocal.z * Math.sin(rotY),
+          throwerObj.fig.position.y + handLocal.y,
+          throwerObj.fig.position.z - handLocal.x * Math.sin(rotY) + handLocal.z * Math.cos(rotY)
+        );
+        const landing = new THREE.Vector3(1.18, -1.012, 0.96);
+
+        if (p < 0.44) {
+          stone.visible = true;
+          stone.position.copy(handWorld);
+          stone.rotation.set(t * 2, t * 1.5, 0);
+          stone.scale.setScalar(1.0);
+          engine.anim25_releaseStart = handWorld.clone();
+        } else if (p < 0.84) {
+          const u = (p - 0.44) / 0.40;
+          const releaseStart = engine.anim25_releaseStart || new THREE.Vector3(1.21, -0.44, 0.12);
+          stone.visible = true;
+          stone.position.lerpVectors(releaseStart, landing, u);
+          stone.position.y += Math.sin(u * Math.PI) * 0.62; // Arco parabólico bien visible
+          stone.rotation.set(t * 9.5, t * 6.2, t * 4.0);
+          stone.scale.setScalar(1.0);
+        } else {
+          // Pausa breve en el punto de impacto antes de reaparecer en la mano
+          const fade = 1 - Math.min(1, (p - 0.84) / 0.14);
+          stone.visible = fade > 0.05;
+          stone.position.copy(landing);
+          stone.scale.setScalar(Math.max(0.01, fade));
+        }
+
+        if (engine.anim25_ripples) {
+          engine.anim25_ripples.forEach((rip, ri) => {
+            if (p >= 0.82 && p <= 0.99) {
+              const ru = Math.max(0, Math.min(1, (p - 0.82 - ri * 0.04) / 0.15));
+              const sc = 0.6 + ru * (2.6 + ri * 0.9);
+              rip.scale.set(sc, sc, 1);
+              rip.material.opacity = Math.sin(ru * Math.PI) * 0.72;
+            } else {
+              rip.material.opacity = 0;
+            }
+          });
+        }
+      }
     }
   }
 };
@@ -1399,26 +1614,26 @@ window.Presentation3D_Objects["anim_26"] = {
       });
     }
     if (engine.anim26_figs) {
-      engine.anim26_figs.forEach(({ fig, phase }) => {
-        engine.animateClassicalFigure(fig, t, {
-          phase,
-          speed: 1.6,
-          breathAmp: 0.04,
-          torsoYawAmp: 0.10,
-          headYawAmp: 0.18,
-          armPitchAmp: 0.08,
-          armRollAmp: 0.08,
-          leftArmWeight: 0.45,
-          rightArmWeight: 0.2
-        });
-        // Saludo cálido y expresivo de la mano derecha en alto
-        if (fig.rightArm) {
-          const wave = Math.sin(t * 4.2 + phase) * 0.28;
-          fig.rightArm.rotation.z = wave;
-          if (fig.userData?._animUniforms) {
-            fig.userData._animUniforms.uRightArmZ.value = wave * 0.72;
-          }
-        }
+      // Coro de gratitud: cada David alterna reverencia respetuosa y saludo alegre con personalidad propia
+      engine.anim26_figs.forEach(({ fig, phase }, idx) => {
+        const flow = Math.sin(t * 1.15 - idx * 0.45);
+        const bowWeight = -flow * 0.5 + 0.5;
+        const greetWeight = 1 - bowWeight;
+        const wave = Math.sin(t * (3.0 + (idx % 3) * 0.45) + phase);
+        const figStyle = idx === 2 ? "heroic" : (idx % 2 === 0 ? "energetic" : "graceful");
+
+        engine.applyDavidPose(fig, {
+          uBreath: 0.04 + greetWeight * 0.03,
+          uTorsoPitch: 0.24 * bowWeight - 0.08 * greetWeight,
+          uTorsoYaw: Math.sin(t * 1.0 + phase) * 0.14 * greetWeight,
+          uTorsoRoll: wave * 0.055 * greetWeight,
+          uHeadPitch: 0.26 * bowWeight - 0.10 * greetWeight,
+          uHeadYaw: Math.sin(t * 1.4 + phase) * 0.16 * greetWeight,
+          uLeftArmX: 1.14 * bowWeight + (0.24 + wave * 0.24) * greetWeight,
+          uLeftArmZ: -0.40 * bowWeight + 0.16 * greetWeight,
+          uRightArmX: 1.16 * bowWeight + (0.20 - wave * 0.24) * greetWeight,
+          uRightArmZ: 0.42 * bowWeight + (-0.14 + wave * 0.26) * greetWeight
+        }, { style: figStyle });
       });
     }
     if (engine.anim26_dulce) {
@@ -1554,42 +1769,252 @@ window.Presentation3D_Objects["anim_27"] = {
     titleSprite.position.set(0, 1.24, 0);
     group.add(titleSprite);
 
-    // ── MESA DE LECTURA Y 3 DAVIDS BIBLIOTECARIOS FLANQUEANDO LA PLACA (CERO OBSTRUCCIÓN) ──
+    // ── HELPER: Textura de páginas impresas para libro en mano y códice del atril ──
+    const makePrintedPageTex = (accentHex = "#164487", isLeft = true) => {
+      const cw = 256;
+      const ch = 320;
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#faf5ea";
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Sombra suave hacia el lomo
+      const spineGrad = isLeft
+        ? ctx.createLinearGradient(cw - 36, 0, cw, 0)
+        : ctx.createLinearGradient(0, 0, 36, 0);
+      if (isLeft) {
+        spineGrad.addColorStop(0, "rgba(30, 41, 59, 0)");
+        spineGrad.addColorStop(1, "rgba(30, 41, 59, 0.22)");
+      } else {
+        spineGrad.addColorStop(0, "rgba(30, 41, 59, 0.22)");
+        spineGrad.addColorStop(1, "rgba(30, 41, 59, 0)");
+      }
+      ctx.fillStyle = spineGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Encabezado editorial y filete dorado
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(24, 24, cw - 48, 8);
+      ctx.fillStyle = "#d4af37";
+      ctx.fillRect(24, 34, cw - 48, 3);
+
+      // Capitular decorada en página izquierda
+      let startY = 58;
+      if (isLeft) {
+        ctx.fillStyle = accentHex;
+        ctx.fillRect(24, 54, 42, 46);
+        ctx.fillStyle = "#f4d172";
+        ctx.font = "800 30px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("A", 45, 78);
+      }
+
+      // Líneas simulando texto APA / citas
+      for (let i = 0; i < 14; i++) {
+        const y = startY + i * 16;
+        if (y > ch - 34) break;
+        const x0 = isLeft && i < 3 ? 76 : 24;
+        const endPad = i === 6 || i === 13 ? 74 : (28 + ((i * 19) % 24));
+        ctx.fillStyle = i % 5 === 0 ? "rgba(15, 45, 89, 0.58)" : "rgba(51, 65, 85, 0.45)";
+        ctx.fillRect(x0, y, Math.max(40, cw - x0 - endPad), 5);
+      }
+
+      // Borde fino sutil
+      ctx.strokeStyle = "rgba(180, 140, 62, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, cw - 20, ch - 20);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      return tex;
+    };
+
+    const pageTexLeft = makePrintedPageTex("#164487", true);
+    const pageTexRight = makePrintedPageTex("#9f1d35", false);
+
+    // Constructor de libro abierto con hoja articulada que pasa de derecha a izquierda
+    const buildAnimatedOpenBook = (w, h, d, coverHex = 0x163d7a, accentHex = 0xe2b84a) => {
+      const book = new THREE.Group();
+
+      const coverMat = new THREE.MeshStandardMaterial({
+        color: coverHex,
+        roughness: 0.48,
+        metalness: 0.10,
+        envMapIntensity: 0.65
+      });
+      const cover = new THREE.Mesh(
+        engine.getRoundedBoxGeo(w, h * 0.42, d, 0.005, 2),
+        coverMat
+      );
+      cover.position.y = -h * 0.25;
+      cover.castShadow = true;
+      cover.receiveShadow = true;
+      book.add(cover);
+
+      const spine = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.08, h * 0.55, d * 1.02),
+        engine.goldMat(accentHex)
+      );
+      spine.position.y = -h * 0.20;
+      book.add(spine);
+
+      // Bloque de páginas izquierdo y derecho con texto impreso
+      const halfW = w * 0.455;
+      const stackH = h * 0.62;
+      const pageSideMat = engine.marbleMat(0xf5efe0, 0.62);
+
+      const leftStack = new THREE.Mesh(
+        new THREE.BoxGeometry(halfW, stackH, d * 0.90),
+        pageSideMat
+      );
+      leftStack.position.set(-halfW * 0.5 - w * 0.014, h * 0.06, 0);
+      leftStack.rotation.z = -0.055;
+      book.add(leftStack);
+
+      const rightStack = new THREE.Mesh(
+        new THREE.BoxGeometry(halfW, stackH, d * 0.90),
+        pageSideMat
+      );
+      rightStack.position.set(halfW * 0.5 + w * 0.014, h * 0.06, 0);
+      rightStack.rotation.z = 0.055;
+      book.add(rightStack);
+
+      const leftFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(halfW * 0.98, d * 0.88),
+        new THREE.MeshBasicMaterial({ map: pageTexLeft, toneMapped: false })
+      );
+      leftFace.rotation.x = -Math.PI / 2;
+      leftFace.position.set(0, stackH * 0.5 + 0.002, 0);
+      leftStack.add(leftFace);
+
+      const rightFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(halfW * 0.98, d * 0.88),
+        new THREE.MeshBasicMaterial({ map: pageTexRight, toneMapped: false })
+      );
+      rightFace.rotation.x = -Math.PI / 2;
+      rightFace.position.set(0, stackH * 0.5 + 0.002, 0);
+      rightStack.add(rightFace);
+
+      // Hoja móvil articulada en el lomo (curvatura suave al pasar página)
+      const leafPivot = new THREE.Group();
+      leafPivot.position.set(0, stackH * 0.5 + h * 0.09, 0);
+
+      const leafGeo = new THREE.PlaneGeometry(halfW * 0.98, d * 0.87, 6, 1);
+      leafGeo.translate(halfW * 0.49, 0, 0);
+      leafGeo.rotateX(-Math.PI / 2);
+      const posArr = leafGeo.attributes.position;
+      for (let i = 0; i < posArr.count; i++) {
+        const lx = posArr.getX(i);
+        const u = Math.max(0, Math.min(1, lx / (halfW * 0.98)));
+        posArr.setY(i, Math.sin(u * Math.PI) * (h * 0.34));
+      }
+      leafGeo.computeVertexNormals();
+
+      const leafMat = new THREE.MeshStandardMaterial({
+        map: pageTexRight,
+        color: 0xfefbf4,
+        roughness: 0.68,
+        metalness: 0.02,
+        side: THREE.DoubleSide
+      });
+      const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+      leafPivot.add(leafMesh);
+      book.add(leafPivot);
+
+      return { book, leafPivot };
+    };
+
+    // Espejo exacto en JS de la cinemática de palmas de `david_real_rig_v1` (helpers.js)
+    const davidRot2D = (vx, vy, a) => {
+      const s = Math.sin(a);
+      const c = Math.cos(a);
+      return [c * vx - s * vy, s * vx + c * vy];
+    };
+    const evalDavidHandLocal = (side, scaleVal, u) => {
+      const s = (scaleVal * 1.38) / 1.9602;
+      let px = side === "left" ? -0.4671 : 0.4650;
+      let py = side === "left" ? 1.8193 : 1.8168;
+      let pz = side === "left" ? 0.3054 : 0.3002;
+
+      const pivX = side === "left" ? -0.22 : 0.22;
+      const pivY = 1.48;
+      const pivZ = -0.02;
+      let cx = px - pivX;
+      let cy = py - pivY;
+      let cz = pz - pivZ;
+
+      const az = side === "left" ? u.uLeftArmZ : u.uRightArmZ;
+      const ax = side === "left" ? u.uLeftArmX : u.uRightArmX;
+      [cx, cy] = davidRot2D(cx, cy, az);
+      [cy, cz] = davidRot2D(cy, cz, ax);
+      px = cx + pivX;
+      py = cy + pivY;
+      pz = cz + pivZ;
+
+      py += u.uBreath * 0.10 * THREE.MathUtils.smoothstep(py, 0.90, 1.55);
+
+      let tx = px;
+      let ty = py - 1.08;
+      let tz = pz;
+      [tx, ty] = davidRot2D(tx, ty, u.uTorsoRoll);
+      [ty, tz] = davidRot2D(ty, tz, u.uTorsoPitch);
+      [tx, tz] = davidRot2D(tx, tz, u.uTorsoYaw);
+      return new THREE.Vector3(tx * s, (ty + 1.08) * s, tz * s);
+    };
+
+    // ── ATRIL DE LECTURA CON CÓDICE ABIERTO ANIMADO (Derecha, frente al David lector) ──
     const deskGroup = new THREE.Group();
-    deskGroup.position.set(0.86, -0.85, 0.84);
-    deskGroup.rotation.y = -0.45;
-    deskGroup.scale.setScalar(0.86);
+    deskGroup.position.set(0.95, -0.82, 0.62);
+    deskGroup.rotation.y = -0.50;
+    deskGroup.scale.setScalar(0.88);
     const deskPed = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.12, 0.34, 20),
+      new THREE.CylinderGeometry(0.075, 0.125, 0.42, 24),
       engine.graniteMat(0x1e293b)
     );
     deskGroup.add(deskPed);
     const deskTop = new THREE.Mesh(
-      new THREE.BoxGeometry(0.48, 0.025, 0.30),
+      engine.getRoundedBoxGeo(0.50, 0.026, 0.33, 0.006, 2),
       engine.brassMat(0xcfa346)
     );
-    deskTop.position.set(0, 0.18, 0);
-    deskTop.rotation.x = 0.28;
+    deskTop.position.set(0, 0.215, 0);
+    deskTop.rotation.x = 0.30;
     deskGroup.add(deskTop);
-    const openCodex = new THREE.Mesh(
-      new THREE.BoxGeometry(0.40, 0.032, 0.24),
-      engine.marbleMat(0xfdfbf7)
-    );
-    openCodex.position.set(0, 0.205, 0.01);
-    openCodex.rotation.x = 0.28;
-    deskGroup.add(openCodex);
+
+    const lecternCodex = buildAnimatedOpenBook(0.42, 0.044, 0.25, 0x0f2d59, 0xe2b84a);
+    lecternCodex.book.position.set(0, 0.239, 0.005);
+    lecternCodex.book.rotation.x = 0.30;
+    deskGroup.add(lecternCodex.book);
+    engine.anim27_lecternLeaf = lecternCodex.leafPivot;
     group.add(deskGroup);
 
+    // ── 3 DAVIDS BUSCANDO: 1) Lupa escaneando lomos, 2) Libro pasando páginas, 3) Leyendo en el atril ──
     const cast27 = [
-      { x: -1.08, z: 0.22, scale: 0.45, pose: "inspecting", col: 0x0f766e, rotY: 0.68, laurel: false, role: "lupaLeft", phase: 0.3 },
-      { x: -0.86, z: 0.86, scale: 0.46, pose: "inspecting", col: 0x0f2d59, rotY: 2.38, laurel: true,  role: "lupaCenter", phase: 1.1 },
-      { x:  1.08, z: 0.22, scale: 0.45, pose: "dialogue",   col: 0x7c2d12, rotY: -0.68, laurel: false, role: "archivist", phase: 2.0 }
+      {
+        x: -1.04, z: 0.24, scale: 0.45, pose: "open", col: 0x0f766e,
+        rotY: 0.88, laurel: false, role: "lupaSearcher", phase: 0.0
+      },
+      {
+        x: -0.92, z: 0.82, scale: 0.46, pose: "open", col: 0x123e96,
+        rotY: 0.56, laurel: true, role: "bookReader", phase: 1.4
+      },
+      {
+        x: 1.04, z: 0.43, scale: 0.45, pose: "open", col: 0xb45309,
+        rotY: -0.50, laurel: false, role: "lecternReader", phase: 2.3
+      }
     ];
     engine.anim27_figs = [];
+    engine.anim27_evalHand = evalDavidHandLocal;
+
     cast27.forEach((actor) => {
       const ped = new THREE.Mesh(
         new THREE.CylinderGeometry(0.15, 0.18, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
+        engine.marbleMat(0xf6f2ea, 0.42)
       );
       ped.position.set(actor.x, -1.0085, actor.z);
       ped.receiveShadow = true;
@@ -1599,33 +2024,37 @@ window.Presentation3D_Objects["anim_27"] = {
         scale: actor.scale,
         pose: actor.pose,
         togaColor: actor.col,
-        laurel: actor.laurel,
-        torsoLeanX: actor.role !== "archivist" ? 0.14 : 0
+        laurel: actor.laurel
       });
-
-      if ((actor.role === "lupaLeft" || actor.role === "lupaCenter") && fig.rightArm?.userData?.handPos) {
-        const lupa = engine.createMagnifyingGlass(0.92);
-        lupa.position.copy(fig.rightArm.userData.handPos);
-        lupa.rotation.x = 0.65;
-        lupa.rotation.z = -0.25;
-        fig.rightArm.add(lupa);
-      } else if (actor.role === "archivist" && fig.leftArm?.userData?.handPos) {
-        // Pila de 3 pequeños tomos APA 7 sostenidos por el bibliotecario archivista
-        [0x1d4ed8, 0x0f766e, 0x996515].forEach((bCol, bi) => {
-          const miniBook = new THREE.Mesh(
-            new THREE.BoxGeometry(0.18, 0.036, 0.14),
-            new THREE.MeshStandardMaterial({ color: bCol, roughness: 0.5 })
-          );
-          miniBook.position.copy(fig.leftArm.userData.handPos).add(new THREE.Vector3(0.06, 0.02 + bi * 0.04, 0.04));
-          miniBook.rotation.y = (bi - 1) * 0.12;
-          fig.leftArm.add(miniBook);
-        });
-      }
-
       fig.position.set(actor.x, -0.9785, actor.z);
       fig.rotation.y = actor.rotY;
+
+      let prop = null;
+      let leafPivot = null;
+
+      if (actor.role === "lupaSearcher") {
+        // Lupa montada sobre `fig` y sincronizada cada cuadro con la palma derecha real del GLB
+        const lupa = engine.createMagnifyingGlass(0.82);
+        fig.add(lupa);
+        prop = lupa;
+      } else if (actor.role === "bookReader") {
+        // Libro abierto sostenido entre ambas manos con hoja animada pasando página
+        const handBook = buildAnimatedOpenBook(0.24, 0.032, 0.165, 0x7c2d12, 0xe2b84a);
+        fig.add(handBook.book);
+        prop = handBook.book;
+        leafPivot = handBook.leafPivot;
+      }
+
       g.add(fig);
-      engine.anim27_figs.push({ fig, role: actor.role, phase: actor.phase });
+      engine.anim27_figs.push({
+        fig,
+        role: actor.role,
+        phase: actor.phase,
+        scale: actor.scale,
+        baseRotY: actor.rotY,
+        prop,
+        leafPivot
+      });
     });
 
     g.add(group);
@@ -1635,27 +2064,119 @@ window.Presentation3D_Objects["anim_27"] = {
     if (engine.anim27_orbit) {
       engine.anim27_orbit.rotation.y = t * 0.35;
     }
-    if (engine.anim27_figs) {
-      engine.anim27_figs.forEach(({ fig, role, phase }) => {
-        engine.animateClassicalFigure(fig, t, {
-          phase,
-          speed: 1.35,
-          breathAmp: 0.04,
-          torsoYawAmp: 0.10,
-          headYawAmp: 0.20,
-          armPitchAmp: 0.12,
-          armRollAmp: 0.10
-        });
-        // Barrido lento de la lupa examinando citas y tomos
-        if ((role === "lupaLeft" || role === "lupaCenter") && fig.rightArm) {
-          const ry = Math.sin(t * 1.6 + phase) * 0.24;
-          const rx = Math.sin(t * 1.1 + phase) * 0.12;
-          fig.rightArm.rotation.y = ry;
-          fig.rightArm.rotation.x = rx;
-          if (fig.userData?._animUniforms) {
-            fig.userData._animUniforms.uRightArmZ.value = ry * 0.65;
-            fig.userData._animUniforms.uRightArmX.value = rx * 0.9;
+
+    // Función de giro suave de página con pausa breve de lectura entre cada vuelta
+    const pageTurnAngle = (timeVal, period, offset) => {
+      const p = ((timeVal + offset) % period) / period; // 0..1
+      let progress = 0;
+      if (p < 0.36) {
+        progress = 0; // Leyendo página derecha
+      } else if (p < 0.68) {
+        const u = (p - 0.36) / 0.32;
+        progress = u * u * (3 - 2 * u); // Smoothstep giro derecha → izquierda
+      } else if (p < 0.90) {
+        progress = 1; // Leyendo página izquierda
+      } else {
+        const u = (p - 0.90) / 0.10;
+        progress = 1 - (u * u * (3 - 2 * u)); // Regreso rápido suave para repetir
+      }
+      return 0.08 + progress * (Math.PI - 0.16);
+    };
+
+    if (engine.anim27_lecternLeaf) {
+      engine.anim27_lecternLeaf.rotation.z = pageTurnAngle(t, 3.8, 0.8);
+    }
+
+    const evalHand = engine.anim27_evalHand;
+    if (engine.anim27_figs && evalHand) {
+      engine.anim27_figs.forEach((item) => {
+        const { fig, role, phase, scale, prop, leafPivot } = item;
+        const u = fig.userData?._animUniforms;
+
+        // Estado articular de búsqueda por rol (brazos bajos y adelante, torso inclinado y cabeza activa)
+        let poseState = {
+          uBreath: Math.sin(t * 1.9 + phase) * 0.032,
+          uTorsoYaw: 0,
+          uTorsoPitch: 0,
+          uTorsoRoll: 0,
+          uHeadYaw: 0,
+          uHeadPitch: 0,
+          uLeftArmX: 0,
+          uLeftArmZ: 0,
+          uRightArmX: 0,
+          uRightArmZ: 0
+        };
+
+        if (role === "lupaSearcher") {
+          const scan = Math.sin(t * 1.35 + phase);
+          const scanY = Math.sin(t * 2.15 + phase * 1.4);
+          poseState.uTorsoYaw = scan * 0.24;
+          poseState.uTorsoPitch = 0.14 + scanY * 0.05;
+          poseState.uTorsoRoll = scan * 0.035;
+          poseState.uHeadYaw = scan * 0.26;
+          poseState.uHeadPitch = 0.05 + scanY * 0.14;
+          // Brazo derecho adelante barriendo los lomos con la lupa; izquierdo acompaña buscando
+          poseState.uRightArmX = 1.02 + scanY * 0.22;
+          poseState.uRightArmZ = 0.18 + scan * 0.22;
+          poseState.uLeftArmX = 0.96 - scanY * 0.14;
+          poseState.uLeftArmZ = -0.32 - scan * 0.10;
+        } else if (role === "bookReader") {
+          const flipAngle = pageTurnAngle(t, 2.9, 0.0);
+          const isFlipping = Math.sin(flipAngle); // Pico 1.0 justo a mitad del pase de página
+          const readScan = Math.sin(t * 2.0 + phase);
+          const lookUp = Math.max(0, Math.sin(t * 0.55 + 1.2) - 0.65) * 0.55; // Mira cada tanto los tomos
+
+          poseState.uTorsoYaw = Math.sin(t * 0.72 + phase) * 0.11;
+          poseState.uTorsoPitch = 0.16 - lookUp * 0.18;
+          poseState.uTorsoRoll = readScan * 0.025;
+          poseState.uHeadYaw = readScan * 0.18;
+          poseState.uHeadPitch = 0.28 - lookUp * 0.36;
+          // Ambas manos juntas adelante sosteniendo el libro abierto; la derecha sube al pasar página
+          poseState.uLeftArmX = 1.18 + Math.sin(t * 1.5) * 0.03;
+          poseState.uLeftArmZ = -0.42;
+          poseState.uRightArmX = 1.18 - isFlipping * 0.20;
+          poseState.uRightArmZ = 0.42 + isFlipping * 0.12;
+
+          if (leafPivot) {
+            leafPivot.rotation.z = flipAngle;
           }
+        } else if (role === "lecternReader") {
+          const lineScan = Math.sin(t * 1.75 + phase);
+          const searchSway = Math.sin(t * 0.85 + phase);
+          const turnPulse = Math.max(0, Math.sin(pageTurnAngle(t, 3.8, 0.8)));
+
+          poseState.uTorsoYaw = searchSway * 0.12;
+          poseState.uTorsoPitch = 0.26 + Math.sin(t * 1.2 + phase) * 0.04;
+          poseState.uTorsoRoll = searchSway * 0.028;
+          poseState.uHeadYaw = lineScan * 0.22;
+          poseState.uHeadPitch = 0.30 + Math.sin(t * 1.45) * 0.06;
+          // Brazos bajos y adelante siguiendo renglones del códice del atril
+          poseState.uLeftArmX = 1.24 + Math.sin(t * 1.1) * 0.04;
+          poseState.uLeftArmZ = -0.30;
+          poseState.uRightArmX = 1.24 - turnPulse * 0.14 + Math.cos(t * 1.6) * 0.06;
+          poseState.uRightArmZ = 0.30 + lineScan * 0.14;
+        }
+
+        // Cada bibliotecario de la filmina 18 conserva su propio estilo (detective curioso, lector sereno, metódico)
+        const roleStyle = role === "lupaSearcher"
+          ? "curious"
+          : (role === "bookReader" ? "graceful" : "methodical");
+        const actualPose = engine.applyDavidPose(fig, poseState, { style: roleStyle });
+
+        if (role === "lupaSearcher" && prop) {
+          const rPalm = evalHand("right", scale, actualPose);
+          prop.position.copy(rPalm).add(new THREE.Vector3(0.0, -0.02, 0.01));
+          prop.rotation.set(
+            0.48 + Math.sin(t * 1.55 + phase * 1.4) * 0.12,
+            actualPose.uTorsoYaw + 0.15,
+            -0.18 + Math.sin(t * 1.1 + phase) * 0.18
+          );
+        } else if (role === "bookReader" && prop) {
+          const lPalm = evalHand("left", scale, actualPose);
+          const rPalm = evalHand("right", scale, actualPose);
+          const mid = lPalm.clone().add(rPalm).multiplyScalar(0.5);
+          prop.position.copy(mid).add(new THREE.Vector3(0, 0.012, 0.03));
+          prop.rotation.set(0.46, actualPose.uTorsoYaw * 0.85, Math.sin(t * 1.2) * 0.03);
         }
       });
     }
