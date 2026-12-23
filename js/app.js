@@ -113,7 +113,7 @@ class PresentationApp {
   startProgressivePreload() {
     if (!window.loadScriptOnce) return;
     setTimeout(() => window.loadScriptOnce("js/objetos/bloque2.js?v=10.1"), 450);
-    setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=10.1"), 1100);
+    setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=10.2"), 1100);
     setTimeout(() => {
       window.loadScriptOnce("js/objetos/bloque4.js?v=10.1");
       window.loadScriptOnce("js/objetos/bloque5.js?v=10.1");
@@ -128,7 +128,7 @@ class PresentationApp {
     if (!window.loadScriptOnce) return Promise.resolve();
 
     const files = [
-      "data/presentacion/respaldo_fichas.js?v=10.4",
+      "data/presentacion/respaldo_fichas.js?v=10.5",
       "data/presentacion/respaldo_bibliografia.js?v=10.3",
       "data/catedra/normativa.js?v=10.1",
       "data/catedra/estado_del_arte.js?v=10.1",
@@ -303,6 +303,17 @@ class PresentationApp {
     this.btnToggleDrawer.addEventListener("click", () => this.toggleDrawer());
     this.btnCloseDrawer.addEventListener("click", () => this.toggleDrawer(false));
     this.drawerBackdrop.addEventListener("click", () => this.toggleDrawer(false));
+
+    // Visor de Documentos de Cátedra / TFG
+    if (this.btnCloseDoc) {
+      this.btnCloseDoc.addEventListener("click", () => this.closeDocModal());
+    }
+    if (this.docModalBackdrop) {
+      this.docModalBackdrop.addEventListener("click", () => this.closeDocModal());
+    }
+    if (this.btnDocMaximize) {
+      this.btnDocMaximize.addEventListener("click", () => this.toggleDocMaximize());
+    }
 
     // Pantalla Completa
     if (this.btnFullscreen) {
@@ -2539,10 +2550,10 @@ class PresentationApp {
       this.btnDocMaximize.textContent = "⛶ Maximizar";
     }
     if (this.docModalFrame) {
-      this.docModalFrame.src = "";
+      this.docModalFrame.src = "about:blank";
     }
     if (this.docModalImg) {
-      this.docModalImg.src = "";
+      this.docModalImg.removeAttribute("src");
       this.docModalImg.style.display = "none";
     }
   }

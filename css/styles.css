@@ -331,6 +331,29 @@ body.view-focus-text .canvas-3d-hint {
   display: flex;
   align-items: center;
   gap: clamp(0.6rem, 1.2vw, 1.2rem);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.canvas-hint-icon {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+
+.btn-floating-card-toggle .btn-icon {
+  margin-right: 0.35rem;
+}
+
+.modal-header-icon {
+  color: var(--gold-main);
+  vertical-align: -2px;
+  margin-right: 0.4rem;
 }
 
 .brand-logo {

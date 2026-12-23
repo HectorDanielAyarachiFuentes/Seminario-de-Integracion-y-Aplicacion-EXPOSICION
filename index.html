@@ -6,7 +6,7 @@
   <meta name="description"
     content="Defensa del Proyecto Integral de Trabajo Final de Graduación: Evaluación del Desempeño Docente y Factibilidad de Implementación de un Modelo de Retroalimentación 360° en el Dpto. de Administración Pública (CURZAS-UNCo).">
   <meta name="author" content="Tec. Sup. en RRHH Héctor Daniel Ayarachi Fuentes">
-  <meta name="theme-color" content="#0b1b3d">
+  <meta name="theme-color" content="#186098">
   <link rel="canonical"
     href="https://hectordanielayarachifuentes.github.io/Seminario-de-Integracion-y-Aplicacion-EXPOSICION/">
   <link rel="image_src"
@@ -51,7 +51,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=9.5">
+  <link rel="stylesheet" href="css/styles.css?v=9.6">
 </head>
 
 <body>
@@ -63,7 +63,7 @@
   <div class="canvas-3d-hint" id="canvas-3d-hint"
     title="Interactúa libremente con la escultura 3D en todas las filminas">
     <span>
-      <svg class="btn-icon" style="width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px;"
+      <svg class="btn-icon canvas-hint-icon" aria-hidden="true"
         viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
         stroke-linejoin="round">
         <rect x="5.5" y="2.5" width="9" height="15" rx="4.5" />
@@ -100,17 +100,17 @@
 
     <!-- Barra Superior: Cabecera Institucional + Contador + Estaciones + Cronómetro 15 min -->
     <header class="top-bar">
-      <div class="brand" id="brand-home-btn" title="Volver al inicio (Filmina 1)" style="cursor: pointer;">
+      <button type="button" class="brand" id="brand-home-btn" title="Volver al inicio (Filmina 1)">
         <img src="assets/CURZAS.png" alt="Logotipo CURZAS - Universidad Nacional del Comahue" class="brand-logo">
         <div class="brand-info">
           <h1>UNCo — CURZAS</h1>
           <p class="brand-subtitle">Licenciatura en Gestión de RRHH | SIA</p>
         </div>
-      </div>
+      </button>
 
       <!-- Centro: Contador de Filminas y Estaciones Interactivas -->
       <div class="stations-wrapper">
-        <button class="slide-counter-badge" id="slide-counter-badge"
+        <button type="button" class="slide-counter-badge" id="slide-counter-badge"
           title="Índice Canónico de los 3 Ejes y 18 Filminas (Tecla I)" aria-label="Abrir Índice de Filminas por Ejes">
           <span class="badge-index-icon" aria-hidden="true">
             <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
@@ -156,7 +156,7 @@
         <span class="timer-divider" aria-hidden="true"></span>
 
         <div class="timer-actions">
-          <button id="btn-timer-toggle" class="timer-btn" title="Iniciar / Pausar Cronómetro (T)"
+          <button type="button" id="btn-timer-toggle" class="timer-btn" title="Iniciar / Pausar Cronómetro (T)"
             aria-label="Iniciar / Pausar Cronómetro">
             <svg class="timer-icon-play" viewBox="0 0 14 14" width="11" height="11" fill="currentColor" aria-hidden="true">
               <polygon points="3,1.8 12,7 3,12.2" />
@@ -166,7 +166,7 @@
               <rect x="8.4" y="2" width="3" height="10" rx="0.6" />
             </svg>
           </button>
-          <button id="btn-timer-reset" class="timer-btn" title="Reiniciar a 15:00" aria-label="Reiniciar Cronómetro">
+          <button type="button" id="btn-timer-reset" class="timer-btn" title="Reiniciar a 15:00" aria-label="Reiniciar Cronómetro">
             <svg viewBox="0 0 14 14" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2.5 7a4.5 4.5 0 1 0 1.2-3.1L2.2 5.3" />
               <polyline points="2.2,2.4 2.2,5.3 5.1,5.3" />
@@ -194,9 +194,9 @@
 
 
       <!-- Botón flotante para restaurar filmina en celulares cuando se explora el modelo 3D -->
-      <button class="btn-floating-card-toggle" id="btn-floating-card-toggle" aria-label="Volver a la filmina">
+      <button type="button" class="btn-floating-card-toggle" id="btn-floating-card-toggle" aria-label="Volver a la filmina">
         <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.35rem;">
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 2.5h6.5l4 4V16a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 16V4A1.5 1.5 0 0 1 5 2.5z" />
           <path d="M11.5 2.5v4h4" />
           <path d="M7 10h6M7 13h4" />
@@ -208,7 +208,7 @@
     <!-- Barra Inferior: Navegación + Atajos + Herramientas Auxiliares -->
     <footer class="bottom-bar">
       <div class="nav-buttons">
-        <button class="btn-nav" id="btn-prev" title="Filmina Anterior (← / RePág)" aria-label="Filmina Anterior">
+        <button type="button" class="btn-nav" id="btn-prev" title="Filmina Anterior (← / RePág)" aria-label="Filmina Anterior">
           <svg class="btn-icon icon-nav-prev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M12.5 15l-5-5 5-5" />
@@ -216,7 +216,7 @@
           <span class="nav-text">Anterior</span>
           <span class="shortcut-pill">←</span>
         </button>
-        <button class="btn-nav" id="btn-next" title="Filmina Siguiente (→ / Espacio / AvPág)"
+        <button type="button" class="btn-nav" id="btn-next" title="Filmina Siguiente (→ / Espacio / AvPág)"
           aria-label="Filmina Siguiente">
           <span class="nav-text">Siguiente</span>
           <svg class="btn-icon icon-nav-next" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
@@ -228,10 +228,9 @@
       </div>
 
       <div class="side-tools">
-        <!-- Toggle específico para celulares -->
         <!-- Bloque 1: Controles Visuales 3D -->
         <div class="tool-group tool-group-view">
-          <button class="btn-tool" id="btn-view-text" title="Ver Texto (Maximizar texto y priorizar lectura) (D)">
+          <button type="button" class="btn-tool" id="btn-view-text" title="Ver Texto (Maximizar texto y priorizar lectura) (D)">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 4.5h14M3 9.5h14M3 14.5h8" />
@@ -239,7 +238,7 @@
             <span class="tool-text">Ver Texto</span>
             <span class="tool-key">D</span>
           </button>
-          <button class="btn-tool" id="btn-view-3d" title="Ver Objeto (Centrar y agrandar escultura 3D) (O)">
+          <button type="button" class="btn-tool" id="btn-view-3d" title="Ver Objeto (Centrar y agrandar escultura 3D) (O)">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M10 2.5L16.5 6.2v7.6L10 17.5L3.5 13.8V6.2L10 2.5z" />
@@ -249,7 +248,7 @@
             <span class="tool-text">Ver Objeto</span>
             <span class="tool-key">O</span>
           </button>
-          <button class="btn-tool" id="btn-reset-3d" title="Restablecer Rotación y Centrar Vista 3D (R)">
+          <button type="button" class="btn-tool" id="btn-reset-3d" title="Restablecer Rotación y Centrar Vista 3D (R)">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M3.5 10a6.5 6.5 0 1 1 2 4.7l-2.7.3" />
@@ -266,7 +265,7 @@
 
         <!-- Bloque 2: Herramientas Académicas de la Defensa -->
         <div class="tool-group tool-group-academic">
-          <button class="btn-tool" id="btn-toggle-notes" title="Guion y Notas del Orador (N)">
+          <button type="button" class="btn-tool" id="btn-toggle-notes" title="Guion y Notas del Orador (N)">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
               stroke-linecap="round" stroke-linejoin="round">
               <rect x="7" y="2.5" width="6" height="8.5" rx="3" />
@@ -276,7 +275,7 @@
             <span class="tool-text">Notas</span>
             <span class="tool-key">N</span>
           </button>
-          <button class="btn-tool" id="btn-toggle-drawer" title="Respaldo Metodológico Jurado (M)">
+          <button type="button" class="btn-tool" id="btn-toggle-drawer" title="Respaldo Metodológico Jurado (M)">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
               stroke-linecap="round" stroke-linejoin="round">
               <path
@@ -292,7 +291,7 @@
 
         <!-- Bloque 3: Utilidades Compactas de Sistema -->
         <div class="tool-group tool-group-system">
-          <button class="btn-tool btn-tool-icon-only btn-tool-fullscreen" id="btn-toggle-fullscreen"
+          <button type="button" class="btn-tool btn-tool-icon-only btn-tool-fullscreen" id="btn-toggle-fullscreen"
             title="Pantalla Completa (F)" aria-label="Pantalla Completa">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
               stroke-linecap="round" stroke-linejoin="round">
@@ -300,7 +299,7 @@
                 d="M3 6.5V4a1 1 0 0 1 1-1h2.5M13.5 3H16a1 1 0 0 1 1 1v2.5M17 13.5V16a1 1 0 0 1-1 1h-2.5M6.5 17H4a1 1 0 0 1-1-1v-2.5" />
             </svg>
           </button>
-          <button class="btn-tool btn-tool-icon-only btn-tool-shortcuts" id="btn-toggle-shortcuts"
+          <button type="button" class="btn-tool btn-tool-icon-only btn-tool-shortcuts" id="btn-toggle-shortcuts"
             title="Atajos de Teclado (?)" aria-label="Atajos de Teclado">
             <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
               stroke-linecap="round" stroke-linejoin="round">
@@ -325,9 +324,8 @@
       <div class="notes-title-group">
         <div class="notes-badge-tag">PRESENTER VIEW</div>
         <h3 id="notes-header-drag-handle">
-          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"
-            style="color: var(--gold-main); vertical-align: -2px; margin-right: 0.4rem;">
+          <svg class="btn-icon modal-header-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="7" y="2.5" width="6" height="8.5" rx="3" />
             <path d="M4.5 8v1a5.5 5.5 0 0 0 11 0V8" />
             <path d="M10 14.5v3M7 17.5h6" />
@@ -340,7 +338,7 @@
         <!-- Badge de tiempo sugerido -->
         <span class="notes-time-pill" id="notes-time-pill">⏱️ ~1.5 min</span>
 
-        <button class="btn-close" id="btn-close-notes" title="Cerrar guion (N)">
+        <button type="button" class="btn-close" id="btn-close-notes" title="Cerrar guion (N)" aria-label="Cerrar guion">
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round">
             <path d="M5 5l10 10M15 5L5 15" />
@@ -353,8 +351,8 @@
     <div class="notes-reader-toolbar">
       <span class="reader-label">Lectura de pie:</span>
       <div class="reader-font-controls">
-        <button class="btn-font-size" id="btn-font-smaller" title="Disminuir texto">A-</button>
-        <button class="btn-font-size" id="btn-font-larger" title="Aumentar texto">A+</button>
+        <button type="button" class="btn-font-size" id="btn-font-smaller" title="Disminuir texto">A-</button>
+        <button type="button" class="btn-font-size" id="btn-font-larger" title="Aumentar texto">A+</button>
       </div>
     </div>
 
@@ -363,26 +361,31 @@
 
   <!-- Modal Especial: Visor de Diagramas Vectoriales SVG en Alta Definición y Zoom Interactivo -->
   <div class="svg-modal-backdrop" id="svg-modal-backdrop"></div>
-  <aside class="svg-modal" id="svg-modal" aria-label="Visor de Diagramas SVG">
+  <aside class="svg-modal" id="svg-modal" role="dialog" aria-modal="true" aria-label="Visor de Diagramas SVG">
     <div class="svg-modal-header">
       <div class="svg-modal-title-group">
         <h3 id="svg-modal-title">📐 Diagrama Conceptual SVG</h3>
         <span class="svg-zoom-badge" id="svg-zoom-level">100%</span>
       </div>
       <div class="svg-modal-toolbar">
-        <button class="btn-svg-tool" id="btn-svg-zoom-out" title="Alejar (-)">➖</button>
-        <button class="btn-svg-tool" id="btn-svg-zoom-in" title="Acercar / Agrandar (+)">➕</button>
-        <button class="btn-svg-tool" id="btn-svg-reset" title="Restablecer (100%)">↺ 100%</button>
-        <button class="btn-svg-tool" id="btn-svg-fit" title="Ajustar al Visor">↔ Ajustar</button>
-        <button class="btn-svg-tool" id="btn-svg-maximize" title="Maximizar / Restaurar (M)">⛶ Maximizar</button>
-        <a class="btn-svg-tool btn-svg-link" id="btn-svg-newtab" href="#" target="_blank"
+        <button type="button" class="btn-svg-tool" id="btn-svg-zoom-out" title="Alejar (-)">➖</button>
+        <button type="button" class="btn-svg-tool" id="btn-svg-zoom-in" title="Acercar / Agrandar (+)">➕</button>
+        <button type="button" class="btn-svg-tool" id="btn-svg-reset" title="Restablecer (100%)">↺ 100%</button>
+        <button type="button" class="btn-svg-tool" id="btn-svg-fit" title="Ajustar al Visor">↔ Ajustar</button>
+        <button type="button" class="btn-svg-tool" id="btn-svg-maximize" title="Maximizar / Restaurar (M)">⛶ Maximizar</button>
+        <a class="btn-svg-tool btn-svg-link" id="btn-svg-newtab" href="#" target="_blank" rel="noopener noreferrer"
           title="Abrir SVG original en nueva pestaña">↗ Original</a>
-        <button class="btn-close" id="btn-close-svg" title="Cerrar visor (Esc)">✕</button>
+        <button type="button" class="btn-close" id="btn-close-svg" title="Cerrar visor (Esc)" aria-label="Cerrar visor de diagramas">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
       </div>
     </div>
     <div class="svg-modal-body" id="svg-modal-body">
       <div class="svg-viewport" id="svg-viewport">
-        <img id="svg-modal-img" src="" alt="Diagrama Conceptual Vectorial">
+        <img id="svg-modal-img" alt="Diagrama Conceptual Vectorial">
       </div>
     </div>
     <div class="svg-modal-footer">
@@ -392,27 +395,30 @@
   </aside>
 
   <!-- Modal Especial: Visor Interactivo de Documentos de Cátedra (PDF, Normativas, Resoluciones) -->
-  <div class="doc-modal-backdrop" id="doc-modal-backdrop" onclick="if(window.app)window.app.closeDocModal()"></div>
-  <aside class="doc-modal" id="doc-modal" aria-label="Visor de Documentos de Cátedra">
+  <div class="doc-modal-backdrop" id="doc-modal-backdrop"></div>
+  <aside class="doc-modal" id="doc-modal" role="dialog" aria-modal="true" aria-label="Visor de Documentos de Cátedra">
     <div class="doc-modal-header">
       <div class="doc-modal-title-group">
         <span class="doc-modal-badge" id="doc-modal-badge">PDF</span>
         <h3 id="doc-modal-title">Título del Documento</h3>
       </div>
       <div class="doc-modal-toolbar">
-        <button class="btn-doc-tool" id="btn-doc-maximize" title="Maximizar / Restaurar (M)"
-          onclick="if(window.app)window.app.toggleDocMaximize()">⛶ Maximizar</button>
-        <a class="btn-doc-tool btn-doc-link" id="btn-doc-newtab" href="#" target="_blank"
+        <button type="button" class="btn-doc-tool" id="btn-doc-maximize" title="Maximizar / Restaurar (M)">⛶ Maximizar</button>
+        <a class="btn-doc-tool btn-doc-link" id="btn-doc-newtab" href="#" target="_blank" rel="noopener noreferrer"
           title="Abrir en pestaña nueva">↗ Abrir pestaña</a>
         <a class="btn-doc-tool btn-doc-download" id="btn-doc-download" href="#" download title="Descargar archivo">⬇
           Descargar</a>
-        <button class="btn-close" id="btn-close-doc" title="Cerrar visor (Esc)"
-          onclick="if(window.app)window.app.closeDocModal()">✕</button>
+        <button type="button" class="btn-close" id="btn-close-doc" title="Cerrar visor (Esc)" aria-label="Cerrar visor de documento">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
       </div>
     </div>
     <div class="doc-modal-body" id="doc-modal-body">
-      <iframe id="doc-modal-frame" src="" title="Visor de Documento" frameborder="0"></iframe>
-      <img id="doc-modal-img" src="" alt="Documento gráfico de cátedra" style="display: none;">
+      <iframe id="doc-modal-frame" src="about:blank" title="Visor de Documento"></iframe>
+      <img id="doc-modal-img" alt="Documento gráfico de cátedra" style="display: none;">
       <div class="doc-modal-fallback" id="doc-modal-fallback" style="display: none;">
         <div class="doc-fallback-icon">📘</div>
         <h4 class="doc-fallback-title" id="doc-fallback-title">Documento de Office</h4>
@@ -420,7 +426,7 @@
           descargarlo directamente a tu equipo o abrirlo con tu suite ofimática preferida.</p>
         <div class="doc-fallback-actions">
           <a class="btn-doc-action-main" id="btn-doc-fallback-download" href="#" download>⬇ Descargar Archivo</a>
-          <a class="btn-doc-action-sec" id="btn-doc-fallback-open" href="#" target="_blank">↗ Abrir en Nueva Pestaña</a>
+          <a class="btn-doc-action-sec" id="btn-doc-fallback-open" href="#" target="_blank" rel="noopener noreferrer">↗ Abrir en Nueva Pestaña</a>
         </div>
       </div>
     </div>
@@ -431,40 +437,39 @@
     </div>
   </aside>
 
-  <!-- Panel Desplegable (Drawer): 7 Pestañas de Respaldo Metodológico para el Jurado -->
+  <!-- Panel Desplegable (Drawer): 10 Pestañas de Respaldo Metodológico para el Jurado -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
-  <aside class="drawer-panel" id="drawer-panel" aria-label="Respaldo Metodológico Jurado">
+  <aside class="drawer-panel" id="drawer-panel" role="dialog" aria-modal="true" aria-label="Respaldo Metodológico Jurado">
     <div class="drawer-header">
       <h2>
-        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"
-          style="color: var(--gold-main); vertical-align: -2px; margin-right: 0.4rem;">
+        <svg class="btn-icon modal-header-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path
             d="M10 4.2c-2.4-1.4-5.2-1.4-7.2 0v10.8c2-1.4 4.8-1.4 7.2 0 2.4-1.4 5.2-1.4 7.2 0V4.2c-2-1.4-4.8-1.4-7.2 0z" />
           <path d="M10 4.2V15" />
         </svg>
         Respaldo Teórico-Metodológico
       </h2>
-      <button class="btn-close" id="btn-close-drawer" title="Cerrar panel">
+      <button type="button" class="btn-close" id="btn-close-drawer" title="Cerrar panel" aria-label="Cerrar panel de respaldo">
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round">
+          stroke-linecap="round" aria-hidden="true">
           <path d="M5 5l10 10M15 5L5 15" />
         </svg>
       </button>
     </div>
 
-    <!-- 10 Pestañas Reorganizadas en 5 Pares Temáticos (Mid-Century Pop años 60) -->
+    <!-- 10 Pestañas de Respaldo Metodológico -->
     <div class="drawer-tabs">
-      <button class="drawer-tab active" data-tab="objetivos">Objetivos</button>
-      <button class="drawer-tab" data-tab="dimensiones">5 Dimensiones</button>
-      <button class="drawer-tab" data-tab="autores">Autores Clave</button>
-      <button class="drawer-tab" data-tab="estado_arte">Estado del Arte</button>
-      <button class="drawer-tab" data-tab="normativa">Normativa UNCo</button>
-      <button class="drawer-tab" data-tab="territorio">Red Territorial</button>
-      <button class="drawer-tab" data-tab="bibliografia">Bibliografía APA 7</button>
-      <button class="drawer-tab" data-tab="catedra">Material Cátedra</button>
-      <button class="drawer-tab" data-tab="svgs">Diagramas SVG</button>
-      <button class="drawer-tab" data-tab="faq">FAQ Jurado</button>
+      <button type="button" class="drawer-tab active" data-tab="objetivos">Objetivos</button>
+      <button type="button" class="drawer-tab" data-tab="dimensiones">5 Dimensiones</button>
+      <button type="button" class="drawer-tab" data-tab="autores">Autores Clave</button>
+      <button type="button" class="drawer-tab" data-tab="estado_arte">Estado del Arte</button>
+      <button type="button" class="drawer-tab" data-tab="normativa">Normativa UNCo</button>
+      <button type="button" class="drawer-tab" data-tab="territorio">Red Territorial</button>
+      <button type="button" class="drawer-tab" data-tab="bibliografia">Bibliografía APA 7</button>
+      <button type="button" class="drawer-tab" data-tab="catedra">Material Cátedra</button>
+      <button type="button" class="drawer-tab" data-tab="svgs">Diagramas SVG</button>
+      <button type="button" class="drawer-tab" data-tab="faq">FAQ Jurado</button>
     </div>
 
     <!-- Contenedor dinámico de fichas -->
@@ -473,12 +478,11 @@
 
   <!-- Modal Flotante: Atajos de Teclado Profesionales (Defensa & Auditorio) -->
   <div class="shortcuts-backdrop" id="shortcuts-backdrop"></div>
-  <aside class="shortcuts-modal" id="shortcuts-modal" aria-label="Atajos de Teclado">
+  <aside class="shortcuts-modal" id="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Atajos de Teclado">
     <div class="shortcuts-header">
       <h3>
-        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"
-          style="color: var(--gold-main); vertical-align: -2px; margin-right: 0.4rem;">
+        <svg class="btn-icon modal-header-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
           <circle cx="6" cy="8" r="0.75" fill="currentColor" />
           <circle cx="10" cy="8" r="0.75" fill="currentColor" />
@@ -489,9 +493,9 @@
         </svg>
         Atajos de Teclado — Modo Defensa
       </h3>
-      <button class="btn-close" id="btn-close-shortcuts" title="Cerrar panel de atajos (Esc)">
+      <button type="button" class="btn-close" id="btn-close-shortcuts" title="Cerrar panel de atajos (Esc)" aria-label="Cerrar panel de atajos">
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round">
+          stroke-linecap="round" aria-hidden="true">
           <path d="M5 5l10 10M15 5L5 15" />
         </svg>
       </button>
@@ -504,7 +508,7 @@
       <div class="shortcut-row"><kbd>N</kbd><span>Guion / Notas del Orador</span></div>
       <div class="shortcut-row"><kbd>I</kbd><span>Índice Canónico (3 Ejes)</span></div>
       <div class="shortcut-row"><kbd>M</kbd><span>Respaldo Metodológico (Jurado)</span></div>
-      <div class="shortcut-row"><kbd>B</kbd><span>Material Cátedra (95 Docs)</span></div>
+      <div class="shortcut-row"><kbd>B</kbd><span>Material Cátedra y TFG</span></div>
       <div class="shortcut-row"><kbd>V</kbd><span>Visor de Diagramas SVG</span></div>
       <div class="shortcut-row"><kbd>A</kbd><span>Ver Anexo Interactivo (Filmina 3)</span></div>
       <div class="shortcut-row"><kbd>D</kbd><span>Ver Texto (Maximizar contenido)</span></div>
@@ -517,20 +521,24 @@
 
   <!-- Modal / Menú Desplegable: Índice Canónico de los 3 Grandes Ejes (Atajo: I) -->
   <div class="slides-index-backdrop" id="slides-index-backdrop"></div>
-  <aside class="slides-index-panel" id="slides-index-panel" aria-label="Índice Canónico de Filminas y 3 Ejes">
+  <aside class="slides-index-panel" id="slides-index-panel" role="dialog" aria-modal="true" aria-label="Índice Canónico de Filminas y 3 Ejes">
     <div class="slides-index-header">
       <div class="slides-index-title-group">
         <span class="slides-index-badge">SEMINARIO DE INTEGRACIÓN Y APLICACIÓN • CURZAS UNCo</span>
         <h3 id="slides-index-title">
-          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"
-            style="color: var(--gold-main); vertical-align: -2px; margin-right: 0.4rem;">
+          <svg class="btn-icon modal-header-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 4.5h14M3 9.5h14M3 14.5h8" />
           </svg>
           Estructura de la Defensa • 3 Bloques Oficiales
         </h3>
       </div>
-      <button class="btn-close" id="btn-close-slides-index" title="Cerrar índice (Esc)">✕</button>
+      <button type="button" class="btn-close" id="btn-close-slides-index" title="Cerrar índice (Esc)" aria-label="Cerrar índice de filminas">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
     </div>
     <div class="slides-index-body" id="slides-index-body">
       <!-- Se inyecta dinámicamente con los 3 Grandes Ejes, Apertura y Cierre -->
@@ -542,25 +550,25 @@
   </aside>
 
   <!-- Librerías Locales Directas (cero latencia CDN y 100% cacheables por el navegador) -->
-  <script src="js/vendor/three.min.js?v=128"></script>
-  <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
+  <script defer src="js/vendor/three.min.js?v=128"></script>
+  <script defer src="js/vendor/gsap.min.js?v=3.12.5"></script>
   <!-- 3. Núcleo Liviano de Filminas (Respaldo, Cátedra y Bloques 3D 2-5 se cargan escalonados en 2do plano) -->
-  <script src="data/presentacion/meta.js?v=10.1"></script>
-  <script src="data/presentacion/slides_apertura.js?v=10.2"></script>
-  <script src="data/presentacion/slides_eje1.js?v=10.2"></script>
-  <script src="data/presentacion/slides_eje2.js?v=10.7"></script>
-  <script src="data/presentacion/slides_eje3.js?v=10.1"></script>
-  <script src="data/presentacion/slides_cierre.js?v=10.4"></script>
-  <script src="data/presentacion_data.js?v=10.1"></script>
+  <script defer src="data/presentacion/meta.js?v=10.1"></script>
+  <script defer src="data/presentacion/slides_apertura.js?v=10.2"></script>
+  <script defer src="data/presentacion/slides_eje1.js?v=10.3"></script>
+  <script defer src="data/presentacion/slides_eje2.js?v=10.8"></script>
+  <script defer src="data/presentacion/slides_eje3.js?v=10.1"></script>
+  <script defer src="data/presentacion/slides_cierre.js?v=10.4"></script>
+  <script defer src="data/presentacion_data.js?v=10.1"></script>
   <!-- 4. Núcleo 3D Inicial (solo Bloque 1 para arranque instantáneo) -->
-  <script src="js/objetos/materials.js?v=10.1"></script>
-  <script src="js/objetos/helpers.js?v=10.1"></script>
-  <script src="js/objetos/camera_config.js?v=10.1"></script>
-  <script src="js/objetos/bloque1.js?v=10.1"></script>
+  <script defer src="js/objetos/materials.js?v=10.1"></script>
+  <script defer src="js/objetos/helpers.js?v=10.1"></script>
+  <script defer src="js/objetos/camera_config.js?v=10.1"></script>
+  <script defer src="js/objetos/bloque1.js?v=10.1"></script>
   <!-- 5. Motor Orquestador 3D (Three.js + GSAP) -->
-  <script src="js/scene3d.js?v=10.4"></script>
+  <script defer src="js/scene3d.js?v=10.4"></script>
   <!-- 6. Controlador de Navegación, Temporizador y Carga Progresiva -->
-  <script src="js/app.js?v=10.9"></script>
+  <script defer src="js/app.js?v=11.0"></script>
 
 </body>
 
