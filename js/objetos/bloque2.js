@@ -1126,9 +1126,9 @@ window.Presentation3D_Objects["anim_09"] = {
     leftScene.add(burdenedTeacher);
     engine.anim09_burdenFig = burdenedTeacher;
 
-    // Losa de Control Sumativo grabada con "ART. 75 · 2 NEGATIVAS = VACANCIA"
+    // Losa de Control Sumativo sostenida en alto sobre las manos (sin tapar el rostro del David)
     const heavyBlockGroup = new THREE.Group();
-    heavyBlockGroup.position.set(0, 1.03, 0.12);
+    heavyBlockGroup.position.set(0, 1.21, 0.02);
 
     const heavySlab = new THREE.Mesh(
       new THREE.BoxGeometry(0.64, 0.30, 0.38),
@@ -1179,12 +1179,13 @@ window.Presentation3D_Objects["anim_09"] = {
     cageLines.rotation.z = -0.05;
     heavyBlockGroup.add(cageLines);
 
-    // Candado carmesí superior simbolizando riesgo laboral
+    // Candado carmesí superior asentado al ras sobre la losa
     const lockShackle = new THREE.Mesh(
       new THREE.TorusGeometry(0.065, 0.014, 12, 24, Math.PI),
       engine.brassMat(0xd4af37)
     );
-    lockShackle.position.set(0, 0.22, 0.02);
+    lockShackle.position.set(0, 0.145, 0.0);
+    lockShackle.rotation.z = -0.05;
     heavyBlockGroup.add(lockShackle);
 
     leftScene.add(heavyBlockGroup);
@@ -1199,7 +1200,7 @@ window.Presentation3D_Objects["anim_09"] = {
       false,
       { x: 0.94 }
     );
-    lblLeftProblem.position.set(-0.82, 0.72, 0.12);
+    lblLeftProblem.position.set(-0.82, 0.88, 0.12);
     sceneGroup.add(lblLeftProblem);
 
     // ── CENTRO: LA BRECHA FORMATIVA (ART. 76 SIN INSUMO PEDAGÓGICO) ──
@@ -1339,7 +1340,7 @@ window.Presentation3D_Objects["anim_09"] = {
 
   animate(engine, t) {
     if (engine.anim09_heavy) {
-      engine.anim09_heavy.position.y = 1.03 + Math.sin(t * 1.65) * 0.026;
+      engine.anim09_heavy.position.y = 1.21 + Math.sin(t * 1.65) * 0.022;
     }
     if (engine.anim09_burdenFig) {
       engine.animateClassicalFigure(engine.anim09_burdenFig, t, {

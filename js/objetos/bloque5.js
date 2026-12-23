@@ -1129,6 +1129,168 @@ window.Presentation3D_Objects["anim_26"] = {
       g.add(fig);
       engine.anim26_figs.push({ fig, phase: actor.phase });
     });
+
+    // ── DULCE: Escultura real coloreada desde su foto, acompañando en primera fila ──
+    const dulceX = -0.95;
+    const dulceZ = 1.00;
+    const dulceRotY = 0.28;
+    const dulceTopY = -0.9835;
+
+    const dulcePed = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.19, 0.215, 0.055, 32),
+      engine.marbleMat(0xf8f6f0, 0.38)
+    );
+    dulcePed.position.set(dulceX, -1.011, dulceZ);
+    dulcePed.receiveShadow = true;
+    dulcePed.castShadow = true;
+    g.add(dulcePed);
+
+    const dulceRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.196, 0.008, 12, 48),
+      engine.goldMat(0xe0ba56)
+    );
+    dulceRim.rotation.x = Math.PI / 2;
+    dulceRim.position.set(dulceX, -0.986, dulceZ);
+    g.add(dulceRim);
+
+    const dulcePlaque = engine.createEngravedPlaque(
+      0.28,
+      0.098,
+      "DULCE",
+      "Compañía fiel",
+      [],
+      { theme: "dark" }
+    );
+    dulcePlaque.position.set(dulceX + 0.06, -0.992, dulceZ + 0.245);
+    dulcePlaque.rotation.set(-0.48, dulceRotY, 0);
+    g.add(dulcePlaque);
+
+    const dulcePivot = new THREE.Group();
+    dulcePivot.position.set(dulceX, dulceTopY, dulceZ);
+    dulcePivot.rotation.y = dulceRotY;
+    g.add(dulcePivot);
+    engine.anim26_dulce = dulcePivot;
+    engine.anim26_dulceBaseRotY = dulceRotY;
+
+    if (window.THREE && typeof THREE.GLTFLoader === "function" && window.location.protocol !== "file:") {
+      const mountDulce = (geo, mat) => {
+        if (!geo || !mat || dulcePivot.userData._mounted) return;
+        dulcePivot.userData._mounted = true;
+        const mesh = new THREE.Mesh(geo, mat);
+        const s = 0.50 / 1.9574;
+        mesh.scale.setScalar(s);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        dulcePivot.add(mesh);
+        dulcePivot.userData._mesh = mesh;
+        dulcePivot.userData._baseScale = s;
+        engine._lastInteractMs = performance.now();
+        if (engine.renderer?.shadowMap) engine.renderer.shadowMap.needsUpdate = true;
+      };
+
+      if (window._dulceGLBGeo && window._dulceGLBMat) {
+        mountDulce(window._dulceGLBGeo, window._dulceGLBMat);
+        dulcePivot.userData._animUniforms = window._dulceAnimUniforms || null;
+      } else {
+        if (!window._dulceGLBPromise) {
+          window._dulceGLBPromise = new Promise((resolve) => {
+            const loader = new THREE.GLTFLoader();
+            loader.load(
+              "assets/models/objetos/dulce_colored.glb?v=3",
+              (gltf) => {
+                let foundGeo = null;
+                gltf.scene.traverse((node) => {
+                  if (!foundGeo && node.isMesh && node.geometry) {
+                    foundGeo = node.geometry;
+                  }
+                });
+                if (!foundGeo) {
+                  resolve(null);
+                  return;
+                }
+                foundGeo.translate(0.023, 0.9996, 0.002);
+                if (!foundGeo.attributes.normal) foundGeo.computeVertexNormals();
+                if (foundGeo.userData) foundGeo.userData._sharedGeo = true;
+
+                const dulceUniforms = {
+                  uPawLift: { value: 0 },
+                  uPawWave: { value: 0 },
+                  uHeadNod: { value: 0 },
+                  uHeadTurn: { value: 0 },
+                  uBreath: { value: 0 }
+                };
+
+                const mat = new THREE.MeshStandardMaterial({
+                  vertexColors: true,
+                  roughness: 0.96,
+                  metalness: 0.0,
+                  envMapIntensity: 0.12
+                });
+                mat.customProgramCacheKey = () => "dulce_paw_rig_v1";
+                mat.onBeforeCompile = (shader) => {
+                  Object.assign(shader.uniforms, dulceUniforms);
+                  shader.vertexShader = shader.vertexShader
+                    .replace(
+                      "#include <common>",
+                      `#include <common>
+                      uniform float uPawLift;
+                      uniform float uPawWave;
+                      uniform float uHeadNod;
+                      uniform float uHeadTurn;
+                      uniform float uBreath;
+                      vec2 dulceRot2D(vec2 v, float a) {
+                        float s = sin(a);
+                        float c = cos(a);
+                        return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+                      }`
+                    )
+                    .replace(
+                      "#include <begin_vertex>",
+                      `#include <begin_vertex>
+                      vec3 dq = transformed;
+                      float pawW = smoothstep(0.24, 0.36, dq.x) * smoothstep(0.02, 0.16, dq.z) * (1.0 - smoothstep(0.70, 0.88, dq.y));
+                      if (pawW > 0.001) {
+                        vec3 pc = dq - vec3(0.44, 0.82, 0.16);
+                        vec2 px = dulceRot2D(pc.yz, -uPawLift * pawW);
+                        pc.y = px.x; pc.z = px.y;
+                        vec2 pz = dulceRot2D(pc.xy, uPawWave * pawW);
+                        pc.x = pz.x; pc.y = pz.y;
+                        dq = pc + vec3(0.44, 0.82, 0.16);
+                      }
+                      float chestW = smoothstep(0.55, 0.95, dq.y) * (1.0 - smoothstep(1.22, 1.44, dq.y)) * smoothstep(0.02, 0.28, dq.z);
+                      dq.z += uBreath * chestW;
+                      dq.x *= 1.0 + uBreath * 0.14 * chestW;
+                      float headW = smoothstep(1.30, 1.48, dq.y);
+                      if (headW > 0.001) {
+                        vec3 hc = dq - vec3(-0.08, 1.34, 0.14);
+                        vec2 hn = dulceRot2D(hc.yz, uHeadNod * headW);
+                        hc.y = hn.x; hc.z = hn.y;
+                        vec2 ht = dulceRot2D(vec2(hc.x, hc.z), uHeadTurn * headW);
+                        hc.x = ht.x; hc.z = ht.y;
+                        dq = hc + vec3(-0.08, 1.34, 0.14);
+                      }
+                      transformed = dq;`
+                    );
+                };
+                mat.userData._sharedMat = true;
+                window._dulceGLBGeo = foundGeo;
+                window._dulceGLBMat = mat;
+                window._dulceAnimUniforms = dulceUniforms;
+                resolve({ geo: foundGeo, mat, uniforms: dulceUniforms });
+              },
+              undefined,
+              () => resolve(null)
+            );
+          });
+        }
+        window._dulceGLBPromise.then((res) => {
+          if (res && dulcePivot.parent) {
+            mountDulce(res.geo, res.mat);
+            dulcePivot.userData._animUniforms = res.uniforms;
+          }
+        });
+      }
+    }
   },
 
   animate(engine, t) {
@@ -1160,6 +1322,19 @@ window.Presentation3D_Objects["anim_26"] = {
           }
         }
       });
+    }
+    if (engine.anim26_dulce) {
+      // Cuerpo firme sobre el pedestal (sin ladear): mueve la patita delantera, respira y asiente suave
+      const baseRotY = engine.anim26_dulceBaseRotY || 0.28;
+      engine.anim26_dulce.rotation.set(0, baseRotY, 0);
+      const u = engine.anim26_dulce.userData?._animUniforms;
+      if (u) {
+        u.uPawLift.value = 0;
+        u.uPawWave.value = 0;
+        u.uHeadNod.value = Math.sin(t * 2.1) * 0.055;
+        u.uHeadTurn.value = Math.sin(t * 1.05) * 0.075;
+        u.uBreath.value = (Math.sin(t * 2.5) * 0.5 + 0.5) * 0.022;
+      }
     }
   }
 };
