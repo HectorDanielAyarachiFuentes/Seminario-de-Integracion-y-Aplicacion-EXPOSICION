@@ -310,11 +310,15 @@
       const h = logicalHeight - pad * 2;
       const r = 10;
 
+      const accentColor = window.Scene3DMaterials?.harmonizeLabelColor
+        ? window.Scene3DMaterials.harmonizeLabelColor(color)
+        : color;
+
       ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
       ctx.shadowBlur = 16;
       ctx.shadowOffsetY = 4;
 
-      ctx.fillStyle = opts?.bg || "#ffffff";
+      ctx.fillStyle = opts?.bg || "#fdfcf9";
 
       ctx.beginPath();
       ctx.moveTo(pad + r, pad);
@@ -330,29 +334,32 @@
       ctx.fill();
 
       ctx.shadowColor = "transparent";
-      ctx.strokeStyle = opts?.borderColor || (isMain ? "rgba(180, 131, 36, 0.75)" : "rgba(15, 23, 42, 0.26)");
+      ctx.strokeStyle = opts?.borderColor || (isMain ? "rgba(180, 131, 36, 0.72)" : "rgba(30, 41, 59, 0.22)");
       ctx.lineWidth = isMain ? 2.5 : 2;
       ctx.stroke();
 
-      // Filete superior institucional en cartelas principales
+      // Filete superior institucional en principales y acento cromático sutil en secundarias
+      ctx.save();
+      ctx.clip();
       if (isMain) {
-        ctx.save();
-        ctx.clip();
         ctx.fillStyle = "#0f2d59";
         ctx.fillRect(pad, pad, w, 6);
         ctx.fillStyle = "#d4af37";
         ctx.fillRect(pad, pad + 6, w, 2);
-        ctx.restore();
+      } else {
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(pad, pad, w, 5);
       }
+      ctx.restore();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
       const contentBlockH = titleLines.length * titleLineH + gapDivider + subLines.length * subLineH;
-      let cursorY = pad + (h - contentBlockH) / 2 + titleLineH / 2 + (isMain ? 2 : 0);
+      let cursorY = pad + (h - contentBlockH) / 2 + titleLineH / 2 + 2;
 
       ctx.font = `800 ${fontTitleSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
-      ctx.fillStyle = color;
+      ctx.fillStyle = accentColor;
       titleLines.forEach((ln, i) => {
         ctx.fillText(ln, logicalWidth / 2, cursorY + i * titleLineH);
       });
@@ -733,8 +740,11 @@
     createMachinedChassis(w = 1.0, h = 0.14, d = 0.8, opts = {}) {
       const chassis = new THREE.Group();
 
+      const chassisHex = window.Scene3DMaterials?.harmonizeChassisHex
+        ? window.Scene3DMaterials.harmonizeChassisHex(opts.color || 0x1e293b)
+        : (opts.color || 0x1e293b);
       const bodyMat = new THREE.MeshStandardMaterial({
-        color: opts.color || 0x263142,
+        color: chassisHex,
         roughness: 0.52,
         metalness: 0.14,
         envMapIntensity: 0.75
@@ -774,13 +784,13 @@
       return chassis;
     },
 
-    /** Sello Institucional UNCo en Relieve Torneado de Alta Precisión */
+    /** Sello Institucional UNCo en Relieve con Esmalte Azul Marino y Filigrana Dorada */
     createAcademicSeal(radius = 0.14, opts = {}) {
       const sealGroup = new THREE.Group();
 
       const sealPts = [
-        new THREE.Vector2(0, -0.011),
-        new THREE.Vector2(radius * 0.96, -0.011),
+        new THREE.Vector2(0, -0.012),
+        new THREE.Vector2(radius * 0.96, -0.012),
         new THREE.Vector2(radius, -0.004),
         new THREE.Vector2(radius, 0.006),
         new THREE.Vector2(radius * 0.95, 0.012),
@@ -792,21 +802,104 @@
       );
       sealGroup.add(base);
 
-      const wreath = new THREE.Mesh(
-        new THREE.TorusGeometry(radius * 0.92, radius * 0.095, 18, 64),
-        this.goldMat(0xdfba52)
-      );
-      wreath.rotation.x = Math.PI / 2;
-      wreath.position.y = 0.011;
-      sealGroup.add(wreath);
+      // Anillo exterior de laurel dorado en ambas caras para evitar reversos lisos
+      const wreathGeo = new THREE.TorusGeometry(radius * 0.90, radius * 0.082, 18, 64);
+      const wreathMat = this.goldMat(0xe2b84a);
+      [0.011, -0.011].forEach((wy) => {
+        const wreath = new THREE.Mesh(wreathGeo, wreathMat);
+        wreath.rotation.x = Math.PI / 2;
+        wreath.position.y = wy;
+        sealGroup.add(wreath);
+      });
 
-      const sunCore = new THREE.Mesh(
-        new THREE.SphereGeometry(radius * 0.36, 32, 20),
-        this.goldMat(0xe0ba56)
-      );
-      sunCore.scale.set(1, 0.42, 1);
-      sunCore.position.y = 0.013;
-      sealGroup.add(sunCore);
+      // Textura esmaltada compartida en azul UNCo (#0d2346) con sol radiante y monograma
+      if (!window._uncoSealFaceTex) {
+        const s = 512;
+        const c = document.createElement("canvas");
+        c.width = s;
+        c.height = s;
+        const ctx = c.getContext("2d");
+        const cx = s / 2;
+        const cy = s / 2;
+
+        const bgGrad = ctx.createRadialGradient(cx, cy - 30, 12, cx, cy, s * 0.5);
+        bgGrad.addColorStop(0, "#1d4580");
+        bgGrad.addColorStop(0.62, "#0d2346");
+        bgGrad.addColorStop(1, "#081730");
+        ctx.fillStyle = bgGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.495, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Doble filete dorado perimetral
+        ctx.strokeStyle = "#e6bf5a";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.445, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(230, 191, 90, 0.72)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.395, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Rayos radiales finos de brújula / sol patagónico
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let i = 0; i < 24; i++) {
+          ctx.rotate((Math.PI * 2) / 24);
+          ctx.strokeStyle = i % 2 === 0 ? "rgba(240, 207, 112, 0.85)" : "rgba(240, 207, 112, 0.35)";
+          ctx.lineWidth = i % 2 === 0 ? 5 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -(i % 2 === 0 ? 112 : 128));
+          ctx.lineTo(0, -(i % 2 === 0 ? 182 : 168));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Medallón interior oscuro con iniciales institucionales
+        ctx.fillStyle = "#0b1f3d";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#e6bf5a";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.fillStyle = "#f4d172";
+        ctx.font = "800 56px 'Cinzel', Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("UNCo", cx, cy - 10);
+
+        ctx.fillStyle = "rgba(244, 209, 114, 0.86)";
+        ctx.font = "700 22px 'Inter', sans-serif";
+        ctx.fillText("CURZAS", cx, cy + 40);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 8;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        window._uncoSealFaceTex = tex;
+      }
+
+      const faceMat = new THREE.MeshBasicMaterial({
+        map: window._uncoSealFaceTex,
+        toneMapped: false
+      });
+      const faceGeo = new THREE.CircleGeometry(radius * 0.84, 48);
+
+      const frontFace = new THREE.Mesh(faceGeo, faceMat);
+      frontFace.rotation.x = -Math.PI / 2;
+      frontFace.position.y = 0.0135;
+      sealGroup.add(frontFace);
+
+      const backFace = new THREE.Mesh(faceGeo, faceMat);
+      backFace.rotation.x = Math.PI / 2;
+      backFace.position.y = -0.0135;
+      sealGroup.add(backFace);
 
       return sealGroup;
     },
@@ -991,9 +1084,12 @@
       const warmMarbleMat = this.marbleMat(0xebe5d8, 0.48);
       const goldMat = this.goldMat(0xe0ba56);
       const togaMat = new THREE.MeshStandardMaterial({
-        color: opts.togaColor !== undefined ? opts.togaColor : 0x163868,
-        roughness: 0.58,
-        metalness: 0.08
+        color: window.Scene3DMaterials?.harmonizeTogaHex
+          ? window.Scene3DMaterials.harmonizeTogaHex(opts.togaColor !== undefined ? opts.togaColor : 0x163868)
+          : (opts.togaColor !== undefined ? opts.togaColor : 0x163868),
+        roughness: 0.48,
+        metalness: 0.04,
+        envMapIntensity: 0.62
       });
 
       const buildFoot = (px, pz, yaw) => {
@@ -1225,12 +1321,12 @@
                 norMap.anisotropy = Math.min(16, this.renderer?.capabilities?.getMaxAnisotropy?.() || 8);
               }
               const carraraMat = new THREE.MeshStandardMaterial({
-                color: 0xf8f6f0,
-                roughness: 0.40,
+                color: 0xf6f2ea,
+                roughness: 0.48,
                 metalness: 0.02,
                 normalMap: norMap,
                 normalScale: new THREE.Vector2(1.15, 1.15),
-                envMapIntensity: 0.72
+                envMapIntensity: 0.64
               });
               carraraMat.userData._sharedMat = true;
               mesh.material = carraraMat;
@@ -1256,9 +1352,16 @@
     createRealDavidFigure(opts = {}) {
       const container = new THREE.Group();
       const targetHeight = opts.height !== undefined ? opts.height : 1.29;
-      const togaHex = opts.togaColor !== undefined ? opts.togaColor : 0x0284c7;
-      const beltHex = opts.beltColor !== undefined ? opts.beltColor : 0xdcb54b;
-      const marbleHex = opts.marbleColor !== undefined ? opts.marbleColor : 0xf7f4ed;
+      const rawTogaHex = opts.togaColor !== undefined ? opts.togaColor : 0x0284c7;
+      const togaHex = window.Scene3DMaterials?.harmonizeTogaHex
+        ? window.Scene3DMaterials.harmonizeTogaHex(rawTogaHex)
+        : rawTogaHex;
+      const beltHex = window.Scene3DMaterials?.harmonizeMetalHex
+        ? window.Scene3DMaterials.harmonizeMetalHex(opts.beltColor !== undefined ? opts.beltColor : 0xe2b84a)
+        : (opts.beltColor !== undefined ? opts.beltColor : 0xe2b84a);
+      const marbleHex = window.Scene3DMaterials?.harmonizeCeramicHex
+        ? window.Scene3DMaterials.harmonizeCeramicHex(opts.marbleColor !== undefined ? opts.marbleColor : 0xf6f2ea)
+        : (opts.marbleColor !== undefined ? opts.marbleColor : 0xf6f2ea);
       const fallbackScale = opts.fallbackScale !== undefined ? opts.fallbackScale : (targetHeight / 1.38);
       const url = opts.url || "assets/models/hy3d-model.glb";
 
@@ -1316,24 +1419,44 @@
 
           if (y >= 0.088 && y <= 0.148 && adx < 0.215) {
             outCol.copy(beltCol);
+            // Brillo escultórico sutil en el centro del cinturón dorado
+            const beltShade = 0.90 + 0.14 * Math.max(0, dz / 0.18);
+            outCol.multiplyScalar(beltShade);
           } else if (y >= -0.365 && y < 0.088 && adx < 0.29) {
             outCol.copy(togaCol);
+            // Sombreado suave de pliegues, cintura y bajo de la túnica
+            const waistAO = 0.84 + 0.16 * THREE.MathUtils.smoothstep(0.088 - y, 0.0, 0.09);
+            const hemShade = 0.86 + 0.14 * THREE.MathUtils.smoothstep(y - (-0.365), 0.0, 0.14);
+            const sideShade = 1.0 - 0.13 * THREE.MathUtils.smoothstep(adx, 0.10, 0.27);
+            const frontLift = dz > 0 ? 1.06 : 0.94;
+            outCol.multiplyScalar(waistAO * hemShade * sideShade * frontLift);
           } else if (y > 0.148 && y <= 0.615) {
             const frontScoop = dz > 0.01 && y > 0.49 && adx < (0.095 - (y - 0.49) * 0.08);
             const backScoop = dz <= 0.01 && y > 0.56 && adx < 0.085;
             const maxW = y < 0.44 ? 0.245 : (y < 0.55 ? 0.245 - (y - 0.44) * 0.36 : 0.205);
             if (!frontScoop && !backScoop && adx < maxW) {
               outCol.copy(togaCol);
+              // Realce aterciopelado del pecho y profundidad junto al cinturón y costados
+              const waistAO = 0.85 + 0.15 * THREE.MathUtils.smoothstep(y - 0.148, 0.0, 0.09);
+              const chestGlow = 0.97 + 0.10 * THREE.MathUtils.smoothstep(y, 0.22, 0.48) * (dz > 0 ? 1.0 : 0.2);
+              const sideShade = 1.0 - 0.12 * THREE.MathUtils.smoothstep(adx, 0.10, 0.24);
+              outCol.multiplyScalar(waistAO * chestGlow * sideShade);
             } else {
               outCol.copy(marbleCol);
+              const neckAO = (y > 0.50 && y < 0.615 && adx < 0.11) ? 0.93 : 1.0;
+              outCol.multiplyScalar(neckAO);
             }
           } else {
             outCol.copy(marbleCol);
+            // Oclusión suave en tobillos y bajo el mentón para acabado de mármol tallado
+            const footAO = 0.90 + 0.10 * THREE.MathUtils.smoothstep(y - (-1.00), 0.0, 0.22);
+            const skirtAO = (y < -0.365 && y > -0.49) ? 0.92 + 0.08 * THREE.MathUtils.smoothstep(-0.365 - y, 0.0, 0.12) : 1.0;
+            outCol.multiplyScalar(footAO * skirtAO);
           }
 
-          colors[i * 3] = outCol.r;
-          colors[i * 3 + 1] = outCol.g;
-          colors[i * 3 + 2] = outCol.b;
+          colors[i * 3] = Math.min(1, outCol.r);
+          colors[i * 3 + 1] = Math.min(1, outCol.g);
+          colors[i * 3 + 2] = Math.min(1, outCol.b);
         }
         geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
@@ -1353,9 +1476,9 @@
 
         const mat = new THREE.MeshStandardMaterial({
           vertexColors: true,
-          roughness: 0.44,
+          roughness: 0.48,
           metalness: 0.04,
-          envMapIntensity: 0.72
+          envMapIntensity: 0.62
         });
         mat.customProgramCacheKey = () => "david_real_rig_v1";
         mat.onBeforeCompile = (shader) => {

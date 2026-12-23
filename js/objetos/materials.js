@@ -93,18 +93,107 @@
 
   /** Suaviza el amarillo neón saturado (#ffd700) hacia oro champán de diseño industrial */
   function harmonizeMetalHex(color) {
-    if (color === 0xffd700) return 0xe0ba56;
+    if (color === 0xffd700) return 0xe2b84a;
     if (color === 0xfff8dc || color === 0xffea00) return 0xe5c770;
+    if (color === 0xdcb54b || color === 0xd4af37) return 0xdcb246;
     return color;
   }
 
   /** Evita blancos clínicos quemados, manteniéndolos en marfil editorial suave */
   function harmonizeCeramicHex(color) {
-    if (color === 0xffffff || color === 0xf8fafc) return 0xf6f4ee;
+    if (color === 0xffffff || color === 0xf8fafc) return 0xf6f2ea;
     return color;
   }
 
+  /** Unifica viejos chasis marrón caoba con la base pizarra editorial de la presentación */
+  function harmonizeChassisHex(color) {
+    if (color === 0x2e1204 || color === 0x3b1806) return 0x1e293b;
+    return color;
+  }
+
+  /**
+   * Realza y armoniza las túnicas de los Davids hacia pigmentos joya vivos y profundos
+   * (cobalto real, jade esmeralda, ámbar bruñido, rubí carmesí, amatista imperial),
+   * evitando tanto tonos pastel lavados como fucsias neón bajo ACESFilmic.
+   */
+  function harmonizeTogaHex(color) {
+    if (color === undefined || color === null) return 0x184ea8;
+    const c = new THREE.Color(color);
+    const hsl = { h: 0, s: 0, l: 0 };
+    c.getHSL(hsl);
+
+    // Respetar tonos neutros/pizarra intencionales (p. ej. docente abrumado en anim_09)
+    if (hsl.s < 0.28) return color;
+
+    let h = hsl.h;
+    // Evitar que los carmesíes fríos (be123c / e11d48) viren a rosa fucsia bajo la luz
+    if (h >= 0.91 && h <= 0.985) {
+      h = 0.982; // Rubí carmesí noble y vivo
+    }
+    // Calibrar amarillos/ocres hacia ámbar dorado cálido y rico
+    if (h >= 0.08 && h <= 0.145) {
+      h = Math.min(h, 0.112);
+    }
+
+    const s = THREE.MathUtils.clamp(Math.max(hsl.s, 0.72), 0.70, 0.88);
+    let l = hsl.l;
+    if (l < 0.28) l = 0.31; // Levanta azul UNCo muy oscuro para que se lea vivo y luminoso
+    else if (l > 0.45) l = 0.42; // Evita pastel/lavado bajo ACESFilmic
+    else l = Math.min(0.42, Math.max(0.32, l));
+
+    c.setHSL(h, s, l);
+    return c.getHex();
+  }
+
+  /** Armoniza cristales y gemas como vidrio joya vibrante (sin llegar a LED neón) */
+  function harmonizeGlassHex(color) {
+    if (color === undefined || color === null) return 0xf6f2ea;
+    if (color === 0xffffff || color === 0xf8fafc || color === 0xbae6fd) {
+      return harmonizeCeramicHex(color);
+    }
+    if (color === 0xffd700) return 0xe5b93c;
+
+    const c = new THREE.Color(color);
+    const hsl = { h: 0, s: 0, l: 0 };
+    c.getHSL(hsl);
+    if (hsl.s < 0.20) return color;
+
+    let h = hsl.h;
+    if (h >= 0.91 && h <= 0.985) h = 0.982;
+    const s = THREE.MathUtils.clamp(hsl.s, 0.56, 0.82);
+    const l = THREE.MathUtils.clamp(hsl.l, 0.36, 0.54);
+    c.setHSL(h, s, l);
+    return c.getHex();
+  }
+
+  /** Armoniza el color de acento tipográfico de las cartelas con la paleta joya */
+  function harmonizeLabelColor(cssColor) {
+    if (!cssColor || typeof cssColor !== "string" || !cssColor.startsWith("#")) return cssColor;
+    try {
+      const c = new THREE.Color(cssColor);
+      const hsl = { h: 0, s: 0, l: 0 };
+      c.getHSL(hsl);
+      if (hsl.s < 0.25) return cssColor;
+
+      let h = hsl.h;
+      if (h >= 0.91 && h <= 0.985) h = 0.982;
+      const s = THREE.MathUtils.clamp(hsl.s, 0.58, 0.82);
+      const l = THREE.MathUtils.clamp(hsl.l, 0.24, 0.38);
+      c.setHSL(h, s, l);
+      return `#${c.getHexString()}`;
+    } catch (_) {
+      return cssColor;
+    }
+  }
+
   window.Scene3DMaterials = {
+    harmonizeMetalHex,
+    harmonizeCeramicHex,
+    harmonizeChassisHex,
+    harmonizeTogaHex,
+    harmonizeGlassHex,
+    harmonizeLabelColor,
+
     /** Basalto / pizarra arquitectónica mate micro-texturada */
     graniteMat(color = 0x1e293b, roughness = 0.56, metalness = 0.14) {
       const tex = getSlateTexture();
@@ -126,53 +215,53 @@
         roughness: Math.max(0.24, roughness),
         metalness,
         roughnessMap: tex,
-        envMapIntensity: 1.18
+        envMapIntensity: 1.20
       });
     },
 
     /** Oro satinado armónico (sin brillo neón plástico) */
-    goldMat(color = 0xdfba52) {
+    goldMat(color = 0xe2b84a) {
       const tex = getBrushedMetalTexture();
       return new THREE.MeshStandardMaterial({
         color: harmonizeMetalHex(color),
         roughness: 0.22,
         metalness: 0.92,
         roughnessMap: tex,
-        envMapIntensity: 1.25
+        envMapIntensity: 1.26
       });
     },
 
     /** Cerámica / porcelana mate editorial cálida */
-    marbleMat(color = 0xf6f4ee, roughness = 0.60) {
+    marbleMat(color = 0xf6f2ea, roughness = 0.58) {
       const tex = getCeramicTexture();
       return new THREE.MeshStandardMaterial({
         color: harmonizeCeramicHex(color),
-        roughness: Math.max(0.52, roughness),
+        roughness: Math.max(0.50, roughness),
         metalness: 0.02,
         map: tex,
         bumpMap: tex,
         bumpScale: 0.0025,
-        envMapIntensity: 0.55
+        envMapIntensity: 0.56
       });
     },
 
-    /** Acrílico óptico esmerilado de estudio (Dieter Rams / Bauhaus) */
-    glassMat(color = 0xf8fafc, opts = {}) {
+    /** Acrílico óptico / vidrio joya de estudio */
+    glassMat(color = 0xf6f2ea, opts = {}) {
       const cleanOpts = { ...opts };
       delete cleanOpts.transmission;
       delete cleanOpts.thickness;
       delete cleanOpts.ior;
 
       return new THREE.MeshPhysicalMaterial({
-        color: harmonizeCeramicHex(color),
+        color: harmonizeGlassHex(color),
         roughness: cleanOpts.roughness !== undefined ? cleanOpts.roughness : 0.14,
         metalness: 0.08,
         transparent: true,
-        opacity: cleanOpts.opacity !== undefined ? cleanOpts.opacity : 0.54,
-        clearcoat: 1.0,
+        opacity: cleanOpts.opacity !== undefined ? cleanOpts.opacity : 0.68,
+        clearcoat: 0.94,
         clearcoatRoughness: 0.08,
         reflectivity: 0.85,
-        envMapIntensity: 1.32,
+        envMapIntensity: 1.22,
         ...cleanOpts,
         transmission: 0
       });

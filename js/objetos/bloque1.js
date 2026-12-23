@@ -674,6 +674,7 @@ window.Presentation3D_Objects["anim_02"] = {
 
     // 3. Escudo oficial UNCo en alto relieve superior
     const seal = engine.createAcademicSeal(0.10);
+    seal.rotation.x = Math.PI / 2;
     seal.position.set(0, 0.44, 0.028);
     cardGroup.add(seal);
 
@@ -983,6 +984,7 @@ window.Presentation3D_Objects["anim_04"] = {
     diptychGroup.add(archMesh);
 
     const archSeal = engine.createAcademicSeal(0.11);
+    archSeal.rotation.x = Math.PI / 2;
     archSeal.position.set(0, 0.96, 0.02);
     diptychGroup.add(archSeal);
 

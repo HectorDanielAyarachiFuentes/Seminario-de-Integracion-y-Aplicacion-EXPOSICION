@@ -310,7 +310,6 @@ window.Presentation3D_Objects["anim_22"] = {
     engine.anim22_seal.add(sealDisc);
 
     const sealUNCo = engine.createAcademicSeal(0.22);
-    sealUNCo.rotation.x = Math.PI / 2;
     sealUNCo.position.y = 0.025;
     engine.anim22_seal.add(sealUNCo);
 
@@ -678,6 +677,7 @@ window.Presentation3D_Objects["anim_24"] = {
 
     // Escudo institucional UNCo sobre el portal de la torre
     const seal = engine.createAcademicSeal(0.10);
+    seal.rotation.x = Math.PI / 2;
     seal.position.set(0, -0.32, 0.36);
     group.add(seal);
 
@@ -982,73 +982,82 @@ window.Presentation3D_Objects["anim_26"] = {
 
     // Pedestal escalonado ceremonial bajo la estela central
     const tierBase = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.44, 0.11, 0.78, 0.014, 3),
+      engine.getRoundedBoxGeo(1.48, 0.11, 0.72, 0.014, 3),
       engine.marbleMat(0xf4f1e8)
     );
-    tierBase.position.set(0, -0.78, -0.14);
+    tierBase.position.set(0, -0.82, -0.22);
     tierBase.castShadow = true;
     tierBase.receiveShadow = true;
     group.add(tierBase);
 
-    // Estela central arquitectónica con cornisa dorada y sello UNCo
+    // Soportes de latón satinado uniendo la estela elevada con el zócalo
+    [-0.50, 0.50].forEach((sx) => {
+      const riser = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.032, 0.042, 0.40, 20),
+        engine.brassMat(0xcfa346)
+      );
+      riser.position.set(sx, -0.60, -0.22);
+      group.add(riser);
+    });
+
+    // Estela central arquitectónica elevada (+0.22) para que los Davids no tapen el texto
     const wallSlab = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.36, 0.78, 0.10, 0.016, 3),
+      engine.getRoundedBoxGeo(1.38, 0.78, 0.10, 0.016, 3),
       engine.graniteMat(0x1e293b, 0.50, 0.16)
     );
-    wallSlab.position.set(0, -0.22, -0.16);
+    wallSlab.position.set(0, -0.02, -0.22);
     wallSlab.castShadow = true;
     group.add(wallSlab);
 
     const cornice = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.44, 0.05, 0.14, 0.010, 2),
-      engine.goldMat(0xe0ba56)
+      engine.getRoundedBoxGeo(1.46, 0.05, 0.14, 0.010, 2),
+      engine.goldMat(0xe2b84a)
     );
-    cornice.position.set(0, 0.19, -0.16);
+    cornice.position.set(0, 0.39, -0.22);
     group.add(cornice);
 
     const mainPlaque = engine.createEngravedPlaque(
-      1.22,
-      0.52,
+      1.24,
+      0.54,
       "AGRADECIMIENTOS",
       "Universidad Nacional del Comahue — CURZAS",
       ["CCC Licenciatura en Gestión de Recursos Humanos", "Seminario de Integración y Aplicación (SIA 2026)"],
       { theme: "dark" }
     );
-    mainPlaque.position.set(0, -0.22, -0.095);
+    mainPlaque.position.set(0, -0.02, -0.155);
     group.add(mainPlaque);
 
     // Sello UNCo coronando el frontón de la estela
-    const topSeal = engine.createAcademicSeal(0.18);
+    const topSeal = engine.createAcademicSeal(0.19);
     topSeal.rotation.x = Math.PI / 2;
-    topSeal.position.set(0, 0.36, -0.14);
+    topSeal.position.set(0, 0.56, -0.20);
     group.add(topSeal);
 
     // 4 Monumentos / Faros Honoríficos correspondientes a los 4 reconocimientos de Filmina 14
     const honors = [
       {
         title: "CÁTEDRA SIA", sub: "Noguera • Abeiro • Aguirre",
-        x: -1.04, z: -0.22, h: 0.96, labelY: 0.72, hex: 0x1d4ed8, color: "#1d4ed8", isOuter: true
+        x: -1.14, z: -0.34, h: 1.04, labelX: -1.30, labelY: 0.90, hex: 0x1a56c4, color: "#1a56c4", isOuter: true
       },
       {
         title: "TRIBUNAL EVALUADOR", sub: "Lectura y Aportes",
-        x: 1.04, z: -0.22, h: 0.96, labelY: 0.72, hex: 0xd97706, color: "#b45309", isOuter: true
+        x: 1.14, z: -0.34, h: 1.04, labelX: 1.30, labelY: 0.90, hex: 0xd98a0b, color: "#b4690e", isOuter: true
       },
       {
         title: "CURZAS Y 10 NODOS", sub: "Dpto. Adm. Pública",
-        x: -0.88, z: 0.42, h: 0.42, labelY: -0.04, hex: 0x0f766e, color: "#0f766e", isOuter: false
+        x: -1.18, z: 0.14, h: 0.44, labelX: -1.38, labelY: 0.16, hex: 0x0d8c7b, color: "#0d6e66", isOuter: false
       },
       {
         title: "FAMILIA Y PARES", sub: "Sostén Cotidiano",
-        x: 0.88, z: 0.42, h: 0.42, labelY: -0.04, hex: 0xe11d48, color: "#be123c", isOuter: false
+        x: 1.18, z: 0.14, h: 0.44, labelX: 1.38, labelY: 0.16, hex: 0xb81d38, color: "#9f1d35", isOuter: false
       }
     ];
 
     engine.anim26_rings = [];
     honors.forEach((hItem, idx) => {
-      const baseTopY = hItem.isOuter ? -0.84 + hItem.h / 2 : -0.84 + hItem.h / 2;
       if (hItem.isOuter) {
         const col = engine.createClassicalColumn(hItem.h, 0.072, 0xcfa346, true);
-        col.position.set(hItem.x, -0.36, hItem.z);
+        col.position.set(hItem.x, -0.32, hItem.z);
         group.add(col);
       } else {
         const podPts = [
@@ -1064,10 +1073,10 @@ window.Presentation3D_Objects["anim_26"] = {
         group.add(pod);
       }
 
-      const gemY = hItem.isOuter ? 0.30 : -0.31;
+      const gemY = hItem.isOuter ? 0.38 : -0.29;
       const gem = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.105, 1),
-        engine.glassMat(hItem.hex, { opacity: 0.90, roughness: 0.08 })
+        engine.glassMat(hItem.hex, { opacity: 0.90, roughness: 0.10 })
       );
       gem.position.set(hItem.x, gemY, hItem.z);
       group.add(gem);
@@ -1085,7 +1094,7 @@ window.Presentation3D_Objects["anim_26"] = {
         false,
         { x: 0.62, y: 0.18 }
       );
-      honSprite.position.set(hItem.x, hItem.labelY, hItem.z);
+      honSprite.position.set(hItem.labelX, hItem.labelY, hItem.z);
       group.add(honSprite);
     });
 
@@ -1095,24 +1104,24 @@ window.Presentation3D_Objects["anim_26"] = {
       "#0f2d59",
       true
     );
-    titleSprite.position.set(0, 1.30, 0);
+    titleSprite.position.set(0, 1.50, 0);
     group.add(titleSprite);
 
     g.add(group);
 
-    // ── TODOS LOS DAVIDS DEL CONOCIMIENTO SALUDANDO EN CORO DE GRATITUD ──
+    // ── TODOS LOS DAVIDS DEL CONOCIMIENTO SALUDANDO EN CORO (PALETA JOYA VIVA, SIN TAPAR LA ESTELA) ──
     const cast26 = [
-      { x: -0.96, z: 0.56, scale: 0.42, col: 0x1d4ed8, rotY: 0.34, laurel: false, phase: 0.0 },
-      { x: -0.48, z: 0.64, scale: 0.44, col: 0x0f766e, rotY: 0.16, laurel: false, phase: 0.7 },
-      { x: 0.0,   z: 0.68, scale: 0.48, col: 0x0f2d59, rotY: 0.0,  laurel: true,  phase: 1.4 },
-      { x: 0.48,  z: 0.64, scale: 0.44, col: 0xd97706, rotY: -0.16, laurel: false, phase: 2.1 },
-      { x: 0.96,  z: 0.56, scale: 0.42, col: 0xbe123c, rotY: -0.34, laurel: false, phase: 2.8 }
+      { x: -0.84, z: 0.44, scale: 0.38, col: 0x1652c4, rotY: 0.34, laurel: false, phase: 0.0 },
+      { x: -0.42, z: 0.50, scale: 0.40, col: 0x0d8c7b, rotY: 0.16, laurel: false, phase: 0.7 },
+      { x: 0.0,   z: 0.54, scale: 0.43, col: 0x123e96, rotY: 0.0,  laurel: true,  phase: 1.4 },
+      { x: 0.42,  z: 0.50, scale: 0.40, col: 0xd98a0b, rotY: -0.16, laurel: false, phase: 2.1 },
+      { x: 0.84,  z: 0.44, scale: 0.38, col: 0xb81d38, rotY: -0.34, laurel: false, phase: 2.8 }
     ];
     engine.anim26_figs = [];
     cast26.forEach((actor) => {
       const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14, 0.17, 0.055, 24),
-        engine.marbleMat(0xf8f6f0, 0.36)
+        new THREE.CylinderGeometry(0.135, 0.16, 0.055, 24),
+        engine.marbleMat(0xf6f2ea, 0.42)
       );
       ped.position.set(actor.x, -1.01, actor.z);
       ped.receiveShadow = true;
@@ -1130,15 +1139,15 @@ window.Presentation3D_Objects["anim_26"] = {
       engine.anim26_figs.push({ fig, phase: actor.phase });
     });
 
-    // ── DULCE: Escultura real coloreada desde su foto, acompañando en primera fila ──
-    const dulceX = -0.95;
-    const dulceZ = 1.00;
-    const dulceRotY = 0.28;
+    // ── DULCE: Escultura fiel armonizada con la iluminación y brillo del estudio ──
+    const dulceX = -1.06;
+    const dulceZ = 0.86;
+    const dulceRotY = 0.30;
     const dulceTopY = -0.9835;
 
     const dulcePed = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.215, 0.055, 32),
-      engine.marbleMat(0xf8f6f0, 0.38)
+      new THREE.CylinderGeometry(0.18, 0.205, 0.055, 32),
+      engine.marbleMat(0xf6f2ea, 0.44)
     );
     dulcePed.position.set(dulceX, -1.011, dulceZ);
     dulcePed.receiveShadow = true;
@@ -1146,24 +1155,104 @@ window.Presentation3D_Objects["anim_26"] = {
     g.add(dulcePed);
 
     const dulceRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.196, 0.008, 12, 48),
-      engine.goldMat(0xe0ba56)
+      new THREE.TorusGeometry(0.186, 0.008, 12, 48),
+      engine.goldMat(0xe2b84a)
     );
     dulceRim.rotation.x = Math.PI / 2;
     dulceRim.position.set(dulceX, -0.986, dulceZ);
     g.add(dulceRim);
 
+    const dulceCradle = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.32, 0.075, 0.10, 0.012, 2),
+      engine.graniteMat(0x1e293b, 0.54, 0.15)
+    );
+    dulceCradle.position.set(dulceX + 0.04, -1.00, dulceZ + 0.22);
+    dulceCradle.rotation.y = dulceRotY;
+    dulceCradle.castShadow = true;
+    g.add(dulceCradle);
+
     const dulcePlaque = engine.createEngravedPlaque(
-      0.28,
-      0.098,
+      0.34,
+      0.115,
       "DULCE",
       "Compañía fiel",
       [],
       { theme: "dark" }
     );
-    dulcePlaque.position.set(dulceX + 0.06, -0.992, dulceZ + 0.245);
-    dulcePlaque.rotation.set(-0.48, dulceRotY, 0);
+    dulcePlaque.position.set(dulceX + 0.05, -0.96, dulceZ + 0.25);
+    dulcePlaque.rotation.set(-0.32, dulceRotY, 0);
     g.add(dulcePlaque);
+
+    // ── CONTRAPESO CEREMONIAL DERECHO (Equilibrio simétrico con Dulce) ──
+    const folioX = 1.06;
+    const folioZ = 0.86;
+    const folioRotY = -0.30;
+
+    const folioPed = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.205, 0.055, 32),
+      engine.marbleMat(0xf6f2ea, 0.44)
+    );
+    folioPed.position.set(folioX, -1.011, folioZ);
+    folioPed.receiveShadow = true;
+    folioPed.castShadow = true;
+    g.add(folioPed);
+
+    const folioRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.186, 0.008, 12, 48),
+      engine.goldMat(0xe2b84a)
+    );
+    folioRim.rotation.x = Math.PI / 2;
+    folioRim.position.set(folioX, -0.986, folioZ);
+    g.add(folioRim);
+
+    const miniTome = new THREE.Group();
+    miniTome.position.set(folioX, -0.952, folioZ);
+    miniTome.rotation.y = folioRotY + 0.22;
+    const tomeCover = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.24, 0.062, 0.19, 0.008, 2),
+      new THREE.MeshStandardMaterial({ color: 0x163d7a, roughness: 0.46, metalness: 0.10, envMapIntensity: 0.72 })
+    );
+    tomeCover.castShadow = true;
+    miniTome.add(tomeCover);
+    const tomePages = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.044, 0.175),
+      engine.marbleMat(0xf6f2ea, 0.56)
+    );
+    tomePages.position.x = 0.01;
+    miniTome.add(tomePages);
+    const tomeRibbon = new THREE.Mesh(
+      new THREE.BoxGeometry(0.022, 0.068, 0.205),
+      new THREE.MeshStandardMaterial({ color: 0xb81d38, roughness: 0.48, metalness: 0.06 })
+    );
+    tomeRibbon.position.set(0.02, 0.002, 0);
+    miniTome.add(tomeRibbon);
+    const tomeBand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.248, 0.014, 0.196),
+      engine.goldMat(0xe2b84a)
+    );
+    miniTome.add(tomeBand);
+    g.add(miniTome);
+
+    const folioCradle = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.32, 0.075, 0.10, 0.012, 2),
+      engine.graniteMat(0x1e293b, 0.54, 0.15)
+    );
+    folioCradle.position.set(folioX - 0.04, -1.00, folioZ + 0.22);
+    folioCradle.rotation.y = folioRotY;
+    folioCradle.castShadow = true;
+    g.add(folioCradle);
+
+    const folioPlaque = engine.createEngravedPlaque(
+      0.34,
+      0.115,
+      "TFG 2026/27",
+      "CURZAS • UNCo",
+      [],
+      { theme: "dark" }
+    );
+    folioPlaque.position.set(folioX - 0.05, -0.96, folioZ + 0.25);
+    folioPlaque.rotation.set(-0.32, folioRotY, 0);
+    g.add(folioPlaque);
 
     const dulcePivot = new THREE.Group();
     dulcePivot.position.set(dulceX, dulceTopY, dulceZ);
@@ -1177,7 +1266,7 @@ window.Presentation3D_Objects["anim_26"] = {
         if (!geo || !mat || dulcePivot.userData._mounted) return;
         dulcePivot.userData._mounted = true;
         const mesh = new THREE.Mesh(geo, mat);
-        const s = 0.50 / 1.9574;
+        const s = 0.42 / 1.9574;
         mesh.scale.setScalar(s);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -1222,11 +1311,11 @@ window.Presentation3D_Objects["anim_26"] = {
 
                 const mat = new THREE.MeshStandardMaterial({
                   vertexColors: true,
-                  roughness: 0.96,
-                  metalness: 0.0,
-                  envMapIntensity: 0.12
+                  roughness: 0.62,
+                  metalness: 0.02,
+                  envMapIntensity: 0.50
                 });
-                mat.customProgramCacheKey = () => "dulce_paw_rig_v1";
+                mat.customProgramCacheKey = () => "dulce_paw_rig_v2";
                 mat.onBeforeCompile = (shader) => {
                   Object.assign(shader.uniforms, dulceUniforms);
                   shader.vertexShader = shader.vertexShader
@@ -1271,6 +1360,15 @@ window.Presentation3D_Objects["anim_26"] = {
                       }
                       transformed = dq;`
                     );
+                  // Acabado porcelana pintada cálida: integra el pelaje de Dulce a la luz del estudio
+                  shader.fragmentShader = shader.fragmentShader.replace(
+                    "#include <color_fragment>",
+                    `#include <color_fragment>
+                    float dLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+                    diffuseColor.rgb = mix(vec3(dLuma), diffuseColor.rgb, 0.88);
+                    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.88, 0.78), 0.10);
+                    diffuseColor.rgb = clamp(diffuseColor.rgb * 1.04 + vec3(0.015, 0.012, 0.008), 0.0, 1.0);`
+                  );
                 };
                 mat.userData._sharedMat = true;
                 window._dulceGLBGeo = foundGeo;
