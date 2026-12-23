@@ -900,254 +900,542 @@ window.Presentation3D_Objects["anim_14"] = {
 };
 
 // ──────────────────────────────────────────────────────────────────────────
-// 15. CONCEPTO C — LOS TRES DAVIDS EN DIÁLOGO: Poligobernanza, Estado y Poder Compartido
-//     (Cao y Blutman • Oszlak • Matus) — 3 Davids reales (hy3d-model.glb) con rig GPU
+// 15. AUTORES COMPLEMENTARIOS — 3 ESCENARIOS INDEPENDIENTES (2 DAVIDS POR AUTOR)
+//     1) Cao y Blutman: Red de Poligobernanza (4 Planos: UNCo, CURZAS, Nodos, ADUNC)
+//     2) Oscar Oszlak: Capacidades Estatales Digitales (PEDCO · SIU · Drive)
+//     3) Carlos Matus: Poder Compartido y Pacto Horizontal (Acuerdo / Balanza)
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_15"] = {
   build(engine, g) {
-    // 1. Basamento circular de mármol con dos anillos concéntricos minimalistas
-    engine.createMuseumPlinth(g, 1.56, 0.22, -1.22);
+    // 1. Basamento amplio circular con tres plataformas editoriales en triángulo
+    engine.createMuseumPlinth(g, 1.78, 0.22, -1.22);
     const floorY = -1.0385;
 
-    const ivoryMat = engine.marbleMat(0xf7f5ef, 0.42);
+    const ivoryMat = engine.marbleMat(0xf6f2ea, 0.50);
+    const slateMat = engine.graniteMat(0x1e293b, 0.52, 0.16);
     const brassMat = engine.brassMat(0xcfa346);
-    const goldMat = engine.goldMat(0xe0ba56);
+    const goldMat = engine.goldMat(0xe2b84a);
 
-    [1.18, 0.68].forEach((rad, i) => {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(rad, i === 0 ? 0.011 : 0.009, 14, 72),
-        brassMat
+    // Helper de isla pizarra + tapa marfil + aro dorado
+    const createIsland = (x, z, radius, height, sides = 48) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, floorY, z);
+
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius * 1.04, height, sides),
+        slateMat
       );
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = floorY + 0.008;
-      g.add(ring);
-    });
+      base.position.y = height / 2;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      grp.add(base);
 
-    // 2. Tres Davids protagonistas grandes en triángulo (1 David = 1 autor)
-    const cast15 = [
-      {
-        id: "cao",
-        label: "Cao y Blutman",
-        color: "#186098",
-        x: -0.84, z: 0.24, rotY: 0.56,
-        scale: 0.88, toga: 0x186098, laurel: false, useRealGLB: true,
-        lblPos: [-0.94, floorY + 0.14, 0.72], lblW: 0.56
-      },
-      {
-        id: "oszlak",
-        label: "Oszlak",
-        color: "#0284c7",
-        x: 0.0, z: -0.44, rotY: 0.0,
-        scale: 0.90, toga: 0x0284c7, laurel: true, useRealGLB: true,
-        lblPos: [0.0, floorY + 0.14, 0.42], lblW: 0.36
-      },
-      {
-        id: "matus",
-        label: "Matus",
-        color: "#7c3aed",
-        x: 0.84, z: 0.24, rotY: -0.56,
-        scale: 0.88, toga: 0x7c3aed, laurel: false, useRealGLB: true,
-        lblPos: [0.94, floorY + 0.14, 0.72], lblW: 0.36
-      }
-    ];
-
-    engine.anim15_figs = [];
-    engine.anim15_artifacts = [];
-    const artifactAnchors = [];
-
-    cast15.forEach((actor, idx) => {
-      const fig = engine.createRealDavidFigure({
-        height: actor.id === "oszlak" ? 1.32 : 1.29,
-        togaColor: actor.toga,
-        beltColor: 0xdcb54b,
-        marbleColor: 0xf7f4ed,
-        laurel: actor.laurel
-      });
-      fig.position.set(actor.x, floorY, actor.z);
-      fig.rotation.y = actor.rotY;
-      g.add(fig);
-      engine.anim15_figs.push({ fig, phase: idx * 1.65, baseRotY: actor.rotY });
-
-      // Posición exacta de la pieza simbólica flotando sobre ambas manos levantadas
-      const forward = new THREE.Vector3(Math.sin(actor.rotY), 0, Math.cos(actor.rotY));
-      const hLift = actor.id === "oszlak" ? 1.34 : 1.31;
-      const artPos = new THREE.Vector3(
-        actor.x + forward.x * 0.21,
-        floorY + hLift,
-        actor.z + forward.z * 0.21
+      const top = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius * 0.94, radius * 0.96, 0.018, sides),
+        ivoryMat
       );
-      artifactAnchors.push(artPos);
+      top.position.y = height + 0.009;
+      top.receiveShadow = true;
+      grp.add(top);
 
-      const artGroup = new THREE.Group();
-      artGroup.position.copy(artPos);
-
-      if (actor.id === "cao") {
-        // Esfera armilar dorada entrelazada (poligobernanza en red)
-        const r1 = engine.createBrassArmillaryRing(0.18, 0.011);
-        const r2 = engine.createBrassArmillaryRing(0.18, 0.011);
-        r2.rotation.x = Math.PI / 2;
-        const r3 = engine.createBrassArmillaryRing(0.15, 0.009);
-        r3.rotation.y = Math.PI / 3;
-        r3.rotation.z = Math.PI / 5;
-        const core = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 16), goldMat);
-        artGroup.add(r1, r2, r3, core);
-        engine.anim15_armillary = artGroup;
-      } else if (actor.id === "oszlak") {
-        // Cristal octaedro celeste translúcido (capacidades estatales digitales)
-        const crystal = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.165, 0),
-          engine.glassMat(0x38bdf8, { opacity: 0.88, roughness: 0.06, transmission: 0.65 })
-        );
-        crystal.scale.set(1.05, 0.92, 1.05);
-        const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.072, 0), ivoryMat);
-        artGroup.add(crystal, inner);
-        const glow = new THREE.PointLight(0x38bdf8, 1.15, 2.0);
-        glow.position.set(0, 0, 0.08);
-        artGroup.add(glow);
-        engine.anim15_core = artGroup;
-      } else {
-        // Arco / balanza semicircular abierta de latón (poder compartido)
-        const arc = new THREE.Mesh(
-          new THREE.TorusGeometry(0.16, 0.016, 14, 40, Math.PI),
-          goldMat
-        );
-        arc.rotation.z = Math.PI;
-        const bar = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.009, 0.009, 0.36, 12),
-          brassMat
-        );
-        bar.rotation.z = Math.PI / 2;
-        [-0.18, 0.18].forEach((sx) => {
-          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), goldMat);
-          cap.position.x = sx;
-          artGroup.add(cap);
-        });
-        artGroup.rotation.y = actor.rotY;
-        artGroup.add(arc, bar);
-        engine.anim15_balance = artGroup;
-      }
-
-      g.add(artGroup);
-      engine.anim15_artifacts.push({ grp: artGroup, baseY: artPos.y, phase: idx * 1.4 });
-
-      // Micro-etiqueta minimalista (solo el apellido del autor)
-      const tag = engine.createLabelSprite(actor.label, "", actor.color, false, { x: actor.lblW, y: 0.12 });
-      tag.position.set(actor.lblPos[0], actor.lblPos[1], actor.lblPos[2]);
-      g.add(tag);
-    });
-
-    // 3. Perla luminosa central suspendida y 3 arcos dorados convergentes
-    const apexPos = new THREE.Vector3(0, 1.02, -0.02);
-    const pearl = new THREE.Mesh(
-      new THREE.SphereGeometry(0.085, 24, 20),
-      new THREE.MeshStandardMaterial({
-        color: 0xfffdf8,
-        emissive: 0xfef3c7,
-        emissiveIntensity: 0.45,
-        roughness: 0.18,
-        metalness: 0.08
-      })
-    );
-    pearl.position.copy(apexPos);
-    g.add(pearl);
-    engine.anim15_pearl = pearl;
-
-    artifactAnchors.forEach((pVec, idx) => {
-      const start = pVec.clone().add(new THREE.Vector3(0, idx === 1 ? 0.17 : 0.18, 0));
-      const ctrl = new THREE.Vector3(
-        THREE.MathUtils.lerp(start.x, apexPos.x, 0.35),
-        apexPos.y + (idx === 1 ? -0.18 : 0.06),
-        THREE.MathUtils.lerp(start.z, apexPos.z, 0.35)
-      );
-      const curve = new THREE.QuadraticBezierCurve3(start, ctrl, apexPos);
-      const arcTube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 24, 0.011, 10, false),
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(radius * 0.97, 0.010, 14, sides === 8 ? 8 : 56),
         goldMat
       );
-      g.add(arcTube);
+      rim.rotation.x = Math.PI / 2;
+      if (sides === 8) rim.rotation.z = Math.PI / 8;
+      rim.position.y = height + 0.004;
+      grp.add(rim);
+
+      grp.userData.topY = height + 0.018;
+      g.add(grp);
+      return grp;
+    };
+
+    // Helper para pantalla digital de Oszlak (PEDCO • SIU • Drive — sin fiscalización)
+    const makeDigitalPanelTex = () => {
+      const cw = 384;
+      const ch = 256;
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#0b2244";
+      ctx.fillRect(0, 0, cw, ch);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(10, 10, cw - 20, ch - 20);
+
+      ctx.fillStyle = "#f4d172";
+      ctx.font = "800 22px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("CAPACIDADES DIGITALES", cw / 2, 42);
+
+      // Tres filas de gestión: PEDCO / SIU / DRIVE
+      const rows = [
+        { lbl: "PEDCO", pct: 0.82, col: "#38bdf8" },
+        { lbl: "SIU",   pct: 0.72, col: "#34d399" },
+        { lbl: "DRIVE", pct: 0.88, col: "#fbbf24" }
+      ];
+      rows.forEach((r, i) => {
+        const y = 90 + i * 48;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 20px 'Inter', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(r.lbl, 34, y + 8);
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.fillRect(120, y - 10, 224, 24);
+        ctx.fillStyle = r.col;
+        ctx.fillRect(120, y - 10, Math.round(224 * r.pct), 24);
+      });
+
+      ctx.fillStyle = "#bae6fd";
+      ctx.font = "600 16px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Gestión formativa • Sin fiscalización", cw / 2, 228);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      return tex;
+    };
+
+    // Helper para acta de acuerdo de Matus
+    const makePactTex = () => {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 176;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#faf5ea";
+      ctx.fillRect(0, 0, 256, 176);
+      ctx.strokeStyle = "#cfa346";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(8, 8, 240, 160);
+      ctx.fillStyle = "#164487";
+      ctx.font = "800 20px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("PACTO HORIZONTAL", 128, 38);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "700 17px 'Inter', sans-serif";
+      ctx.fillText("✓ Voluntario", 128, 76);
+      ctx.fillText("✓ Anónimo", 128, 108);
+      ctx.fillText("✓ 0 Legajos", 128, 140);
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      return tex;
+    };
+
+    engine.anim15_data = {
+      caoFigs: [],
+      caoRings: [],
+      caoPassOrb: null,
+      oszFigs: [],
+      oszTablet: null,
+      oszCrystal: null,
+      matusFigs: [],
+      matusScaleBeam: null,
+      matusOrb: null
+    };
+
+    // ══════════════════════════════════════════════════════════════════════
+    // ESCENA 1 — CAO Y BLUTMAN (IZQ): POLIGOBERNANZA EN RED (4 PLANOS)
+    // ══════════════════════════════════════════════════════════════════════
+    const caoIsland = createIsland(-1.02, 0.24, 0.54, 0.08, 48);
+    const caoTop = caoIsland.userData.topY;
+
+    // Torre central de 4 anillos escalonados (UNCo · CURZAS · Nodos · ADUNC)
+    const towerCenter = new THREE.Group();
+    towerCenter.position.set(0, caoTop, -0.02);
+    const spire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, 0.024, 0.58, 16),
+      brassMat
+    );
+    spire.position.y = 0.29;
+    towerCenter.add(spire);
+
+    const planeColors = [0x1652c4, 0x0d8c7b, 0xd98a0b, 0xb81d38];
+    [0.19, 0.15, 0.12, 0.085].forEach((rad, i) => {
+      const rGrp = new THREE.Group();
+      rGrp.position.y = 0.12 + i * 0.135;
+      const ring = engine.createBrassArmillaryRing(rad, 0.008);
+      ring.rotation.x = Math.PI / 2;
+      rGrp.add(ring);
+
+      const nodeOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.026, 14, 14),
+        engine.glassMat(planeColors[i], { opacity: 0.94, roughness: 0.08 })
+      );
+      nodeOrb.position.set(rad, 0, 0);
+      rGrp.add(nodeOrb);
+
+      towerCenter.add(rGrp);
+      engine.anim15_data.caoRings.push(rGrp);
+    });
+    caoIsland.add(towerCenter);
+
+    // Orbe dorado que ambos Davids se pasan a través de la red de 4 planos
+    const passOrb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.044, 1),
+      goldMat
+    );
+    caoIsland.add(passOrb);
+    engine.anim15_data.caoPassOrb = passOrb;
+
+    // 2 Davids de Cao y Blutman enfrentados coordinando la red
+    [
+      { x: -0.30, z: 0.08, rotY: 1.24, col: 0x1652c4, role: "sender" },
+      { x:  0.30, z: 0.08, rotY: -1.24, col: 0x0d8c7b, role: "receiver" }
+    ].forEach((d) => {
+      const fig = engine.createClassicalFigure({
+        scale: 0.43,
+        pose: "open",
+        togaColor: d.col
+      });
+      fig.position.set(d.x, caoTop, d.z);
+      fig.rotation.y = d.rotY;
+      caoIsland.add(fig);
+      engine.anim15_data.caoFigs.push({ fig, role: d.role, scale: 0.43 });
     });
 
-    // 4. Un único título sobrio en la cúspide
+    const lblCao = engine.createLabelSprite(
+      "CAO Y BLUTMAN",
+      "Poligobernanza • 4 Planos en Red",
+      "#164487",
+      false,
+      { x: 0.68, y: 0.18 }
+    );
+    lblCao.position.set(-1.02, floorY + 0.88, 0.24);
+    g.add(lblCao);
+
+    // ══════════════════════════════════════════════════════════════════════
+    // ESCENA 2 — OSCAR OSZLAK (CENTRO ELEVADO): CAPACIDADES DIGITALES
+    // ══════════════════════════════════════════════════════════════════════
+    const oszIsland = createIsland(0.0, -0.46, 0.58, 0.18, 8);
+    const oszTop = oszIsland.userData.topY;
+
+    // Consola digital estatal elevada atrás (PEDCO • SIU • Drive)
+    const consoleGrp = new THREE.Group();
+    consoleGrp.position.set(0, oszTop, -0.18);
+
+    [-0.22, 0.22].forEach((px) => {
+      const leg = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.014, 0.018, 0.54, 14),
+        brassMat
+      );
+      leg.position.set(px, 0.27, 0);
+      consoleGrp.add(leg);
+    });
+
+    const frame = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.56, 0.36, 0.032, 0.010, 2),
+      goldMat
+    );
+    frame.position.set(0, 0.46, 0);
+    frame.castShadow = true;
+    consoleGrp.add(frame);
+
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.50, 0.30),
+      new THREE.MeshBasicMaterial({ map: makeDigitalPanelTex(), toneMapped: false })
+    );
+    screen.position.set(0, 0.46, 0.018);
+    consoleGrp.add(screen);
+
+    const oszCrystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.068, 0),
+      engine.glassMat(0x0ea5e9, { opacity: 0.92, roughness: 0.06 })
+    );
+    oszCrystal.position.set(0, 0.72, 0);
+    consoleGrp.add(oszCrystal);
+    engine.anim15_data.oszCrystal = oszCrystal;
+    oszIsland.add(consoleGrp);
+
+    // 2 Davids de Oszlak operando y analizando la gestión digital
+    const oszSpecs = [
+      { x: -0.27, z: 0.14, rotY: 0.65, col: 0x123e96, laurel: true, role: "operator" },
+      { x:  0.27, z: 0.14, rotY: -0.65, col: 0x0284c7, laurel: false, role: "analyst" }
+    ];
+    oszSpecs.forEach((d) => {
+      const fig = engine.createClassicalFigure({
+        scale: 0.43,
+        pose: "open",
+        togaColor: d.col,
+        laurel: d.laurel
+      });
+      fig.position.set(d.x, oszTop, d.z);
+      fig.rotation.y = d.rotY;
+      let tablet = null;
+      if (d.role === "analyst") {
+        tablet = new THREE.Mesh(
+          engine.getRoundedBoxGeo(0.14, 0.18, 0.016, 0.004, 2),
+          slateMat
+        );
+        fig.add(tablet);
+        engine.anim15_data.oszTablet = tablet;
+      }
+      oszIsland.add(fig);
+      engine.anim15_data.oszFigs.push({ fig, role: d.role, scale: 0.43 });
+    });
+
+    const lblOsz = engine.createLabelSprite(
+      "OSCAR OSZLAK",
+      "Capacidades Estatales • PEDCO / SIU / Drive",
+      "#0284c7",
+      false,
+      { x: 0.78, y: 0.18 }
+    );
+    lblOsz.position.set(0.0, floorY + 1.18, -0.46);
+    g.add(lblOsz);
+
+    // ══════════════════════════════════════════════════════════════════════
+    // ESCENA 3 — CARLOS MATUS (DER): PODER COMPARTIDO Y PACTO HORIZONTAL
+    // ══════════════════════════════════════════════════════════════════════
+    const matusIsland = createIsland(1.02, 0.24, 0.54, 0.08, 48);
+    const matusTop = matusIsland.userData.topY;
+
+    // Mesa redonda de pacto con balanza de poder compartido y acta firmada
+    const tableGrp = new THREE.Group();
+    tableGrp.position.set(0, matusTop, 0.04);
+
+    const tblPed = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.085, 0.20, 20),
+      slateMat
+    );
+    tblPed.position.y = 0.10;
+    tableGrp.add(tblPed);
+
+    const tblTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.21, 0.21, 0.024, 32),
+      ivoryMat
+    );
+    tblTop.position.y = 0.21;
+    tblTop.castShadow = true;
+    tableGrp.add(tblTop);
+
+    const tblRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.21, 0.008, 12, 32),
+      goldMat
+    );
+    tblRim.rotation.x = Math.PI / 2;
+    tblRim.position.y = 0.21;
+    tableGrp.add(tblRim);
+
+    // Acta de acuerdo sobre la mesa (Voluntario · Anónimo · 0 Legajos)
+    const pactSheet = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.20, 0.14),
+      new THREE.MeshBasicMaterial({ map: makePactTex(), toneMapped: false })
+    );
+    pactSheet.rotation.x = -Math.PI / 2;
+    pactSheet.position.set(0, 0.224, 0.06);
+    tableGrp.add(pactSheet);
+
+    // Balanza clásica en el fondo de la mesa (se equilibra al lograr el acuerdo)
+    const scalePole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.010, 0.014, 0.28, 12),
+      brassMat
+    );
+    scalePole.position.set(0, 0.35, -0.09);
+    tableGrp.add(scalePole);
+
+    const scaleBeam = new THREE.Group();
+    scaleBeam.position.set(0, 0.48, -0.09);
+    const beamBar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.007, 0.007, 0.30, 12),
+      goldMat
+    );
+    beamBar.rotation.z = Math.PI / 2;
+    scaleBeam.add(beamBar);
+    [-0.14, 0.14].forEach((px) => {
+      const pan = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.032, 0.016, 18),
+        brassMat
+      );
+      pan.position.set(px, -0.055, 0);
+      scaleBeam.add(pan);
+    });
+    tableGrp.add(scaleBeam);
+    engine.anim15_data.matusScaleBeam = scaleBeam;
+
+    const pactSpark = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.032, 0),
+      engine.glassMat(0xd98a0b, { opacity: 0.94, roughness: 0.06 })
+    );
+    pactSpark.position.set(0, 0.34, 0.04);
+    tableGrp.add(pactSpark);
+    engine.anim15_data.matusOrb = pactSpark;
+    matusIsland.add(tableGrp);
+
+    // 2 Davids de Matus negociando en plano horizontal y sellando el acuerdo
+    [
+      { x: -0.32, z: 0.06, rotY: 1.48, col: 0x7c3aed, role: "left" },
+      { x:  0.32, z: 0.06, rotY: -1.48, col: 0xd98a0b, role: "right" }
+    ].forEach((d) => {
+      const fig = engine.createClassicalFigure({
+        scale: 0.43,
+        pose: "open",
+        togaColor: d.col
+      });
+      fig.position.set(d.x, matusTop, d.z);
+      fig.rotation.y = d.rotY;
+      matusIsland.add(fig);
+      engine.anim15_data.matusFigs.push({ fig, role: d.role, scale: 0.43 });
+    });
+
+    const lblMatus = engine.createLabelSprite(
+      "CARLOS MATUS",
+      "Poder Compartido • Pacto sin Imposición",
+      "#5311c4",
+      false,
+      { x: 0.72, y: 0.18 }
+    );
+    lblMatus.position.set(1.02, floorY + 0.88, 0.24);
+    g.add(lblMatus);
+
+    // ── PUENTES DORADOS CONECTANDO LAS 3 ESCENAS ──
+    [
+      [new THREE.Vector3(-0.62, floorY + 0.08, -0.06), new THREE.Vector3(-0.28, floorY + 0.24, -0.26), new THREE.Vector3(-0.22, floorY + 0.18, -0.34)],
+      [new THREE.Vector3( 0.62, floorY + 0.08, -0.06), new THREE.Vector3( 0.28, floorY + 0.24, -0.26), new THREE.Vector3( 0.22, floorY + 0.18, -0.34)]
+    ].forEach(([p0, pc, p1]) => {
+      const link = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p0, pc, p1), 18, 0.011, 8, false),
+        goldMat
+      );
+      g.add(link);
+    });
+
+    // Placa museográfica frontal despejada
+    const frontPlaque = engine.createMountedPlaque(
+      1.26,
+      0.26,
+      "MARCO TEÓRICO COMPLEMENTARIO",
+      "Cao y Blutman (Red) • Oszlak (Digital) • Matus (Acuerdo)",
+      ["2 ESCENAS DE DIÁLOGO POR AUTOR • APLICADO AL CURZAS"],
+      { theme: "dark", floorY }
+    );
+    frontPlaque.position.set(0, 0, 1.06);
+    g.add(frontPlaque);
+
     const titleSprite = engine.createLabelSprite(
-      "POLIGOBERNANZA Y PODER COMPARTIDO",
-      "Cao y Blutman • Oszlak • Matus",
+      "POLIGOBERNANZA, ESTADO Y PODER COMPARTIDO",
+      "3 Escenas en Acción • Cao y Blutman • Oszlak • Matus",
       "#0f2d59",
       true
     );
-    titleSprite.position.set(0, 1.38, 0);
+    titleSprite.position.set(0, 1.38, -0.10);
     g.add(titleSprite);
   },
 
   animate(engine, t) {
-    if (engine.anim15_armillary) {
-      engine.anim15_armillary.rotation.y = t * 0.45;
-      engine.anim15_armillary.rotation.x = Math.sin(t * 0.6) * 0.15;
+    const D = engine.anim15_data;
+    if (!D) return;
+
+    // 1. CAO Y BLUTMAN: 4 planos girando en red + ambos Davids se pasan el orbe dorado de mano en mano
+    D.caoRings.forEach((r, i) => {
+      r.rotation.y = t * (0.45 + i * 0.16) * (i % 2 === 0 ? 1 : -1);
+    });
+    const passWave = Math.sin(t * 1.45); // -1 izq, +1 der
+    const passU = passWave * 0.5 + 0.5;
+    D.caoFigs.forEach(({ fig, role }) => {
+      const isLeft = role === "sender";
+      const giving = isLeft ? (1 - passU) : passU;
+      engine.applyDavidPose(fig, {
+        uBreath: 0.038 + giving * 0.025,
+        uTorsoPitch: 0.12 * giving + 0.04,
+        uTorsoYaw: (isLeft ? 0.16 : -0.16) * (giving - 0.5),
+        uTorsoRoll: passWave * (isLeft ? 0.04 : -0.04),
+        uHeadPitch: -0.04 + (1 - giving) * 0.10,
+        uHeadYaw: passWave * 0.14,
+        uLeftArmX: isLeft ? 1.56 : (1.12 - giving * 0.24),
+        uLeftArmZ: isLeft ? 0.24 : -0.22,
+        uRightArmX: isLeft ? (1.12 - giving * 0.24) : 1.56,
+        uRightArmZ: isLeft ? 0.22 : -0.24
+      }, { style: isLeft ? "energetic" : "graceful" });
+    });
+    if (D.caoPassOrb) {
+      const arcX = -0.22 + passU * 0.44;
+      const arcY = 0.098 + 0.34 + Math.sin(passU * Math.PI) * 0.18;
+      const arcZ = 0.08 + Math.sin(passU * Math.PI) * 0.16;
+      D.caoPassOrb.position.set(arcX, arcY, arcZ);
+      D.caoPassOrb.rotation.y = t * 2.2;
     }
-    if (engine.anim15_core) {
-      engine.anim15_core.rotation.y = -t * 0.55;
+
+    // 2. OSCAR OSZLAK: consola digital PEDCO/SIU/Drive operada con naturalidad y revisión en tablet
+    if (D.oszCrystal) {
+      D.oszCrystal.rotation.y = t * 0.85;
+      D.oszCrystal.position.y = 0.72 + Math.sin(t * 1.8) * 0.025;
     }
-    if (engine.anim15_balance) {
-      engine.anim15_balance.rotation.z = Math.sin(t * 1.1) * 0.10;
-    }
-    if (engine.anim15_artifacts) {
-      engine.anim15_artifacts.forEach(({ grp, baseY, phase }) => {
-        grp.position.y = baseY + Math.sin(t * 1.5 + phase) * 0.018;
-      });
-    }
-    if (engine.anim15_pearl) {
-      engine.anim15_pearl.position.y = 1.02 + Math.sin(t * 1.4) * 0.016;
-    }
-    if (engine.anim15_figs) {
-      // Tres teóricos actuando su concepto sin soltar sus piezas elevadas sobre las palmas
-      engine.anim15_figs.forEach(({ fig }, idx) => {
-        if (idx === 0) {
-          // Cao y Blutman (esfera armilar / poligobernanza): teje vínculos girando suavemente entre ambos pares
-          const weave = Math.sin(t * 1.15);
-          engine.applyDavidPose(fig, {
-            uBreath: 0.04 + Math.abs(weave) * 0.025,
-            uTorsoPitch: 0.05 + Math.cos(t * 1.5) * 0.04,
-            uTorsoYaw: weave * 0.24,
-            uTorsoRoll: weave * 0.06,
-            uHeadPitch: -0.06 + Math.sin(t * 1.5) * 0.05,
-            uHeadYaw: weave * 0.26,
-            uLeftArmX: 0.06 + Math.sin(t * 1.5) * 0.08,
-            uLeftArmZ: -0.04 + weave * 0.08,
-            uRightArmX: 0.06 - Math.sin(t * 1.5) * 0.08,
-            uRightArmZ: 0.04 + weave * 0.08
-          }, { style: "graceful" });
-        } else if (idx === 1) {
-          // Oszlak (cristal estatal, laurel): porte firme, pecho alzado y gesto solemne sosteniendo capacidades
-          const pulse = Math.sin(t * 1.4);
-          engine.applyDavidPose(fig, {
-            uBreath: 0.045 + pulse * 0.03,
-            uTorsoPitch: -0.06 + pulse * 0.03,
-            uTorsoYaw: Math.sin(t * 0.65) * 0.14,
-            uTorsoRoll: 0,
-            uHeadPitch: -0.10 + pulse * 0.04,
-            uHeadYaw: Math.sin(t * 0.65) * 0.18,
-            uLeftArmX: 0.02 + pulse * 0.05,
-            uLeftArmZ: -0.06,
-            uRightArmX: 0.02 + pulse * 0.05,
-            uRightArmZ: 0.06
-          }, { style: "heroic" });
-        } else {
-          // Matus (balanza / poder compartido): inclina el torso acompañando exactamente el vaivén de la balanza
-          const bal = Math.sin(t * 1.1);
-          engine.applyDavidPose(fig, {
-            uBreath: 0.04,
-            uTorsoPitch: 0.04,
-            uTorsoYaw: -bal * 0.18,
-            uTorsoRoll: -bal * 0.09,
-            uHeadPitch: -0.04,
-            uHeadYaw: bal * 0.22,
-            uLeftArmX: 0.05 + bal * 0.09,
-            uLeftArmZ: bal * 0.08,
-            uRightArmX: 0.05 - bal * 0.09,
-            uRightArmZ: bal * 0.08
-          }, { style: "methodical" });
+    D.oszFigs.forEach(({ fig, role, scale }) => {
+      if (role === "operator") {
+        // Opera la consola digital con la mano derecha a altura de pecho y gira hacia su compañero
+        const checkPeer = Math.sin(t * 1.1) * 0.5 + 0.5;
+        engine.applyDavidPose(fig, {
+          uBreath: 0.036,
+          uTorsoPitch: 0.08,
+          uTorsoYaw: -0.24 * (1 - checkPeer) + 0.30 * checkPeer,
+          uTorsoRoll: 0.02,
+          uHeadPitch: -0.10 * (1 - checkPeer) + 0.04 * checkPeer,
+          uHeadYaw: -0.20 * (1 - checkPeer) + 0.26 * checkPeer,
+          uLeftArmX: 1.58,
+          uLeftArmZ: 0.24,
+          uRightArmX: 1.04 + Math.sin(t * 3.1) * 0.12,
+          uRightArmZ: 0.18
+        }, { style: "methodical" });
+      } else {
+        // Analista revisando la tablet en sus manos bajas y asintiendo hacia la pantalla PEDCO/SIU/Drive
+        const lookUp = Math.sin(t * 1.2) * 0.5 + 0.5;
+        const pose = {
+          uBreath: 0.035,
+          uTorsoPitch: 0.16 * (1 - lookUp) + 0.02 * lookUp,
+          uTorsoYaw: -0.16 + Math.sin(t * 0.9) * 0.12,
+          uTorsoRoll: 0,
+          uHeadPitch: 0.24 * (1 - lookUp) - 0.18 * lookUp,
+          uHeadYaw: Math.sin(t * 1.3) * 0.14,
+          uLeftArmX: 1.20,
+          uLeftArmZ: -0.32,
+          uRightArmX: 1.16 + Math.sin(t * 3.6) * 0.08,
+          uRightArmZ: 0.32
+        };
+        const actual = engine.applyDavidPose(fig, pose, { style: "curious" });
+        if (D.oszTablet) {
+          const lp = engine.evalDavidHandLocal("left", scale, actual);
+          D.oszTablet.position.copy(lp).add(new THREE.Vector3(0.04, 0.03, 0.03));
+          D.oszTablet.rotation.set(-0.32, 0.25, 0);
         }
-      });
+      }
+    });
+
+    // 3. CARLOS MATUS: negocian condiciones, nivelan la balanza y sellan el acuerdo con gesto horizontal
+    const negCycle = (t / 4.2) % 2; // 0..1 negocian / proponen, 1..2 ¡acuerdo! balanza nivelada + manos al centro
+    const agree = negCycle >= 1.0 ? Math.sin((negCycle - 1.0) * Math.PI) : 0;
+    const balanceTilt = Math.sin(t * 2.2) * 0.24 * (1 - agree);
+
+    if (D.matusScaleBeam) {
+      D.matusScaleBeam.rotation.z = balanceTilt;
     }
+    if (D.matusOrb) {
+      D.matusOrb.scale.setScalar(0.6 + agree * 0.85);
+      D.matusOrb.rotation.y = t * (1.2 + agree * 2.4);
+      D.matusOrb.position.y = 0.31 + agree * 0.08;
+    }
+    D.matusFigs.forEach(({ fig, role }) => {
+      const isLeft = role === "left";
+      const talk = Math.sin(t * 2.8 + (isLeft ? 0 : Math.PI));
+      engine.applyDavidPose(fig, {
+        uBreath: 0.038,
+        uTorsoPitch: 0.14 + agree * 0.08,
+        uTorsoYaw: (isLeft ? 0.12 : -0.12) * talk * (1 - agree),
+        uTorsoRoll: talk * 0.035 * (1 - agree),
+        uHeadPitch: 0.08 + Math.sin(t * 3.0) * 0.07 * agree, // Asienten al acordar
+        uHeadYaw: talk * 0.10 * (1 - agree),
+        // Al acordar acercan la mano derecha hacia el centro sobre el acta de pacto horizontal
+        uLeftArmX: 1.56,
+        uLeftArmZ: 0.22,
+        uRightArmX: (1.08 + talk * 0.18) * (1 - agree) + 1.18 * agree,
+        uRightArmZ: 0.22 * (1 - agree) + 0.36 * agree
+      }, { style: isLeft ? "graceful" : "methodical" });
+    });
   }
 };
 

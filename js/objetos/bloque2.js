@@ -1772,74 +1772,25 @@ window.Presentation3D_Objects["anim_10"] = {
     const activeDim10 = Math.floor(t / 2.2) % 5;
     const dimAngles10 = [-0.62, -0.34, 0.0, 0.34, 0.62];
     if (engine.anim10_thinker) {
-      // Rutina de dudas e incógnitas: 1) pensativo al mentón, 2) encoge hombros "¿cómo?", 3) mira el orbe, 4) recorre columnas
+      // Típico gesto pensativo: mano derecha fija/sutil junto a la boca/mentón, izquierda relajada abajo
       const targetYaw = dimAngles10[activeDim10];
-      engine.anim10_thinker.rotation.y += (targetYaw - engine.anim10_thinker.rotation.y) * 0.08;
+      engine.anim10_thinker.rotation.y += (targetYaw - engine.anim10_thinker.rotation.y) * 0.05;
 
-      const beat = (t / 2.2) % 4;
-      const sway = Math.sin(t * 1.9);
-      let pose;
-      let style = "curious";
-      if (beat < 1.0) {
-        // Mano izquierda pensativa al mentón inclinando cabeza dudando
-        pose = {
-          uBreath: 0.038,
-          uTorsoPitch: 0.10,
-          uTorsoYaw: sway * 0.14,
-          uTorsoRoll: 0.07 + sway * 0.03,
-          uHeadPitch: 0.14 + Math.sin(t * 2.2) * 0.06,
-          uHeadYaw: -0.22 + sway * 0.14,
-          uLeftArmX: 1.28,
-          uLeftArmZ: -0.46,
-          uRightArmX: 0.92 + sway * 0.12,
-          uRightArmZ: 0.24
-        };
-      } else if (beat < 2.0) {
-        // Abre ambas manos como preguntándose "¿y si…? ¿será viable?"
-        style = "energetic";
-        pose = {
-          uBreath: 0.045,
-          uTorsoPitch: -0.02 + Math.sin(t * 2.6) * 0.06,
-          uTorsoYaw: sway * 0.22,
-          uTorsoRoll: sway * 0.06,
-          uHeadPitch: -0.06 + Math.sin(t * 3.0) * 0.08,
-          uHeadYaw: sway * 0.28,
-          uLeftArmX: 0.72 + Math.sin(t * 2.8) * 0.18,
-          uLeftArmZ: -0.26,
-          uRightArmX: 0.72 - Math.sin(t * 2.8) * 0.18,
-          uRightArmZ: 0.26
-        };
-      } else if (beat < 3.0) {
-        // Alza la vista y la mano derecha hacia el orbe buscando la respuesta
-        style = "heroic";
-        pose = {
-          uBreath: 0.046,
-          uTorsoPitch: -0.10,
-          uTorsoYaw: 0.10 + sway * 0.08,
-          uTorsoRoll: -0.03,
-          uHeadPitch: -0.26,
-          uHeadYaw: 0.16,
-          uLeftArmX: 1.18,
-          uLeftArmZ: -0.40,
-          uRightArmX: 0.12 + Math.sin(t * 2.2) * 0.10,
-          uRightArmZ: 0.10
-        };
-      } else {
-        // Vuelve a dudar ladeando cabeza hacia el otro lado y comparando columnas
-        pose = {
-          uBreath: 0.038,
-          uTorsoPitch: 0.12,
-          uTorsoYaw: -0.14 + sway * 0.12,
-          uTorsoRoll: -0.07 + sway * 0.03,
-          uHeadPitch: 0.08 + Math.sin(t * 2.5) * 0.08,
-          uHeadYaw: 0.28 + sway * 0.16,
-          uLeftArmX: 0.88,
-          uLeftArmZ: -0.22,
-          uRightArmX: 1.26,
-          uRightArmZ: 0.44
-        };
-      }
-      engine.applyDavidPose(engine.anim10_thinker, pose, { style });
+      const ponder = Math.sin(t * 0.85);
+      const tap = Math.sin(t * 2.1) * 0.5 + 0.5;
+      engine.applyDavidPose(engine.anim10_thinker, {
+        uBreath: 0.036 + Math.sin(t * 1.4) * 0.015,
+        uTorsoPitch: 0.14 + Math.sin(t * 1.1) * 0.03,
+        uTorsoYaw: ponder * 0.14,
+        uTorsoRoll: 0.05 + ponder * 0.04,
+        uHeadPitch: 0.08 + Math.sin(t * 1.3) * 0.06,
+        uHeadYaw: ponder * 0.20,
+        // Mano derecha llevada a la boca/mentón con leve toque pensativo; izquierda calma al costado
+        uRightArmX: 0.54 + tap * 0.045,
+        uRightArmZ: 1.06 + Math.sin(t * 1.4) * 0.025,
+        uLeftArmX: 1.66 + Math.sin(t * 1.1) * 0.04,
+        uLeftArmZ: 0.24
+      }, { style: "graceful" });
     }
     if (engine.anim10_incognitas) {
       // Órbita viva de dudas alrededor del investigador; la incógnita ligada a la dimensión activa crece
