@@ -558,30 +558,33 @@ window.Presentation3D_Objects["anim_12"] = {
     g.add(longoGroup);
     engine.anim12_group = longoGroup;
 
-    // ── ELENCO DE DAVIDS EN ESCENA FRONTAL: El subsistema de Rendimiento dialogando con Desarrollo y Empleo ──
+    // ── ELENCO DE DAVIDS (GESTIÓN DEL RENDIMIENTO): Saltador + Gestor con planilla + Corredor ──
     const cast12 = [
-      {
-        x: -0.84, z: 0.36, scale: 0.44, pose: "dialogue", col: 0x0369a1, rotY: 0.48, laurel: false,
-        anim: { phase: 0.6, speed: 1.50, breathAmp: 0.052, torsoYawAmp: 0.14, headYawAmp: 0.22, headPitchAmp: 0.08, armPitchAmp: 0.18, armRollAmp: 0.13, armAsym: true }
-      },
-      {
-        x: 0.24, z: 0.42, scale: 0.48, pose: "raisingOrb", col: 0x0f2d59, rotY: 0.24, laurel: true,
-        anim: { phase: 0.0, speed: 1.58, breathAmp: 0.048, torsoYawAmp: 0.22, headYawAmp: 0.26, headPitchAmp: 0.075, armPitchAmp: 0.20, armRollAmp: 0.15, leftArmWeight: 0.32, rightArmWeight: 1.0, armAsym: true }
-      },
-      {
-        x: 0.96, z: 0.34, scale: 0.44, pose: "teaching", col: 0x7c3aed, rotY: -0.52, laurel: false,
-        anim: { phase: 1.8, speed: 1.54, breathAmp: 0.05, torsoYawAmp: 0.16, headYawAmp: 0.24, headPitchAmp: 0.085, armPitchAmp: 0.20, armRollAmp: 0.15, armAsym: true }
-      }
+      { x: -0.92, z: 0.36, scale: 0.44, pose: "open", col: 0x1652c4, rotY: 0.38, laurel: false, role: "jumper" },
+      { x:  0.00, z: 0.44, scale: 0.48, pose: "open", col: 0x123e96, rotY: 0.00, laurel: true,  role: "manager" },
+      { x:  0.92, z: 0.36, scale: 0.44, pose: "open", col: 0x7c3aed, rotY: -0.52, laurel: false, role: "runner" }
     ];
     engine.anim12_figs = [];
     cast12.forEach((actor) => {
       const ped = new THREE.Mesh(
         new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
+        engine.marbleMat(0xf6f2ea, 0.40)
       );
       ped.position.set(actor.x, -1.0085, actor.z);
       ped.receiveShadow = true;
       g.add(ped);
+
+      // Aro dorado en el pedestal del saltador y del corredor marcando desempeño activo
+      let fxRing = null;
+      if (actor.role !== "manager") {
+        fxRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.175, 0.205, 32),
+          new THREE.MeshBasicMaterial({ color: actor.role === "jumper" ? 0xe2b84a : 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+        );
+        fxRing.rotation.x = -Math.PI / 2;
+        fxRing.position.set(actor.x, -0.974, actor.z);
+        g.add(fxRing);
+      }
 
       const fig = engine.createClassicalFigure({
         scale: actor.scale,
@@ -589,10 +592,116 @@ window.Presentation3D_Objects["anim_12"] = {
         togaColor: actor.col,
         laurel: actor.laurel
       });
+
+      // Planilla dorada + lapicera + tuercas de análisis girando arriba de la cabeza del gestor
+      let clipboard = null;
+      let stylus = null;
+      let gearBubble = null;
+      if (actor.role === "manager") {
+        clipboard = new THREE.Group();
+        const board = new THREE.Mesh(
+          engine.getRoundedBoxGeo(0.16, 0.20, 0.018, 0.004, 2),
+          engine.brassMat(0xdcb246)
+        );
+        clipboard.add(board);
+        const sheet = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.13, 0.16),
+          engine.marbleMat(0xfaf5ea, 0.65)
+        );
+        sheet.position.z = 0.011;
+        clipboard.add(sheet);
+        [0x16a34a, 0x0284c7, 0xd98a0b].forEach((bCol, bi) => {
+          const bar = new THREE.Mesh(
+            new THREE.BoxGeometry(0.085 - bi * 0.012, 0.016, 0.006),
+            new THREE.MeshBasicMaterial({ color: bCol })
+          );
+          bar.position.set(-0.01, 0.036 - bi * 0.034, 0.013);
+          clipboard.add(bar);
+        });
+        fig.add(clipboard);
+
+        // Lapicera / puntero dorado en la mano derecha para anotar sobre la planilla
+        stylus = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.008, 0.003, 0.12, 10),
+          engine.goldMat(0xe2b84a)
+        );
+        fig.add(stylus);
+
+        // Burbuja / insignia de análisis con 2 tuercas girando arriba de la cabeza
+        gearBubble = new THREE.Group();
+        gearBubble.position.set(actor.x, -0.18, actor.z);
+
+        const makeMiniGear = (teeth, rOuter, rInner, mat) => {
+          const sh = new THREE.Shape();
+          for (let i = 0; i < teeth; i++) {
+            const a1 = (i / teeth) * Math.PI * 2;
+            const a2 = ((i + 0.32) / teeth) * Math.PI * 2;
+            const a3 = ((i + 0.64) / teeth) * Math.PI * 2;
+            const a4 = ((i + 1) / teeth) * Math.PI * 2;
+            const pts = [
+              [Math.cos(a1) * rInner, Math.sin(a1) * rInner],
+              [Math.cos(a2) * rOuter, Math.sin(a2) * rOuter],
+              [Math.cos(a3) * rOuter, Math.sin(a3) * rOuter],
+              [Math.cos(a4) * rInner, Math.sin(a4) * rInner]
+            ];
+            if (i === 0) sh.moveTo(pts[0][0], pts[0][1]);
+            else sh.lineTo(pts[0][0], pts[0][1]);
+            sh.lineTo(pts[1][0], pts[1][1]);
+            sh.lineTo(pts[2][0], pts[2][1]);
+            sh.lineTo(pts[3][0], pts[3][1]);
+          }
+          sh.closePath();
+          const hole = new THREE.Path();
+          hole.absarc(0, 0, rInner * 0.42, 0, Math.PI * 2, true);
+          sh.holes.push(hole);
+          const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: false });
+          geo.translate(0, 0, -0.008);
+          return new THREE.Mesh(geo, mat);
+        };
+
+        const gearBg = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.115, 0.115, 0.010, 32),
+          engine.marbleMat(0xfdfcf9, 0.55)
+        );
+        gearBg.rotation.x = Math.PI / 2;
+        gearBg.position.z = -0.012;
+        gearBubble.add(gearBg);
+
+        const gearRim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.116, 0.008, 12, 32),
+          engine.goldMat(0xe2b84a)
+        );
+        gearRim.position.z = -0.010;
+        gearBubble.add(gearRim);
+
+        const gA = makeMiniGear(8, 0.056, 0.042, engine.brassMat(0xdcb246));
+        gA.position.set(-0.028, 0.016, 0.004);
+        gearBubble.add(gA);
+        gearBubble.userData.gearA = gA;
+
+        const gB = makeMiniGear(6, 0.042, 0.030, engine.graniteMat(0x164487, 0.36, 0.25));
+        gB.position.set(0.038, -0.028, 0.006);
+        gearBubble.add(gB);
+        gearBubble.userData.gearB = gB;
+
+        g.add(gearBubble);
+      }
+
       fig.position.set(actor.x, -0.9785, actor.z);
       fig.rotation.y = actor.rotY;
       g.add(fig);
-      engine.anim12_figs.push({ fig, anim: actor.anim });
+      engine.anim12_figs.push({
+        fig,
+        role: actor.role,
+        scale: actor.scale,
+        baseX: actor.x,
+        baseY: -0.9785,
+        baseZ: actor.z,
+        clipboard,
+        stylus,
+        gearBubble,
+        fxRing
+      });
     });
   },
 
@@ -612,56 +721,138 @@ window.Presentation3D_Objects["anim_12"] = {
       });
     }
     if (engine.anim12_figs) {
-      // Reunión de subsistemas Longo: Empleo y Desarrollo dialogan alternadamente hacia Rendimiento (centro)
-      const turn = Math.sin(t * 0.92); // Suave transición entre izq y der sin picos bruscos
-      const leftTalk = turn * 0.5 + 0.5;
-      const rightTalk = 1 - leftTalk;
-      engine.anim12_figs.forEach(({ fig }, idx) => {
-        if (idx === 0) {
-          // Empleo (izq): consulta la estructura de Longo atrás y le explica al centro
-          const refWall = (Math.sin(t * 0.52) * 0.5 + 0.5) * 0.28;
+      engine.anim12_figs.forEach((item) => {
+        const { fig, role, scale, baseX, baseY, baseZ, clipboard, stylus, gearBubble, fxRing } = item;
+
+        if (role === "jumper") {
+          // 1. SALTADOR: agacha tomando impulso -> salta alto con squash & stretch -> aterriza suave
+          const p = (t % 1.45) / 1.45;
+          let jumpY = 0;
+          let sx = 1, sy = 1;
+          let armX = 1.45, armZ = 0.22, torsoPitch = 0.14;
+          if (p < 0.22) {
+            // Flexión de impulso antes del salto
+            const u = Math.sin((p / 0.22) * Math.PI * 0.5);
+            sx = 1 + u * 0.07;
+            sy = 1 - u * 0.11;
+            armX = 1.62 + u * 0.26;
+            armZ = 0.26;
+            torsoPitch = 0.26 * u;
+          } else if (p < 0.74) {
+            // ¡En el aire! Arco parabólico alto
+            const u = (p - 0.22) / 0.52;
+            const arc = Math.sin(u * Math.PI);
+            jumpY = arc * 0.36;
+            sx = 1 - arc * 0.05;
+            sy = 1 + arc * 0.08;
+            armX = 0.16 + (1 - arc) * 0.55;
+            armZ = 0.18;
+            torsoPitch = -0.10 * arc;
+          } else {
+            // Amortiguación al caer
+            const u = (p - 0.74) / 0.26;
+            const cush = Math.sin(u * Math.PI);
+            sx = 1 + cush * 0.06;
+            sy = 1 - cush * 0.09;
+            armX = 1.38 + cush * 0.24;
+            armZ = 0.22;
+            torsoPitch = 0.18 * cush;
+          }
+          fig.position.set(baseX, baseY + jumpY, baseZ);
+          fig.scale.set(sx, sy, sx);
           engine.applyDavidPose(fig, {
-            uBreath: 0.03 + leftTalk * 0.025,
-            uTorsoPitch: 0.11 * leftTalk - refWall * 0.14,
-            uTorsoYaw: -0.18 * refWall + 0.16 * leftTalk,
-            uTorsoRoll: Math.sin(t * 1.5) * 0.028,
-            uHeadPitch: 0.04 - refWall * 0.22,
-            uHeadYaw: Math.sin(t * 1.7) * 0.12 + 0.14 * leftTalk,
-            uLeftArmX: 0.94 - leftTalk * 0.18,
-            uLeftArmZ: -0.32,
-            uRightArmX: 0.98 - leftTalk * 0.24 + Math.sin(t * 2.1) * 0.10 * leftTalk,
-            uRightArmZ: 0.28 + leftTalk * 0.10
+            uBreath: 0.06,
+            uTorsoPitch: torsoPitch,
+            uTorsoYaw: Math.sin(t * 1.4) * 0.08,
+            uTorsoRoll: 0,
+            uHeadPitch: -0.08,
+            uHeadYaw: Math.sin(t * 1.4) * 0.10,
+            uLeftArmX: armX,
+            uLeftArmZ: armZ,
+            uRightArmX: armX,
+            uRightArmZ: -armZ
           }, { style: "energetic" });
-        } else if (idx === 1) {
-          // Rendimiento (centro): pivota mediando entre ambos subsistemas y señalando el anillo 360°
-          const sweep = Math.sin(t * 0.92);
-          engine.applyDavidPose(fig, {
-            uBreath: 0.035,
-            uTorsoPitch: 0.06 + (sweep * sweep) * 0.05,
-            uTorsoYaw: sweep * 0.26,
-            uTorsoRoll: sweep * 0.035,
-            uHeadPitch: -0.05 + Math.sin(t * 1.5) * 0.07,
-            uHeadYaw: sweep * 0.28,
-            uLeftArmX: 0.86 + rightTalk * 0.20,
-            uLeftArmZ: -0.26 - leftTalk * 0.12,
-            uRightArmX: 0.86 + leftTalk * 0.20,
-            uRightArmZ: 0.26 + rightTalk * 0.12
-          }, { style: "heroic" });
+
+          if (fxRing) {
+            const landingPulse = p >= 0.72 ? Math.sin(((p - 0.72) / 0.28) * Math.PI) : 0;
+            const rsc = 1.0 + landingPulse * 0.55;
+            fxRing.scale.set(rsc, rsc, 1);
+            fxRing.material.opacity = 0.30 + landingPulse * 0.55;
+          }
+        } else if (role === "manager") {
+          // 2. GESTOR: mira a uno -> baja a anotar con lapicera -> tuercas giran analizando -> pasa al otro
+          const period = 3.2; // 3.2s por atleta (6.4s ciclo completo izq <-> der)
+          const athleteIdx = Math.floor(t / period) % 2; // 0 = saltador (izq), 1 = corredor (der)
+          const phase = (t % period) / period; // 0..0.32 observa, 0.32..0.72 anota, 0.72..1.00 analiza con tuercas
+          const targetSide = athleteIdx === 0 ? -1 : 1;
+          const isWriting = phase >= 0.30 && phase < 0.74 ? Math.sin(((phase - 0.30) / 0.44) * Math.PI) : 0;
+          const isAnalyzing = phase >= 0.64 ? Math.sin(((phase - 0.64) / 0.36) * Math.PI) : 0;
+
+          const targetYaw = targetSide * 0.62 * (1 - isWriting * 0.35);
+          fig.rotation.y += (targetYaw - fig.rotation.y) * 0.09;
+
+          const scribble = Math.sin(t * 7.4) * isWriting;
+          const pose = {
+            uBreath: 0.038 + isAnalyzing * 0.02,
+            uTorsoPitch: 0.06 + isWriting * 0.16 + isAnalyzing * 0.04,
+            uTorsoYaw: targetSide * 0.12 * (1 - isWriting),
+            uTorsoRoll: isAnalyzing * Math.sin(t * 3.0) * 0.05,
+            // Mira al atleta -> baja la vista a la planilla para anotar -> asiente analizando
+            uHeadPitch: -0.06 * (1 - isWriting) + 0.30 * isWriting + Math.sin(t * 3.4) * 0.08 * isAnalyzing,
+            uHeadYaw: targetSide * 0.18 * (1 - isWriting) + scribble * 0.05,
+            // Izquierda sostiene la planilla; derecha anota rápido y luego se lleva cerca del pecho al analizar
+            uLeftArmX: 1.22,
+            uLeftArmZ: -0.32,
+            uRightArmX: 1.18 + scribble * 0.08 - isAnalyzing * 0.06,
+            uRightArmZ: 0.28 + isWriting * 0.12 + Math.cos(t * 7.4) * 0.09 * isWriting
+          };
+          const actual = engine.applyDavidPose(fig, pose, { style: isWriting > 0.2 ? "methodical" : "curious" });
+          if (clipboard) {
+            const lp = engine.evalDavidHandLocal("left", scale, actual);
+            clipboard.position.copy(lp).add(new THREE.Vector3(0.05, 0.025, 0.03));
+            clipboard.rotation.set(-0.34, 0.22, 0);
+          }
+          if (stylus) {
+            const rp = engine.evalDavidHandLocal("right", scale, actual);
+            stylus.position.copy(rp).add(new THREE.Vector3(-0.02, 0.015, 0.025));
+            stylus.rotation.set(0.65, 0.12, -0.45);
+          }
+          if (gearBubble) {
+            // Aparece y gira rápido mientras anota y analiza; baja sutil mientras observa
+            const showGears = Math.max(0.22, isWriting * 0.65 + isAnalyzing * 1.15);
+            const bob = Math.sin(t * 2.8) * 0.018;
+            gearBubble.scale.setScalar(Math.min(1.18, showGears));
+            gearBubble.position.set(baseX, -0.14 + bob + isAnalyzing * 0.05, baseZ + 0.04);
+            const spinSpeed = 1.6 + isAnalyzing * 5.2 + isWriting * 2.6;
+            if (gearBubble.userData.gearA) gearBubble.userData.gearA.rotation.z = t * spinSpeed;
+            if (gearBubble.userData.gearB) gearBubble.userData.gearB.rotation.z = -t * spinSpeed * (8 / 6);
+          }
         } else {
-          // Desarrollo (der): asiente cuando habla izq y responde hacia el centro en su turno
-          const nod = Math.sin(t * 1.9) * 0.06 * leftTalk;
+          // 3. CORREDOR: zancada enérgica inclinado adelante bombeando brazos opuestos y rebotando
+          const stride = t * 7.2;
+          const pump = Math.sin(stride);
+          const bounce = Math.abs(Math.sin(stride)) * 0.052;
+          fig.position.set(baseX, baseY + bounce, baseZ + Math.cos(stride * 0.5) * 0.025);
+          fig.scale.set(1, 0.96 + (bounce / 0.052) * 0.06, 1);
           engine.applyDavidPose(fig, {
-            uBreath: 0.03 + rightTalk * 0.025,
-            uTorsoPitch: 0.11 * rightTalk,
-            uTorsoYaw: -0.16 * rightTalk,
-            uTorsoRoll: Math.sin(t * 1.5 + 1.2) * 0.028,
-            uHeadPitch: 0.04 + nod,
-            uHeadYaw: -0.14 * rightTalk + Math.sin(t * 1.6) * 0.10,
-            uLeftArmX: 0.98 - rightTalk * 0.22 + Math.sin(t * 2.1) * 0.10 * rightTalk,
-            uLeftArmZ: -0.28 - rightTalk * 0.10,
-            uRightArmX: 0.94 - rightTalk * 0.16,
-            uRightArmZ: 0.32
-          }, { style: "graceful" });
+            uBreath: 0.075 + Math.abs(pump) * 0.025,
+            uTorsoPitch: 0.28, // Inclinación deportiva de carrera
+            uTorsoYaw: pump * 0.24, // Giro natural de hombros al correr
+            uTorsoRoll: -pump * 0.05,
+            uHeadPitch: -0.14, // Mirada firme al frente
+            uHeadYaw: -pump * 0.16,
+            // Bombeo opuesto clásico de brazos de corredor (entre cintura y pecho)
+            uLeftArmX: 1.24 + pump * 0.46,
+            uLeftArmZ: 0.16,
+            uRightArmX: 1.24 - pump * 0.46,
+            uRightArmZ: -0.16
+          }, { style: "energetic" });
+
+          if (fxRing) {
+            const sp = 0.95 + Math.abs(pump) * 0.30;
+            fxRing.scale.set(sp, sp, 1);
+            fxRing.material.opacity = 0.28 + Math.abs(pump) * 0.45;
+          }
         }
       });
     }
