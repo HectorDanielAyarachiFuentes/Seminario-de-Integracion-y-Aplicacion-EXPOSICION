@@ -330,11 +330,12 @@ window.Presentation3D_Objects["anim_06"] = {
     engine.nodeGems06 = [];
     engine.nodeArcs06 = [];
     const viedmaSede = engine.sedes06[0];
-    const viedmaPos = new THREE.Vector3(viedmaSede.x, -0.54, viedmaSede.z);
+    // Origen de los 10 arcos elevado en la esfera-faro dorada (separado totalmente del David)
+    const viedmaPos = new THREE.Vector3(viedmaSede.x, -0.46, viedmaSede.z);
 
     // Luz cálida de Sede Viedma
     const viedmaLight = new THREE.PointLight(0xffd700, 1.3, 1.8);
-    viedmaLight.position.set(viedmaSede.x, -0.46, viedmaSede.z);
+    viedmaLight.position.set(viedmaSede.x, -0.42, viedmaSede.z);
     g.add(viedmaLight);
 
     // Luz dinámica de escaneo radar
@@ -346,37 +347,90 @@ window.Presentation3D_Objects["anim_06"] = {
     engine.sedes06.forEach((sede) => {
       const pinGroup = new THREE.Group();
       if (sede.isCentral) {
-        // Sede Central Viedma: Pedestal y Figura Clásica Docente ("Alma Mater CURZAS") irradiando hacia los 10 Nodos
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.058, 0.16, 24), engine.marbleMat(0xffffff));
-        col.position.y = -0.80;
+        // Sede Central Viedma: Torre-faro clásica de mármol y latón desde cuya esfera irradian los 10 arcos
+        const baseRing = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.056, 0.068, 0.036, 24),
+          engine.graniteMat(0x1e293b, 0.52, 0.16)
+        );
+        baseRing.position.y = -0.858;
+        pinGroup.add(baseRing);
+
+        const col = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.022, 0.038, 0.34, 24),
+          engine.marbleMat(0xf6f2ea, 0.45)
+        );
+        col.position.y = -0.67;
         pinGroup.add(col);
 
-        const almaFig = engine.createClassicalFigure({
-          scale: 0.25,
-          pose: "teaching",
-          togaColor: 0x0f2d59,
-          laurel: true
-        });
-        almaFig.position.y = -0.72;
-        almaFig.rotation.y = -0.55;
-        pinGroup.add(almaFig);
-        engine.anim06_almaFig = almaFig;
+        const capital = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.038, 0.024, 0.028, 24),
+          engine.goldMat(0xe2b84a)
+        );
+        capital.position.y = -0.50;
+        pinGroup.add(capital);
 
         const orb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.032, 20, 20),
+          new THREE.SphereGeometry(0.036, 20, 20),
           new THREE.MeshStandardMaterial({
             color: 0xffd700,
             roughness: 0.08,
             metalness: 0.35,
             emissive: 0xb45309,
-            emissiveIntensity: 0.45,
+            emissiveIntensity: 0.48,
             transparent: true,
-            opacity: 0.94
+            opacity: 0.96
           })
         );
-        orb.position.y = -0.34;
+        orb.position.y = -0.46;
         pinGroup.add(orb);
         engine.nodeGems06.push({ mesh: orb, sede });
+
+        const beaconHalo = engine.createBrassArmillaryRing(0.062, 0.0045);
+        beaconHalo.position.y = -0.46;
+        pinGroup.add(beaconHalo);
+        engine.anim06_beaconHalo = beaconHalo;
+
+        // David "Alma Mater CURZAS" apartado con pedestal propio en la terraza oriental frente a la cámara
+        const davidGroup = new THREE.Group();
+        davidGroup.position.set(0.34, 0, 0.02);
+
+        const dPedBase = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.095, 0.112, 0.13, 28),
+          engine.graniteMat(0x1e293b, 0.52, 0.16)
+        );
+        dPedBase.position.y = -0.845;
+        dPedBase.castShadow = true;
+        dPedBase.receiveShadow = true;
+        davidGroup.add(dPedBase);
+
+        const dPedTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.088, 0.092, 0.014, 28),
+          engine.marbleMat(0xf6f2ea, 0.48)
+        );
+        dPedTop.position.y = -0.774;
+        dPedTop.receiveShadow = true;
+        davidGroup.add(dPedTop);
+
+        const dPedRim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.093, 0.006, 10, 32),
+          engine.goldMat(0xe2b84a)
+        );
+        dPedRim.rotation.x = Math.PI / 2;
+        dPedRim.position.y = -0.772;
+        davidGroup.add(dPedRim);
+
+        const almaFig = engine.createClassicalFigure({
+          scale: 0.28,
+          pose: "open",
+          togaColor: 0x0f2d59,
+          laurel: true
+        });
+        almaFig.position.y = -0.767;
+        almaFig.rotation.y = -0.26;
+        davidGroup.add(almaFig);
+        engine.anim06_almaFig = almaFig;
+
+        pinGroup.add(davidGroup);
       } else {
         // Balizas de los 10 Nodos (proporcionadas sin colisión)
         const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.007, 0.14, 12), engine.brassMat());
@@ -397,11 +451,11 @@ window.Presentation3D_Objects["anim_06"] = {
         pinGroup.add(gem);
         engine.nodeGems06.push({ mesh: gem, sede });
 
-        // Arco de transmisión desde Viedma
+        // Arco de transmisión desde la esfera-faro de Viedma
         const nodeTarget = new THREE.Vector3(sede.x, -0.73, sede.z);
         const dist = viedmaPos.distanceTo(nodeTarget);
         const mid = new THREE.Vector3().addVectors(viedmaPos, nodeTarget).multiplyScalar(0.5);
-        mid.y = -0.52 + dist * 0.52;
+        mid.y = -0.34 + dist * 0.42;
 
         const curve = new THREE.QuadraticBezierCurve3(viedmaPos, mid, nodeTarget);
         const tube = new THREE.Mesh(
@@ -463,38 +517,27 @@ window.Presentation3D_Objects["anim_06"] = {
   },
 
   animate(engine, t) {
+    if (engine.anim06_beaconHalo) {
+      engine.anim06_beaconHalo.rotation.y = t * 0.7;
+      engine.anim06_beaconHalo.rotation.x = Math.sin(t * 0.5) * 0.25;
+    }
     if (engine.anim06_almaFig) {
-      // Alma Mater en Viedma: gira hacia el nodo activo de Río Negro y le envía la señal territorial
-      const activeIdx0 = engine.sedes06 && engine.sedes06.length > 0
-        ? Math.floor(t / 3.0) % engine.sedes06.length
-        : 0;
-      const viedma = engine.sedes06?.[0];
-      const activeNode = engine.sedes06?.[activeIdx0];
-      let targetYaw = -0.55;
-      if (viedma && activeNode && !activeNode.isCentral) {
-        targetYaw = Math.atan2(activeNode.x - viedma.x, activeNode.z - viedma.z);
-      } else {
-        targetYaw = Math.sin(t * 0.7) * 0.5;
-      }
-      // Interpolación suave hacia el nodo activo
-      const prevYaw = engine.anim06_almaFig.rotation.y;
-      let deltaYaw = ((targetYaw - prevYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      engine.anim06_almaFig.rotation.y = prevYaw + deltaYaw * 0.08;
-
-      const sendPulse = Math.sin(t * 2.2);
+      // David presentador en terraza oriental: siempre de frente/3/4, presentando el faro de Viedma con serenidad
+      engine.anim06_almaFig.rotation.y = -0.26 + Math.sin(t * 0.65) * 0.14;
+      const present = Math.sin(t * 1.6);
       engine.applyDavidPose(engine.anim06_almaFig, {
-        uBreath: 0.035 + Math.abs(sendPulse) * 0.025,
-        uTorsoPitch: 0.10 + sendPulse * 0.06, // Se inclina señalando el territorio
-        uTorsoYaw: Math.sin(t * 1.1) * 0.10,
-        uTorsoRoll: Math.sin(t * 1.1) * 0.03,
-        uHeadPitch: 0.04 + sendPulse * 0.06,
-        uHeadYaw: Math.sin(t * 1.6) * 0.12,
-        // Mano derecha baja señalando hacia la red; izquierda firme junto al pecho
-        uRightArmX: 0.84 + sendPulse * 0.18,
-        uRightArmZ: 0.12,
-        uLeftArmX: 1.05,
-        uLeftArmZ: -0.34
-      }, { style: "heroic" });
+        uBreath: 0.032,
+        uTorsoPitch: 0.02,
+        uTorsoYaw: -0.06 + present * 0.06,
+        uTorsoRoll: Math.sin(t * 0.9) * 0.02,
+        uHeadPitch: -0.02 + Math.sin(t * 1.1) * 0.03,
+        uHeadYaw: -0.14 + Math.sin(t * 0.85) * 0.16,
+        // Mano izquierda abierta a la altura del pecho presentando el faro; derecha relajada al costado
+        uLeftArmX: 1.08 + present * 0.08,
+        uLeftArmZ: 0.28,
+        uRightArmX: 1.66,
+        uRightArmZ: -0.24
+      }, { style: "graceful" });
     }
     if (engine.sedes06 && engine.sedes06.length > 0) {
       const cycleDuration = 3.0;
