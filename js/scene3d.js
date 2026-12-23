@@ -80,7 +80,7 @@ class Presentation3D {
     // Control dinámico de encuadre y prioridad: 'default' | 'object' | 'text'
     this.focusMode = "default";
     this.baseGroupX = 1.85; // Centrado en la mitad derecha libre
-    this.baseGroupScale = 0.72;
+    this.baseGroupScale = 0.94;
     this.focusAnim = { centerXOffset: 0, scaleMultiplier: 1.0, objectBlend: 0, offsetY: 0 };
 
     this.init();
@@ -280,12 +280,16 @@ class Presentation3D {
     this.camera.aspect = w / h;
     this.updateCameraViewOffset();
 
-    // Adaptación responsiva inteligente: evita recortes en pantallas de notebook, proyectores o ventanas estrechas
-    const baseFov = 40;
-    if (w < 1200 || h < 820) {
+    // Adaptación responsiva inteligente: evita recortes en pantallas compactas sin achicar el objeto en notebooks
+    const baseFov = 39;
+    if (w <= 1024) {
+      const factorW = w < 1024 ? (1024 / w) : 1.0;
+      const factorH = h < 740 ? (740 / h) : 1.0;
+      this.camera.fov = Math.min(48, baseFov * Math.max(factorW * 0.92, factorH));
+    } else if (w < 1200 || h < 700) {
       const factorW = w < 1200 ? (1200 / w) : 1.0;
-      const factorH = h < 820 ? (820 / h) : 1.0;
-      this.camera.fov = Math.min(52, baseFov * Math.max(factorW * 0.92, factorH));
+      const factorH = h < 700 ? (700 / h) : 1.0;
+      this.camera.fov = Math.min(44, baseFov * Math.max(factorW * 0.94, factorH * 0.96));
     } else {
       this.camera.fov = baseFov;
     }
@@ -312,7 +316,7 @@ class Presentation3D {
     }
 
     if (w > 1024) {
-      const offsetX = isNotesOpen ? -w * 0.08 : -w * 0.18;
+      const offsetX = isNotesOpen ? -w * 0.08 : -w * 0.185;
       this.camera.setViewOffset(w, h, offsetX, 0, w, h);
     } else if (w > 640) {
       // Tablet (641px–1024px): escultura centrada horizontalmente en la mitad superior (escenario dividido)
@@ -347,7 +351,7 @@ class Presentation3D {
     if (mode === "object") {
       const w = window.innerWidth;
       targetOffsetX = 0;
-      targetScale = w <= 640 ? 1.18 : (w <= 1024 ? 1.35 : 1.52);
+      targetScale = w <= 640 ? 1.02 : (w <= 1024 ? 1.14 : 1.24);
       targetObjectBlend = 1;
       targetOffsetY = w <= 1024 ? 0.08 : 0.18;
     } else if (mode === "text") {
@@ -435,7 +439,31 @@ class Presentation3D {
    */
   refineSceneGeometry(group) {
     if (!group || typeof this.getRoundedBoxGeo !== "function") return;
+    const maxAniso = Math.min(16, this.renderer?.capabilities?.getMaxAnisotropy?.() || 8);
+    const canMipmap = this.renderer?.capabilities?.isWebGL2 !== false;
     group.traverse((obj) => {
+      // Activar filtrado trilineal + anisotrópico en TODAS las texturas de canvas (cartelas, placas y lomos)
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          const map = m && m.map;
+          if (map && map.isCanvasTexture) {
+            if (map.wrapS !== THREE.RepeatWrapping && map.wrapT !== THREE.RepeatWrapping) {
+              map.wrapS = THREE.ClampToEdgeWrapping;
+              map.wrapT = THREE.ClampToEdgeWrapping;
+            }
+            if (canMipmap) {
+              map.generateMipmaps = true;
+              map.minFilter = THREE.LinearMipmapLinearFilter;
+            } else {
+              map.minFilter = THREE.LinearFilter;
+            }
+            map.magFilter = THREE.LinearFilter;
+            map.anisotropy = maxAniso;
+            map.needsUpdate = true;
+          }
+        });
+      }
       if (!obj.isMesh || !obj.geometry) return;
       const g = obj.geometry;
       const p = g.parameters;
@@ -998,11 +1026,11 @@ class Presentation3D {
     const basePosX = (this.baseGroupX !== undefined) ? this.baseGroupX : 1.85;
     const isNotesOpenNow = typeof document !== 'undefined' && document.body.classList.contains("notes-open");
     const responsiveScaleAdj = (this.focusMode === "default")
-      ? (viewportW <= 640 ? 0.78 : (viewportW <= 1024 ? 0.94 : 1.0))
+      ? (viewportW <= 640 ? 0.68 : (viewportW <= 1024 ? 0.84 : 1.0))
       : (this.focusMode === "object" && isStackedViewport && isNotesOpenNow
         ? (viewportW <= 640 ? 0.78 : 0.80)
         : 1.0);
-    const baseScaleMult = ((this.baseGroupScale !== undefined) ? this.baseGroupScale : 0.72) * responsiveScaleAdj;
+    const baseScaleMult = ((this.baseGroupScale !== undefined) ? this.baseGroupScale : 0.94) * responsiveScaleAdj;
     const splitPosX = basePosX + centerOffset;
     const lookCenterX = this.currentLookAt ? this.currentLookAt.x : basePosX;
     const focusPosX = splitPosX + (lookCenterX - splitPosX) * objectBlend;

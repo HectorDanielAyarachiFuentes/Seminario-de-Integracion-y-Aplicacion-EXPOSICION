@@ -277,24 +277,35 @@
       const ctx = canvas.getContext("2d");
       const retina = 2;
 
-      const fontTitleSize = isMain ? 40 : 33;
-      const fontSubSize = isMain ? 24 : 20;
+      const fontTitleSize = isMain ? 50 : 44;
+      const fontSubSize = isMain ? 32 : 30;
+      const titleLines = String(title || "").split("\n");
+      const subLines = subtitle ? String(subtitle).split("\n") : [];
 
-      ctx.font = `700 ${fontTitleSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
-      const titleWidth = ctx.measureText(title).width;
+      const titleLineH = Math.round(fontTitleSize * 1.18);
+      const subLineH = Math.round(fontSubSize * 1.22);
 
-      ctx.font = `600 ${fontSubSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
-      const subWidth = subtitle ? ctx.measureText(subtitle).width : 0;
+      ctx.font = `800 ${fontTitleSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+      const maxTitleW = Math.max(...titleLines.map((ln) => ctx.measureText(ln).width), 0);
 
-      const maxTextWidth = Math.max(titleWidth, subWidth);
-      const logicalWidth = Math.max(isMain ? 580 : 450, Math.round(maxTextWidth + 68));
-      const logicalHeight = subtitle ? (isMain ? 138 : 118) : (isMain ? 88 : 74);
+      ctx.font = `700 ${fontSubSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+      const maxSubW = subLines.length ? Math.max(...subLines.map((ln) => ctx.measureText(ln).width), 0) : 0;
+
+      const maxTextWidth = Math.max(maxTitleW, maxSubW);
+      const pad = 6;
+      const padX = 28;
+      const padYTop = isMain ? 22 : 18;
+      const padYBot = isMain ? 20 : 16;
+      const gapDivider = subLines.length ? 22 : 0;
+
+      const innerH = padYTop + titleLines.length * titleLineH + gapDivider + subLines.length * subLineH + padYBot;
+      const logicalWidth = Math.max(isMain ? 480 : 320, Math.round(maxTextWidth + padX * 2 + pad * 2));
+      const logicalHeight = Math.max(subLines.length ? (isMain ? 150 : 138) : (isMain ? 92 : 84), Math.round(innerH + pad * 2));
 
       canvas.width = logicalWidth * retina;
       canvas.height = logicalHeight * retina;
       ctx.scale(retina, retina);
 
-      const pad = 6;
       const w = logicalWidth - pad * 2;
       const h = logicalHeight - pad * 2;
       const r = 10;
@@ -319,8 +330,8 @@
       ctx.fill();
 
       ctx.shadowColor = "transparent";
-      ctx.strokeStyle = opts?.borderColor || (isMain ? "rgba(180, 131, 36, 0.75)" : "rgba(15, 23, 42, 0.18)");
-      ctx.lineWidth = isMain ? 2 : 1.5;
+      ctx.strokeStyle = opts?.borderColor || (isMain ? "rgba(180, 131, 36, 0.75)" : "rgba(15, 23, 42, 0.26)");
+      ctx.lineWidth = isMain ? 2.5 : 2;
       ctx.stroke();
 
       // Filete superior institucional en cartelas principales
@@ -337,29 +348,39 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const titleY = subtitle ? (pad + h * (isMain ? 0.41 : 0.37)) : (logicalHeight / 2);
-      ctx.font = `700 ${fontTitleSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
-      ctx.fillStyle = color;
-      ctx.fillText(title, logicalWidth / 2, titleY);
+      const contentBlockH = titleLines.length * titleLineH + gapDivider + subLines.length * subLineH;
+      let cursorY = pad + (h - contentBlockH) / 2 + titleLineH / 2 + (isMain ? 2 : 0);
 
-      if (subtitle) {
-        const lineY = pad + h * 0.61;
-        ctx.strokeStyle = "rgba(180, 131, 36, 0.25)";
-        ctx.lineWidth = 1;
+      ctx.font = `800 ${fontTitleSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+      ctx.fillStyle = color;
+      titleLines.forEach((ln, i) => {
+        ctx.fillText(ln, logicalWidth / 2, cursorY + i * titleLineH);
+      });
+
+      if (subLines.length) {
+        const lineY = cursorY + (titleLines.length - 1) * titleLineH + titleLineH / 2 + gapDivider / 2;
+        ctx.strokeStyle = "rgba(180, 131, 36, 0.34)";
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.moveTo(pad + 28, lineY);
-        ctx.lineTo(pad + w - 28, lineY);
+        ctx.moveTo(pad + 24, lineY);
+        ctx.lineTo(pad + w - 24, lineY);
         ctx.stroke();
 
-        ctx.font = `600 ${fontSubSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
-        ctx.fillStyle = opts?.subColor || "#475569";
-        ctx.fillText(subtitle, logicalWidth / 2, pad + h * 0.80);
+        const subStartY = lineY + gapDivider / 2 + subLineH / 2;
+        ctx.font = `700 ${fontSubSize}px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+        ctx.fillStyle = opts?.subColor || "#1e293b";
+        subLines.forEach((ln, i) => {
+          ctx.fillText(ln, logicalWidth / 2, subStartY + i * subLineH);
+        });
       }
 
       const texture = new THREE.CanvasTexture(canvas);
-      texture.minFilter = THREE.LinearFilter;
+      texture.wrapS = THREE.ClampToEdgeWrapping;
+      texture.wrapT = THREE.ClampToEdgeWrapping;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
       texture.magFilter = THREE.LinearFilter;
-      texture.generateMipmaps = false;
+      texture.anisotropy = 8;
 
       const spriteMat = new THREE.SpriteMaterial({
         map: texture,
@@ -502,14 +523,14 @@
       }
 
       const faceTex = new THREE.CanvasTexture(canvas);
-      faceTex.anisotropy = 4;
-      faceTex.minFilter = THREE.LinearFilter;
+      faceTex.anisotropy = 16;
+      faceTex.generateMipmaps = true;
+      faceTex.minFilter = THREE.LinearMipmapLinearFilter;
       const faceMesh = new THREE.Mesh(
         new THREE.CylinderGeometry(radius * 0.98, radius * 0.98, 0.005, 64),
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshBasicMaterial({
           map: faceTex,
-          roughness: 0.42,
-          metalness: isDark ? 0.22 : 0.05
+          toneMapped: false
         })
       );
       faceMesh.position.y = 0.019;
@@ -565,19 +586,20 @@
       const ctx = canvas.getContext("2d");
 
       const isDark = opts.theme !== "light";
-      ctx.fillStyle = isDark ? "#0f172a" : "#f7f5f0";
+      ctx.fillStyle = isDark ? "#0d2346" : "#faf8f4";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const padOuter = Math.max(12, Math.round(Math.min(22, canvas.height * 0.065)));
-      const padInner = padOuter + Math.max(8, Math.round(Math.min(12, canvas.height * 0.04)));
+      const padOuter = Math.max(12, Math.round(Math.min(20, canvas.height * 0.06)));
+      const padInner = padOuter + Math.max(7, Math.round(Math.min(11, canvas.height * 0.036)));
 
-      ctx.strokeStyle = "#cfa346";
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#e0ba56";
+      ctx.lineWidth = 4;
       ctx.strokeRect(padOuter, padOuter, canvas.width - padOuter * 2, canvas.height - padOuter * 2);
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = "rgba(224, 186, 86, 0.72)";
+      ctx.lineWidth = 1.6;
       ctx.strokeRect(padInner, padInner, canvas.width - padInner * 2, canvas.height - padInner * 2);
 
-      const maxSafeWidth = canvas.width - 200;
+      const maxSafeWidth = canvas.width - 78;
       const drawFittedLine = (text, startPx, minPx, weight, family, color, yPos) => {
         let size = Math.max(minPx, Math.round(startPx));
         ctx.font = `${weight} ${size}px ${family}`;
@@ -592,61 +614,62 @@
       };
 
       const hasDetails = details && details.length > 0;
-      const titleY = hasDetails ? canvas.height * 0.275 : (subtitle ? canvas.height * 0.38 : canvas.height * 0.50);
+      const titleY = hasDetails ? canvas.height * 0.27 : (subtitle ? canvas.height * 0.37 : canvas.height * 0.50);
       drawFittedLine(
         title,
-        canvas.height * (hasDetails ? 0.165 : 0.21),
-        20,
-        "bold",
+        canvas.height * (hasDetails ? 0.22 : 0.27),
+        28,
+        "800",
         "'Cinzel', serif, Georgia",
-        isDark ? "#f0cf70" : "#0f2d59",
+        isDark ? "#ffe07d" : "#0a2540",
         titleY
       );
 
       if (subtitle) {
         drawFittedLine(
           subtitle,
-          canvas.height * (hasDetails ? 0.105 : 0.135),
-          15,
-          "600",
+          canvas.height * (hasDetails ? 0.145 : 0.18),
+          22,
+          "700",
           "'Inter', sans-serif",
-          isDark ? "#e2e8f0" : "#334155",
-          hasDetails ? canvas.height * 0.51 : canvas.height * 0.67
+          isDark ? "#ffffff" : "#1e293b",
+          hasDetails ? canvas.height * 0.52 : canvas.height * 0.67
         );
       }
 
       if (hasDetails) {
-        ctx.strokeStyle = "rgba(207, 163, 70, 0.42)";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(224, 186, 86, 0.65)";
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(canvas.width * 0.14, canvas.height * 0.65);
-        ctx.lineTo(canvas.width * 0.86, canvas.height * 0.65);
+        ctx.moveTo(canvas.width * 0.10, canvas.height * 0.655);
+        ctx.lineTo(canvas.width * 0.90, canvas.height * 0.655);
         ctx.stroke();
 
         const detailText = details.join("  •  ");
         drawFittedLine(
           detailText,
-          canvas.height * 0.090,
-          13,
-          "500",
+          canvas.height * 0.125,
+          19,
+          "700",
           "'Inter', sans-serif",
-          isDark ? "#cbd5e1" : "#475569",
-          canvas.height * 0.79
+          isDark ? "#e2e8f0" : "#334155",
+          canvas.height * 0.80
         );
       }
 
       const plaqueTex = new THREE.CanvasTexture(canvas);
-      plaqueTex.anisotropy = 4;
-      plaqueTex.minFilter = THREE.LinearFilter;
+      plaqueTex.wrapS = THREE.ClampToEdgeWrapping;
+      plaqueTex.wrapT = THREE.ClampToEdgeWrapping;
+      plaqueTex.generateMipmaps = true;
+      plaqueTex.minFilter = THREE.LinearMipmapLinearFilter;
       plaqueTex.magFilter = THREE.LinearFilter;
-      plaqueTex.generateMipmaps = false;
+      plaqueTex.anisotropy = 16;
 
       const faceMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(w * 0.92, h * 0.90),
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshBasicMaterial({
           map: plaqueTex,
-          roughness: 0.44,
-          metalness: isDark ? 0.12 : 0.04
+          toneMapped: false
         })
       );
       faceMesh.position.z = 0.0145;

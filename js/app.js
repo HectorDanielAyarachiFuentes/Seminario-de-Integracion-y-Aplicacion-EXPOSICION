@@ -112,11 +112,11 @@ class PresentationApp {
   /** Carga en segundo plano los módulos diferidos por oleadas (~0.45s, 1.1s, 1.75s, 2.4s) */
   startProgressivePreload() {
     if (!window.loadScriptOnce) return;
-    setTimeout(() => window.loadScriptOnce("js/objetos/bloque2.js?v=10.1"), 450);
-    setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=10.2"), 1100);
+    setTimeout(() => window.loadScriptOnce("js/objetos/bloque2.js?v=10.2"), 450);
+    setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=10.3"), 1100);
     setTimeout(() => {
-      window.loadScriptOnce("js/objetos/bloque4.js?v=10.1");
-      window.loadScriptOnce("js/objetos/bloque5.js?v=10.1");
+      window.loadScriptOnce("js/objetos/bloque4.js?v=10.2");
+      window.loadScriptOnce("js/objetos/bloque5.js?v=10.2");
     }, 1750);
     setTimeout(() => this.ensureRespaldoLoaded(), 2400);
   }

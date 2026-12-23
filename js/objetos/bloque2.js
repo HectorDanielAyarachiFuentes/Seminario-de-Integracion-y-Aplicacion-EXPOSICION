@@ -608,7 +608,7 @@ window.Presentation3D_Objects["anim_07"] = {
 
     const boardFace = new THREE.Mesh(
       new THREE.PlaneGeometry(0.86, 0.42),
-      new THREE.MeshStandardMaterial({ map: makeBoardTex(), roughness: 0.45 })
+      new THREE.MeshBasicMaterial({ map: makeBoardTex(), toneMapped: false })
     );
     boardFace.position.z = 0.018;
     boardGroup.add(boardFace);
@@ -1166,7 +1166,7 @@ window.Presentation3D_Objects["anim_09"] = {
 
     const slabFace = new THREE.Mesh(
       new THREE.PlaneGeometry(0.58, 0.25),
-      new THREE.MeshStandardMaterial({ map: makeSlabTex(), roughness: 0.4 })
+      new THREE.MeshBasicMaterial({ map: makeSlabTex(), toneMapped: false })
     );
     slabFace.position.set(0, 0, 0.195);
     slabFace.rotation.z = -0.05;
@@ -1455,7 +1455,7 @@ window.Presentation3D_Objects["anim_10"] = {
         x: -1.24, z: 0.24, h: 0.44, col: 0x0f2d59, lblX: -1.42, lblY: 0.44, kind: "scales"
       },
       {
-        name: "2. TÉCNICA", sub: "Moodle/SIU • Anonimato",
+        name: "2. TÉCNICA", sub: "PEDCO/SIU • Anonimato",
         x: -0.74, z: -0.46, h: 0.68, col: 0x0ea5e9, lblX: -0.92, lblY: 0.58, kind: "lens"
       },
       {

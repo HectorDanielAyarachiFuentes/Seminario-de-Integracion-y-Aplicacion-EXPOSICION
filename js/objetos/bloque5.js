@@ -39,7 +39,7 @@ window.Presentation3D_Objects["anim_21"] = {
       ["6 FASES SECUENCIALES", "DEFENSA ORAL 2027"],
       { theme: "dark" }
     );
-    plaqueMaster.position.set(0, -0.84, 0.81);
+    plaqueMaster.position.set(0, -0.83, 0.855);
     g.add(plaqueMaster);
 
     const group = new THREE.Group();
@@ -242,7 +242,7 @@ window.Presentation3D_Objects["anim_22"] = {
       },
       {
         name: "RECURSOS TÉCNICOS",
-        sub: "Moodle • SIU • R / PSPP",
+        sub: "PEDCO • SIU • R / PSPP",
         angle: Math.PI / 2,
         col: "#0284c7",
         hex: 0x0284c7,
@@ -587,7 +587,7 @@ window.Presentation3D_Objects["anim_23"] = {
 
     const folioPage = new THREE.Mesh(
       new THREE.PlaneGeometry(0.51, 0.34),
-      new THREE.MeshStandardMaterial({ map: makeDocTex(), roughness: 0.45, metalness: 0.03 })
+      new THREE.MeshBasicMaterial({ map: makeDocTex(), toneMapped: false })
     );
     folioPage.position.z = 0.015;
     folioTilt.add(folioPage);
@@ -645,7 +645,7 @@ window.Presentation3D_Objects["anim_24"] = {
       ["CURZAS • UNIVERSIDAD NACIONAL DEL COMAHUE"],
       { theme: "dark" }
     );
-    plaqueMaster.position.set(0, -0.84, 0.74);
+    plaqueMaster.position.set(0, -0.84, 0.785);
     g.add(plaqueMaster);
 
     const group = new THREE.Group();
@@ -1398,7 +1398,7 @@ window.Presentation3D_Objects["anim_28"] = {
       ["CARÁTULA • 1. PROBLEMA", "2. MARCO • 3. METODOLOGÍA", "4. APA • 5. CRONOGRAMA"],
       { theme: "dark" }
     );
-    plaqueMaster.position.set(0, -0.84, 0.74);
+    plaqueMaster.position.set(0, -0.84, 0.75);
     g.add(plaqueMaster);
 
     const group = new THREE.Group();
@@ -1438,18 +1438,18 @@ window.Presentation3D_Objects["anim_28"] = {
       canvas.height = ch;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#faf8f3";
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, cw, ch);
 
       // Acento cromático superior e inferior
       ctx.fillStyle = accentHex;
-      ctx.fillRect(0, 0, cw, Math.max(8, ch * 0.075));
-      ctx.fillRect(0, ch - Math.max(6, ch * 0.05), cw, Math.max(6, ch * 0.05));
+      ctx.fillRect(0, 0, cw, Math.max(8, ch * 0.085));
+      ctx.fillRect(0, ch - Math.max(6, ch * 0.06), cw, Math.max(6, ch * 0.06));
 
       const fitAndDraw = (txt, maxSize, minSize, weight, fontFam, color, yFrac) => {
         let px = maxSize;
         ctx.font = `${weight} ${px}px ${fontFam}`;
-        while (px > minSize && ctx.measureText(txt).width > cw * 0.90) {
+        while (px > minSize && ctx.measureText(txt).width > cw * 0.92) {
           px -= 2;
           ctx.font = `${weight} ${px}px ${fontFam}`;
         }
@@ -1459,21 +1459,22 @@ window.Presentation3D_Objects["anim_28"] = {
         ctx.fillText(txt, cw / 2, ch * yFrac);
       };
 
-      fitAndDraw(title, Math.round(ch * 0.42), 28, "800", "'Cinzel', Georgia, serif", accentHex, 0.37);
-      fitAndDraw(subs, Math.round(ch * 0.23), 18, "600", "'Inter', sans-serif", "#1e293b", 0.72);
+      fitAndDraw(title, Math.round(ch * 0.45), 28, "800", "'Cinzel', Georgia, serif", accentHex, 0.36);
+      fitAndDraw(subs, Math.round(ch * 0.27), 20, "700", "'Inter', sans-serif", "#0f172a", 0.72);
 
       const tex = new THREE.CanvasTexture(canvas);
-      tex.anisotropy = 4;
-      tex.minFilter = THREE.LinearFilter;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = false;
+      tex.anisotropy = 8;
 
       return new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshBasicMaterial({
           map: tex,
-          roughness: 0.42,
-          metalness: 0.04
+          toneMapped: false
         })
       );
     };

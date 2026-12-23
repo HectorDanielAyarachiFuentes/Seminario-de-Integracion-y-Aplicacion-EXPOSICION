@@ -284,7 +284,7 @@ window.Presentation3D_Objects["anim_12"] = {
       "Clima laboral • Relaciones laborales • Políticas sociales",
       "#0a2540",
       false,
-      { x: 1.18, y: 0.19 }
+      { x: 1.56, y: 0.20 }
     );
     labelBase.position.set(0, baseY, panelDepth + 0.03);
     longoGroup.add(labelBase);
@@ -297,11 +297,11 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(pOrg);
 
     const labelOrg = engine.createLabelSprite(
-      "ORGANIZACIÓN DEL TRABAJO",
-      "Diseño de puestos • Definición de perfiles",
+      "ORGANIZACIÓN\nDEL TRABAJO",
+      "Diseño de puestos •\nDefinición de perfiles",
       "#0369a1",
       false,
-      { x: 0.54, y: 0.18 }
+      { x: 0.50, y: 0.24 }
     );
     labelOrg.position.set(colX[0], colY, panelDepth + 0.03);
     longoGroup.add(labelOrg);
@@ -311,11 +311,11 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(pEmp);
 
     const labelEmp = engine.createLabelSprite(
-      "GESTIÓN DEL EMPLEO",
-      "Incorporación • Movilidad • Desvinculación",
+      "GESTIÓN\nDEL EMPLEO",
+      "Incorporación • Movilidad\n• Desvinculación",
       "#1d4ed8",
       false,
-      { x: 0.54, y: 0.18 }
+      { x: 0.50, y: 0.24 }
     );
     labelEmp.position.set(colX[1], colY, panelDepth + 0.03);
     longoGroup.add(labelEmp);
@@ -346,11 +346,11 @@ window.Presentation3D_Objects["anim_12"] = {
     engine.anim12_gem = gemCore;
 
     const labelRend = engine.createLabelSprite(
-      "GESTIÓN DEL RENDIMIENTO",
+      "GESTIÓN DEL\nRENDIMIENTO",
       "Planificación • Evaluación",
       "#b45309",
       false,
-      { x: 0.56, y: 0.20 }
+      { x: 0.50, y: 0.22 }
     );
     labelRend.position.set(colX[2], colY - 0.18, panelDepth + 0.03);
     longoGroup.add(labelRend);
@@ -360,11 +360,11 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(pComp);
 
     const labelComp = engine.createLabelSprite(
-      "GESTIÓN DE LA COMPENSACIÓN",
-      "Retribución monetaria y no monetaria",
+      "GESTIÓN DE LA\nCOMPENSACIÓN",
+      "Retribución monetaria\ny no monetaria",
       "#059669",
       false,
-      { x: 0.56, y: 0.16 }
+      { x: 0.50, y: 0.22 }
     );
     labelComp.position.set(colX[3], colY + colH * 0.27, panelDepth + 0.03);
     longoGroup.add(labelComp);
@@ -373,13 +373,13 @@ window.Presentation3D_Objects["anim_12"] = {
     longoGroup.add(pDes);
 
     const labelDes = engine.createLabelSprite(
-      "GESTIÓN DEL DESARROLLO",
-      "Promoción y carrera • Aprendizaje individual y colectivo",
+      "GESTIÓN DEL\nDESARROLLO",
+      "Promoción y carrera •\nAprendizaje individual y colectivo",
       "#7c3aed",
       false,
-      { x: 0.58, y: 0.17 }
+      { x: 0.52, y: 0.22 }
     );
-    labelDes.position.set(colX[3], colY - colH * 0.27, panelDepth + 0.03);
+    labelDes.position.set(colX[3], colY - colH * 0.24, panelDepth + 0.03);
     longoGroup.add(labelDes);
 
     // Dintel Superior: Planificación
@@ -392,7 +392,7 @@ window.Presentation3D_Objects["anim_12"] = {
       "Articulación con la Estrategia",
       "#0a2540",
       false,
-      { x: 1.05, y: 0.19 }
+      { x: 0.88, y: 0.19 }
     );
     labelPlan.position.set(0, dintelY, panelDepth + 0.03);
     longoGroup.add(labelPlan);
@@ -404,7 +404,7 @@ window.Presentation3D_Objects["anim_12"] = {
       "Orientación Estratégica",
       "#b91c1c",
       false,
-      { x: 0.76, y: 0.19 }
+      { x: 0.66, y: 0.19 }
     );
     labelStrat.position.set(0, stratY, panelDepth + 0.03);
     longoGroup.add(labelStrat);
@@ -809,16 +809,16 @@ window.Presentation3D_Objects["anim_15"] = {
       canvas.height = ch;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#faf8f3";
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, cw, ch);
       ctx.fillStyle = accentHex;
-      ctx.fillRect(0, 0, cw, Math.max(6, ch * 0.09));
-      ctx.fillRect(0, ch - Math.max(5, ch * 0.06), cw, Math.max(5, ch * 0.06));
+      ctx.fillRect(0, 0, cw, Math.max(8, ch * 0.10));
+      ctx.fillRect(0, ch - Math.max(6, ch * 0.07), cw, Math.max(6, ch * 0.07));
 
       const fitAndDraw = (txt, maxSize, minSize, weight, fam, color, yFrac) => {
         let px = maxSize;
         ctx.font = `${weight} ${px}px ${fam}`;
-        while (px > minSize && ctx.measureText(txt).width > cw * 0.90) {
+        while (px > minSize && ctx.measureText(txt).width > cw * 0.92) {
           px -= 2;
           ctx.font = `${weight} ${px}px ${fam}`;
         }
@@ -828,18 +828,20 @@ window.Presentation3D_Objects["anim_15"] = {
         ctx.fillText(txt, cw / 2, ch * yFrac);
       };
 
-      fitAndDraw(title, Math.round(ch * 0.40), 22, "800", "'Cinzel', Georgia, serif", accentHex, 0.36);
-      fitAndDraw(subs, Math.round(ch * 0.24), 15, "600", "'Inter', sans-serif", "#1e293b", 0.72);
+      fitAndDraw(title, Math.round(ch * 0.44), 24, "800", "'Cinzel', Georgia, serif", accentHex, 0.36);
+      fitAndDraw(subs, Math.round(ch * 0.28), 18, "700", "'Inter', sans-serif", "#0f172a", 0.72);
 
       const tex = new THREE.CanvasTexture(canvas);
-      tex.anisotropy = 4;
-      tex.minFilter = THREE.LinearFilter;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = false;
+      tex.anisotropy = 8;
 
       return new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
-        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.04 })
+        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
       );
     };
 
@@ -924,7 +926,7 @@ window.Presentation3D_Objects["anim_15"] = {
     aduncLabel.position.set(1.06, -0.14, 0.12);
     poliGroup.add(aduncLabel);
 
-    // 2. Pedestal central elevado y Núcleo Plataforma 360° (Oszlak: Moodle/SIU anónimo)
+    // 2. Pedestal central elevado y Núcleo Plataforma 360° (Oszlak: PEDCO/SIU anónimo)
     const stemPts = [
       new THREE.Vector2(0, -0.35),
       new THREE.Vector2(0.18, -0.35),

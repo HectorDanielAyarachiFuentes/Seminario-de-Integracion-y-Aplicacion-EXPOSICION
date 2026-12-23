@@ -492,10 +492,9 @@ window.Presentation3D_Objects["anim_01"] = {
 
     // 9. Hojas superiores abiertas con textura pergamino de alta definición
     const leftPageTex = getTFGLeftPageTexture();
-    const leftPageMat = new THREE.MeshStandardMaterial({
+    const leftPageMat = new THREE.MeshBasicMaterial({
       map: leftPageTex,
-      roughness: 0.55,
-      metalness: 0.02
+      toneMapped: false
     });
     const leftPage = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.015, 0.76), leftPageMat);
     leftPage.position.set(-0.275, 0.068, 0);
@@ -503,10 +502,9 @@ window.Presentation3D_Objects["anim_01"] = {
     bookGroup.add(leftPage);
 
     const rightPageTex = getTFGRightPageTexture();
-    const rightPageMat = new THREE.MeshStandardMaterial({
+    const rightPageMat = new THREE.MeshBasicMaterial({
       map: rightPageTex,
-      roughness: 0.55,
-      metalness: 0.02
+      toneMapped: false
     });
     const rightPage = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.015, 0.76), rightPageMat);
     rightPage.position.set(0.275, 0.068, 0);

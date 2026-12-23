@@ -31,7 +31,7 @@ window.Presentation3D_Objects["anim_16"] = {
       ["ADUNC GREMIO", "DOCENTES", "ESTUDIANTES", "GESTIÓN"],
       { theme: "dark" }
     );
-    plaqueMaster.position.set(0, -0.84, 0.74);
+    plaqueMaster.position.set(0, -0.84, 0.785);
     g.add(plaqueMaster);
 
     const group = new THREE.Group();
@@ -1206,44 +1206,46 @@ window.Presentation3D_Objects["anim_20"] = {
 
     // Helper para placa frontal nítida en la viga superior por cada columna
     const makeHeaderPlate = (title, colHex) => {
-      const cw = 360, ch = 120;
+      const cw = 540, ch = 170;
       const canvas = document.createElement("canvas");
       canvas.width = cw;
       canvas.height = ch;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#faf8f3";
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, cw, ch);
       ctx.fillStyle = colHex;
-      ctx.fillRect(0, 0, cw, 16);
-      ctx.fillRect(0, ch - 8, cw, 8);
+      ctx.fillRect(0, 0, cw, 22);
+      ctx.fillRect(0, ch - 12, cw, 12);
 
-      let px = 40;
+      let px = 62;
       ctx.font = `800 ${px}px 'Inter', sans-serif`;
-      while (px > 20 && ctx.measureText(title).width > cw * 0.88) {
+      while (px > 26 && ctx.measureText(title).width > cw * 0.90) {
         px -= 2;
         ctx.font = `800 ${px}px 'Inter', sans-serif`;
       }
       ctx.fillStyle = colHex;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(title, cw / 2, ch * 0.54);
+      ctx.fillText(title, cw / 2, ch * 0.55);
 
       const tex = new THREE.CanvasTexture(canvas);
-      tex.anisotropy = 4;
-      tex.minFilter = THREE.LinearFilter;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = false;
+      tex.anisotropy = 8;
 
       return new THREE.Mesh(
-        new THREE.PlaneGeometry(0.36, 0.11),
-        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.04 })
+        new THREE.PlaneGeometry(0.36, 0.115),
+        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
       );
     };
 
     const dimensions = [
       { name: "1. NORMATIVA", short: "1. NORMATIVA", sub: "Estatuto • CCT 1246/15", col: "#1d4ed8", hex: 0x1d4ed8, x: -0.84 },
-      { name: "2. TÉCNICA", short: "2. TÉCNICA", sub: "Moodle/SIU • n ≥ 5", col: "#0284c7", hex: 0x0284c7, x: -0.42 },
+      { name: "2. TÉCNICA", short: "2. TÉCNICA", sub: "PEDCO/SIU • n ≥ 5", col: "#0284c7", hex: 0x0284c7, x: -0.42 },
       { name: "3. ORGANIZACIONAL", short: "3. ORGANIZAC.", sub: "Capacitación Art. 76", col: "#d97706", hex: 0xd97706, x: 0.0 },
       { name: "4. CULTURAL", short: "4. CULTURAL", sub: "Confianza y Pares", col: "#16a34a", hex: 0x16a34a, x: 0.42 },
       { name: "5. GOBERNANZA", short: "5. GOBERNANZA", sub: "Cogobierno • ADUNC", col: "#7c3aed", hex: 0x7c3aed, x: 0.84 }
