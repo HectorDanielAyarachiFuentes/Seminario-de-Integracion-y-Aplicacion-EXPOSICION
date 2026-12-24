@@ -95,15 +95,34 @@ window.Presentation3D_Objects["anim_06"] = {
     cartoucheGroup.add(plaqueBase);
     g.add(cartoucheGroup);
 
-    // Rosa de los vientos / Dial de orientación geodésica apoyado plano sobre la plataforma
-    const compassRose = engine.createGraduatedDial(0.21, {
+    // Rosa de los vientos / Dial de orientación geodésica despejado + aguja dorada móvil
+    const compassRose = engine.createGraduatedDial(0.24, {
       title: "N",
       sub: "SUR",
       divisions: 36,
       theme: "dark"
     });
-    compassRose.position.set(-1.18, -0.986, -0.80);
+    compassRose.position.set(-1.14, -0.986, -0.68);
     g.add(compassRose);
+
+    const compassNeedle = new THREE.Group();
+    compassNeedle.position.set(-1.14, -0.964, -0.68);
+    const nRed = new THREE.Mesh(
+      new THREE.ConeGeometry(0.018, 0.145, 4),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.25 })
+    );
+    nRed.rotation.x = Math.PI / 2;
+    nRed.position.z = 0.072;
+    const nGold = new THREE.Mesh(
+      new THREE.ConeGeometry(0.016, 0.115, 4),
+      engine.goldMat(0xe2b84a)
+    );
+    nGold.rotation.x = -Math.PI / 2;
+    nGold.position.z = -0.058;
+    const nPin = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 12), engine.goldMat(0xe2b84a));
+    compassNeedle.add(nRed, nGold, nPin);
+    g.add(compassNeedle);
+    engine.anim06_compassNeedle = compassNeedle;
 
     // 1.B. Territorio Continental Argentino + Tierra del Fuego (Coordenadas Geodésicas 50m)
     const argPts = [[0.626, -0.6913], [0.6044, -0.6561], [0.5904, -0.5654], [0.574, -0.539], [0.5705, -0.4475], [0.5513, -0.4343], [0.5392, -0.3859], [0.5484, -0.3393], [0.5384, -0.3296], [0.5539, -0.2962], [0.6302, -0.2363], [0.6119, -0.1888], [0.6308, -0.1536], [0.6557, -0.1457], [0.6512, -0.0955], [0.5867, 0.0039], [0.5412, 0.0347], [0.3377, 0.0831], [0.2538, 0.0664], [0.2559, 0.1051], [0.2727, 0.1166], [0.2638, 0.1174], [0.2664, 0.157], [0.2475, 0.1896], [0.2568, 0.231], [0.2471, 0.2503], [0.1652, 0.2741], [0.082, 0.2371], [0.0687, 0.2433], [0.0754, 0.3568], [0.1127, 0.3858], [0.1335, 0.3823], [0.125, 0.3674], [0.1537, 0.3577], [0.1646, 0.4096], [0.1374, 0.4254], [0.1082, 0.3929], [0.0772, 0.407], [0.1194, 0.4334], [0.0603, 0.4862], [0.0588, 0.5557], [0.0367, 0.5821], [0.038, 0.6129], [0.0037, 0.6094], [-0.0421, 0.6349], [-0.0799, 0.7044], [-0.0729, 0.7387], [-0.0268, 0.7889], [0.0293, 0.8021], [0.0349, 0.8382], [0.0088, 0.861], [0.0333, 0.8707], [-0.0605, 0.9596], [-0.0813, 1.0502], [-0.1005, 1.0608], [-0.1255, 1.03], [-0.1239, 1.0467], [-0.1417, 1.052], [-0.1092, 1.0661], [-0.1372, 1.0854], [-0.1566, 1.1426], [-0.148, 1.1391], [-0.1369, 1.1884], [-0.1586, 1.191], [-0.1306, 1.1998], [-0.0967, 1.2553], [-0.1828, 1.2289], [-0.2922, 1.2245], [-0.3203, 1.1875], [-0.325, 1.1118], [-0.3696, 1.1171], [-0.396, 1.0626], [-0.4066, 1.015], [-0.4027, 0.9913], [-0.3845, 0.9904], [-0.3812, 0.9649], [-0.3592, 0.9455], [-0.3619, 0.9218], [-0.346, 0.8962], [-0.3629, 0.8654], [-0.3559, 0.8311], [-0.3329, 0.8056], [-0.338, 0.773], [-0.3251, 0.7572], [-0.3403, 0.7141], [-0.3268, 0.6956], [-0.3373, 0.663], [-0.3155, 0.6322], [-0.3635, 0.5918], [-0.3136, 0.5909], [-0.3089, 0.5733], [-0.3518, 0.5574], [-0.3467, 0.5178], [-0.3662, 0.4668], [-0.3568, 0.4571], [-0.3846, 0.4351], [-0.3883, 0.37], [-0.3664, 0.3524], [-0.3891, 0.2327], [-0.3768, 0.2054], [-0.3832, 0.1403], [-0.3713, 0.1368], [-0.3666, 0.0778], [-0.3318, 0.0488], [-0.3588, -0.0251], [-0.3664, -0.1061], [-0.3593, -0.1342], [-0.3153, -0.1747], [-0.3314, -0.246], [-0.2998, -0.3296], [-0.2857, -0.3366], [-0.2882, -0.4194], [-0.3077, -0.4264], [-0.3049, -0.4546], [-0.3342, -0.525], [-0.3266, -0.5355], [-0.3533, -0.5698], [-0.3532, -0.5918], [-0.3359, -0.6182], [-0.3284, -0.6737], [-0.3043, -0.693], [-0.3227, -0.7678], [-0.2981, -0.8479], [-0.262, -0.891], [-0.2398, -0.9588], [-0.1988, -0.9746], [-0.2216, -1.0186], [-0.2084, -1.0468], [-0.2254, -1.1049], [-0.2091, -1.1401], [-0.2208, -1.1806], [-0.1293, -1.2334], [-0.1038, -1.324], [-0.1196, -1.3398], [-0.0808, -1.3926], [-0.0524, -1.4023], [-0.0414, -1.4296], [-0.0043, -1.4032], [0.0911, -1.3918], [0.114, -1.339], [0.1465, -1.4094], [0.2346, -1.412], [0.3076, -1.3187], [0.3792, -1.258], [0.4702, -1.2281], [0.6451, -1.119], [0.6506, -1.1014], [0.6051, -1.0442], [0.5622, -0.9447], [0.7298, -0.9236], [0.753, -0.9438], [0.7868, -0.9359], [0.8683, -1.0134], [0.8853, -1.097], [0.9222, -1.1022], [0.9419, -1.089], [0.955, -1.0345], [0.9358, -0.9614], [0.8555, -0.9236], [0.7814, -0.8664], [0.7834, -0.8506], [0.768, -0.8514], [0.626, -0.6913]];
@@ -166,12 +185,12 @@ window.Presentation3D_Objects["anim_06"] = {
     malvinasGroup.add(malvHalo);
     g.add(malvinasGroup);
 
-    // 1.D. Sector Antártico Argentino (Carta Bicontinental, Península Antártica y Pingüinos)
+    // 1.D. Sector Antártico Argentino (Carta Bicontinental encuadrada y completa)
     const antGroup = new THREE.Group();
-    const antApexX = 1.06;
-    const antApexZ = 1.18;
-    const antRadius = 0.68;
-    const antHalfAng = 0.44; // ~25° semiapertura del huso 74°W–25°W
+    const antApexX = 1.02;
+    const antApexZ = 1.24;
+    const antRadius = 0.74;
+    const antHalfAng = 0.46; // ~26° semiapertura del huso 74°W–25°W
 
     // Base triangular con arco polar superior (60°S) en relieve oceánico azul profundo
     const sectorShape = new THREE.Shape();
@@ -207,13 +226,17 @@ window.Presentation3D_Objects["anim_06"] = {
     ));
     antGroup.add(sectorMesh);
 
-    // Península Antártica (Tierra de San Martín) y plataforma glaciar hacia el Polo Sur
-    const peninsulaPts = [
+    // Península Antártica (escalada 0.82 dentro del sector para que no sobresalga del vértice dorado)
+    const rawPeninsulaPts = [
       [0.86, 0.72], [0.89, 0.68], [0.92, 0.65], [0.93, 0.69],
       [0.90, 0.76], [0.93, 0.82], [1.00, 0.85], [1.09, 0.85],
       [1.17, 0.88], [1.21, 0.96], [1.15, 1.08], [1.06, 1.16],
       [0.97, 1.08], [0.89, 0.95], [0.84, 0.83]
     ];
+    const peninsulaPts = rawPeninsulaPts.map(([px, pz]) => [
+      1.02 + (px - 1.02) * 0.82,
+      0.86 + (pz - 0.90) * 0.82
+    ]);
     const iceShelfGeo = new THREE.ExtrudeGeometry(buildShapeFromPts(peninsulaPts), {
       depth: 0.044,
       bevelEnabled: true,
@@ -280,18 +303,55 @@ window.Presentation3D_Objects["anim_06"] = {
       return p;
     };
 
-    antGroup.add(makePenguin(1.025, 0.96, 0.22, 1.08));
-    antGroup.add(makePenguin(1.090, 0.975, -0.24, 0.94));
+    antGroup.add(makePenguin(0.995, 0.915, 0.22, 1.06));
+    antGroup.add(makePenguin(1.055, 0.930, -0.24, 0.94));
 
-    const antLabel = engine.createLabelSprite(
-      "ANTÁRTIDA ARGENTINA",
-      "Sector Antártico • Mapa Bicontinental",
-      "#0f2d59",
-      false,
-      { x: 0.52, y: 0.16 }
+    // Mini bandera argentina ondeando en la Antártida (reemplaza el cartel flotante que tapaba la vela)
+    const makeArgFlagTex = () => {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 84;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(0, 0, 128, 28);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 28, 128, 28);
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(0, 56, 128, 28);
+      ctx.fillStyle = "#eab308";
+      ctx.beginPath(); ctx.arc(64, 42, 9, 0, Math.PI * 2); ctx.fill();
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      return tex;
+    };
+    const antPole = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.007, 0.22, 8), engine.goldMat(0xe2b84a));
+    antPole.position.set(0.935, -0.835, 0.80);
+    antGroup.add(antPole);
+    const flagGeo = new THREE.PlaneGeometry(0.115, 0.072, 6, 2);
+    flagGeo.translate(0.058, 0, 0);
+    const antFlag = new THREE.Mesh(
+      flagGeo,
+      new THREE.MeshBasicMaterial({ map: makeArgFlagTex(), side: THREE.DoubleSide, toneMapped: false })
     );
-    antLabel.position.set(1.44, -0.74, 0.90);
-    antGroup.add(antLabel);
+    antFlag.position.set(0.935, -0.76, 0.80);
+    antGroup.add(antFlag);
+    engine.anim06_antFlag = antFlag;
+
+    // 2 pequeñas nubes estilizadas flotando suaves sobre la Patagonia y el Atlántico
+    engine.anim06_clouds = [];
+    const cloudMat = engine.marbleMat(0xffffff, 0.65);
+    [
+      { x: -0.62, y: -0.34, z: -0.22, s: 1.0 },
+      { x:  0.88, y: -0.30, z: -0.62, s: 0.82 }
+    ].forEach((cl, idx) => {
+      const cGrp = new THREE.Group();
+      [[-0.06, 0, 0, 0.048], [0, 0.022, 0, 0.062], [0.065, -0.004, 0.01, 0.044]].forEach(([cx, cy, cz, r]) => {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), cloudMat);
+        p.scale.set(1.2, 0.72, 0.9);
+        p.position.set(cx, cy, cz);
+        cGrp.add(p);
+      });
+      cGrp.position.set(cl.x, cl.y, cl.z);
+      cGrp.scale.setScalar(cl.s);
+      g.add(cGrp);
+      engine.anim06_clouds.push({ mesh: cGrp, baseX: cl.x, baseY: cl.y, idx });
+    });
 
     g.add(antGroup);
 
@@ -484,39 +544,170 @@ window.Presentation3D_Objects["anim_06"] = {
     g.add(activeHalo);
     engine.nodeActiveHalo06 = activeHalo;
 
-    // Etiquetas explicativas territoriales con márgenes limpios alrededor del mapa
+    // Único título superior limpio (eliminando los 3 carteles flotantes que tapaban la brújula, Viedma y el velero)
     const lblTerritorio = engine.createLabelSprite(
       "UBICACIÓN ESPACIO–TEMPORAL",
-      "CURZAS–UNCo • Ejecución Mayo–Noviembre 2027",
+      "CURZAS–UNCo • Viedma, 10 Nodos y Mapa Bicontinental (2027)",
       "#0f2d59",
       true,
-      { x: 1.44 }
+      { x: 1.62 }
     );
     lblTerritorio.position.set(0.0, 0.74, -0.45);
     g.add(lblTerritorio);
 
-    const lblViedma = engine.createLabelSprite(
-      "SEDE CENTRAL VIEDMA",
-      "Conducción Académica y Cogobierno",
-      "#996515",
-      false,
-      { x: 0.82 }
-    );
-    lblViedma.position.set(viedmaSede.x + 0.62, -0.18, viedmaSede.z - 0.18);
-    g.add(lblViedma);
+    // 4. Velero con David Capitán navegando el Mar Argentino (entre Patagonia, Malvinas y Antártida)
+    const seaY = -1.004;
+    const shipCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.28, seaY, 0.80),
+      new THREE.Vector3(0.48, seaY, 0.68),
+      new THREE.Vector3(0.76, seaY, 0.42),
+      new THREE.Vector3(1.06, seaY, 0.08),
+      new THREE.Vector3(1.16, seaY, -0.38)
+    ]);
 
-    const lblNodos = engine.createLabelSprite(
-      "RED DE 10 NODOS EN RÍO NEGRO",
-      "Línea Sur • Costa Atlántica • Valles",
-      "#0369a1",
-      false,
-      { x: 0.86 }
+    const shipGrp = new THREE.Group();
+    const woodHullMat = new THREE.MeshStandardMaterial({ color: 0x7c4a1d, roughness: 0.68, metalness: 0.06 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0xc2935a, roughness: 0.72, metalness: 0.04 });
+    const sailMat = new THREE.MeshStandardMaterial({
+      color: 0xfaf4e6, roughness: 0.55, metalness: 0.04, side: THREE.DoubleSide
+    });
+    const goldMatShip = engine.goldMat(0xe2b84a);
+
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(0, 0.21);
+    hullShape.quadraticCurveTo(0.088, 0.09, 0.080, -0.09);
+    hullShape.lineTo(0.056, -0.17);
+    hullShape.lineTo(-0.056, -0.17);
+    hullShape.lineTo(-0.080, -0.09);
+    hullShape.quadraticCurveTo(-0.088, 0.09, 0, 0.21);
+    const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
+      depth: 0.072, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2
+    });
+    const hullMesh = new THREE.Mesh(hullGeo, woodHullMat);
+    hullMesh.rotation.x = -Math.PI / 2;
+    hullMesh.position.y = 0.012;
+    hullMesh.castShadow = true;
+    shipGrp.add(hullMesh);
+
+    const deckMesh = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.012, 0.25), deckMat);
+    deckMesh.position.set(0, 0.090, -0.015);
+    shipGrp.add(deckMesh);
+
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.38, 10), woodHullMat);
+    mast.position.set(0, 0.28, -0.06);
+    mast.castShadow = true;
+    shipGrp.add(mast);
+
+    const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.23, 8), goldMatShip);
+    boom.rotation.z = Math.PI / 2;
+    boom.position.set(0, 0.35, -0.06);
+    shipGrp.add(boom);
+
+    const sailGeo = new THREE.PlaneGeometry(0.20, 0.24, 6, 4);
+    const sp = sailGeo.attributes.position;
+    for (let i = 0; i < sp.count; i++) {
+      const sx = sp.getX(i);
+      const sy = sp.getY(i);
+      sp.setZ(i, Math.cos((sy / 0.12) * Math.PI * 0.45) * 0.034 + Math.cos((sx / 0.10) * Math.PI * 0.4) * 0.014);
+    }
+    sailGeo.computeVertexNormals();
+    const sailMesh = new THREE.Mesh(sailGeo, sailMat);
+    sailMesh.position.set(0, 0.26, -0.04);
+    shipGrp.add(sailMesh);
+
+    const pennant = new THREE.Mesh(
+      new THREE.ConeGeometry(0.022, 0.072, 4),
+      new THREE.MeshStandardMaterial({ color: 0xb81d38, roughness: 0.48 })
     );
-    lblNodos.position.set(-0.74, -0.34, 0.14);
-    g.add(lblNodos);
+    pennant.rotation.z = -Math.PI / 2;
+    pennant.position.set(0.034, 0.465, -0.06);
+    shipGrp.add(pennant);
+
+    const captainFig = engine.createClassicalFigure({
+      scale: 0.25,
+      pose: "open",
+      togaColor: 0x123e96,
+      laurel: true
+    });
+    captainFig.position.set(0, 0.096, 0.068);
+    shipGrp.add(captainFig);
+
+    shipGrp.scale.setScalar(0.92);
+    shipGrp.position.copy(shipCurve.getPoint(0.25));
+    g.add(shipGrp);
+
+    const wakeDots = [];
+    for (let i = 0; i < 4; i++) {
+      const dot = new THREE.Mesh(
+        new THREE.CircleGeometry(0.018 + i * 0.008, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.62 - i * 0.13, side: THREE.DoubleSide })
+      );
+      dot.rotation.x = -Math.PI / 2;
+      dot.position.y = seaY + 0.006;
+      g.add(dot);
+      wakeDots.push(dot);
+    }
+
+    engine.anim06_ship = { shipGrp, captainFig, shipCurve, wakeDots, seaY };
   },
 
   animate(engine, t) {
+    // Aguja dorada de la brújula orientándose suavemente hacia el nodo activo de Río Negro
+    if (engine.anim06_compassNeedle && engine.sedes06 && engine.sedes06.length > 0) {
+      const aIdx = Math.floor(t / 3.0) % engine.sedes06.length;
+      const nd = engine.sedes06[aIdx];
+      const desired = Math.atan2(nd.x - (-1.14), nd.z - (-0.68));
+      const d = ((desired - engine.anim06_compassNeedle.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      engine.anim06_compassNeedle.rotation.y += d * 0.06;
+    }
+    // Bandera argentina ondeando suave en la Antártida
+    if (engine.anim06_antFlag) {
+      engine.anim06_antFlag.rotation.y = -0.25 + Math.sin(t * 2.8) * 0.14;
+      engine.anim06_antFlag.rotation.z = Math.sin(t * 2.1) * 0.04;
+    }
+    // Deriva serena de nubecitas estilizadas
+    if (engine.anim06_clouds) {
+      engine.anim06_clouds.forEach(({ mesh, baseX, baseY, idx }) => {
+        mesh.position.x = baseX + Math.sin(t * 0.25 + idx * 2.1) * 0.14;
+        mesh.position.y = baseY + Math.cos(t * 0.65 + idx) * 0.015;
+      });
+    }
+    // Velero con David Capitán navegando el Mar Argentino
+    const S = engine.anim06_ship;
+    if (S) {
+      const phaseU = t * 0.22;
+      const u = 0.5 + Math.sin(phaseU) * 0.44;
+      const dir = Math.cos(phaseU) >= 0 ? 1 : -1;
+      const pos = S.shipCurve.getPoint(u);
+      const tan = S.shipCurve.getTangent(u);
+      const targetYaw = Math.atan2(tan.x * dir, tan.z * dir);
+
+      S.shipGrp.position.set(pos.x, S.seaY + Math.sin(t * 2.4) * 0.008, pos.z);
+      const dYaw = ((targetYaw - S.shipGrp.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      S.shipGrp.rotation.y += dYaw * 0.10;
+      S.shipGrp.rotation.z = Math.sin(t * 2.0) * 0.055;
+      S.shipGrp.rotation.x = Math.cos(t * 1.7) * 0.030;
+
+      engine.applyDavidPose(S.captainFig, {
+        uBreath: 0.04,
+        uTorsoPitch: 0.06,
+        uTorsoYaw: Math.sin(t * 1.1) * 0.14,
+        uHeadPitch: -0.06,
+        uHeadYaw: Math.sin(t * 0.95) * 0.22,
+        uRightArmX: 0.68,
+        uRightArmZ: 0.36,
+        uLeftArmX: 1.48,
+        uLeftArmZ: 0.24
+      }, { style: "curious" });
+
+      S.wakeDots.forEach((dot, i) => {
+        const trailU = Math.max(0.02, Math.min(0.98, u - dir * (0.045 + i * 0.036)));
+        const wp = S.shipCurve.getPoint(trailU);
+        const pulse = 0.85 + Math.sin(t * 3.8 + i) * 0.22;
+        dot.position.set(wp.x, S.seaY + 0.006, wp.z);
+        dot.scale.set(pulse, pulse, 1);
+      });
+    }
     if (engine.anim06_beaconHalo) {
       engine.anim06_beaconHalo.rotation.y = t * 0.7;
       engine.anim06_beaconHalo.rotation.x = Math.sin(t * 0.5) * 0.25;

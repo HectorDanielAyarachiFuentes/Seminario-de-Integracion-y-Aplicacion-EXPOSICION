@@ -769,13 +769,31 @@ window.Presentation3D_Objects["anim_18"] = {
     engine.anim18_figs = [];
     engine.anim18_badges = [];
     cast18.forEach((actor, idx) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.15, 0.18, 0.06, 28),
-        engine.marbleMat(0xf8f6f0, 0.36)
+      const pedGrp = new THREE.Group();
+      pedGrp.position.set(actor.x, -1.0085, actor.z);
+      const pedBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.155, 0.18, 0.048, 28),
+        engine.graniteMat(0x1e293b, 0.50, 0.16)
       );
-      ped.position.set(actor.x, -1.0085, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
+      pedBase.position.y = -0.006;
+      pedBase.castShadow = true;
+      pedBase.receiveShadow = true;
+      pedGrp.add(pedBase);
+      const pedTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.146, 0.152, 0.012, 28),
+        engine.marbleMat(0xf6f2ea, 0.48)
+      );
+      pedTop.position.y = 0.024;
+      pedTop.receiveShadow = true;
+      pedGrp.add(pedTop);
+      const pedRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.156, 0.007, 10, 32),
+        engine.brassMat(actor.col)
+      );
+      pedRim.rotation.x = Math.PI / 2;
+      pedRim.position.y = 0.018;
+      pedGrp.add(pedRim);
+      g.add(pedGrp);
 
       const fig = engine.createClassicalFigure({
         scale: actor.scale,
@@ -817,37 +835,34 @@ window.Presentation3D_Objects["anim_18"] = {
 
       engine.anim18_figs.forEach(({ fig, scale, handOrb }, idx) => {
         if (idx === 0) {
-          // Cuali: se encoge de hombros mirando a Cuanti y luego evalúa su propia opción
-          const shrug = Math.sin(t * 2.1);
-          const weigh = Math.sin(t * 1.4);
+          // Cuali: brazo izq relajado al costado, der natural a altura de pecho comparando opciones
+          const weigh = Math.sin(t * 1.6);
           engine.applyDavidPose(fig, {
             uBreath: 0.036,
-            uTorsoPitch: 0.08 + shrug * 0.05,
-            uTorsoYaw: lookDir * 0.24 + weigh * 0.14,
-            uTorsoRoll: weigh * 0.08, // Ladear hombros pensativo
-            uHeadPitch: 0.06 + Math.sin(t * 2.4) * 0.08,
-            uHeadYaw: lookDir * 0.34 + weigh * 0.18,
-            // Balanza con las manos dudando entre dos caminos
-            uLeftArmX: 0.78 + weigh * 0.22 - pickMixto * 0.26,
-            uLeftArmZ: -0.22,
-            uRightArmX: 0.78 - weigh * 0.22 - pickMixto * 0.26,
-            uRightArmZ: 0.22
+            uTorsoPitch: 0.06,
+            uTorsoYaw: lookDir * 0.22 + weigh * 0.12,
+            uTorsoRoll: weigh * 0.05,
+            uHeadPitch: 0.04 + Math.sin(t * 2.2) * 0.06,
+            uHeadYaw: lookDir * 0.30 + weigh * 0.16,
+            uLeftArmX: 1.64,
+            uLeftArmZ: 0.24,
+            uRightArmX: 1.16 + weigh * 0.14 - pickMixto * 0.18,
+            uRightArmZ: -0.14
           }, { style: "curious" });
         } else if (idx === 1) {
-          // Integrador (centro): mira duda a la izq, mira duda a la der, ¡y levanta el orbe eligiendo Mixto!
-          const thinkYaw = choiceCycle < 1.0 ? -0.44 : (choiceCycle < 2.0 ? 0.44 : 0.0);
+          // Integrador (centro): duda mirando ambos lados y levanta suavemente el orbe al elegir Mixto
+          const thinkYaw = choiceCycle < 1.0 ? -0.40 : (choiceCycle < 2.0 ? 0.40 : 0.0);
           const pose = {
-            uBreath: 0.04 + pickMixto * 0.05,
-            uTorsoPitch: 0.12 * (1 - pickMixto) - 0.12 * pickMixto,
-            uTorsoYaw: thinkYaw + Math.sin(t * 1.6) * 0.06,
-            uTorsoRoll: thinkYaw * 0.14,
-            uHeadPitch: 0.06 * (1 - pickMixto) - 0.14 * pickMixto,
-            uHeadYaw: thinkYaw * 1.15,
-            // Cuando duda: mano izquierda pensativa al mentón; cuando elige: levanta el orbe en alto
-            uLeftArmX: 1.24 * (1 - pickMixto) + 0.32 * pickMixto,
-            uLeftArmZ: -0.44 * (1 - pickMixto) + 0.12 * pickMixto,
-            uRightArmX: 0.88 * (1 - pickMixto) + 0.08 * pickMixto,
-            uRightArmZ: 0.22 * (1 - pickMixto) - 0.10 * pickMixto
+            uBreath: 0.04 + pickMixto * 0.04,
+            uTorsoPitch: 0.06 * (1 - pickMixto) - 0.06 * pickMixto,
+            uTorsoYaw: thinkYaw + Math.sin(t * 1.4) * 0.06,
+            uTorsoRoll: thinkYaw * 0.10,
+            uHeadPitch: 0.04 * (1 - pickMixto) - 0.10 * pickMixto,
+            uHeadYaw: thinkYaw * 1.1,
+            uLeftArmX: 1.62 * (1 - pickMixto) + 1.14 * pickMixto,
+            uLeftArmZ: 0.24,
+            uRightArmX: 0.62 * (1 - pickMixto) + 0.44 * pickMixto,
+            uRightArmZ: 0.88 * (1 - pickMixto) - 0.12 * pickMixto
           };
           const actualPose = engine.applyDavidPose(fig, pose, { style: pickMixto > 0.25 ? "heroic" : "curious" });
           if (handOrb) {
@@ -856,19 +871,19 @@ window.Presentation3D_Objects["anim_18"] = {
             handOrb.rotation.y = t * (1.2 + pickMixto * 1.6);
           }
         } else {
-          // Cuanti: pesa sus datos vs. el panel Cuali con gestos de comparación y decisión
-          const weigh = Math.sin(t * 1.4 + Math.PI);
+          // Cuanti: brazo der relajado al costado, izq natural a altura de pecho comparando (sin pose zombi)
+          const weigh = Math.sin(t * 1.6 + Math.PI);
           engine.applyDavidPose(fig, {
             uBreath: 0.036,
-            uTorsoPitch: 0.08 + Math.sin(t * 2.0 + 1.0) * 0.05,
-            uTorsoYaw: lookDir * 0.24 + weigh * 0.14,
-            uTorsoRoll: -weigh * 0.08,
-            uHeadPitch: 0.06 + Math.sin(t * 2.3 + 0.8) * 0.08,
-            uHeadYaw: lookDir * 0.34 + weigh * 0.18,
-            uLeftArmX: 0.80 + weigh * 0.22 - pickMixto * 0.24,
-            uLeftArmZ: -0.22,
-            uRightArmX: 0.80 - weigh * 0.22 - pickMixto * 0.24,
-            uRightArmZ: 0.22
+            uTorsoPitch: 0.06,
+            uTorsoYaw: lookDir * 0.22 + weigh * 0.12,
+            uTorsoRoll: -weigh * 0.05,
+            uHeadPitch: 0.04 + Math.sin(t * 2.1 + 0.8) * 0.06,
+            uHeadYaw: lookDir * 0.30 + weigh * 0.16,
+            uLeftArmX: 1.16 - weigh * 0.14 - pickMixto * 0.18,
+            uLeftArmZ: 0.14,
+            uRightArmX: 1.64,
+            uRightArmZ: -0.24
           }, { style: "methodical" });
         }
       });
@@ -977,11 +992,30 @@ window.Presentation3D_Objects["anim_19"] = {
     });
 
     // 2. David Investigador Central (laureado) dialogando con los 9 informantes
-    const researcherPed = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
-      engine.marbleMat(0xf8f6f0, 0.36)
-    );
+    const researcherPed = new THREE.Group();
     researcherPed.position.set(-0.28, -0.79, 0.20);
+    const rPedBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.165, 0.19, 0.048, 28),
+      engine.graniteMat(0x1e293b, 0.50, 0.16)
+    );
+    rPedBase.position.y = -0.006;
+    rPedBase.castShadow = true;
+    rPedBase.receiveShadow = true;
+    researcherPed.add(rPedBase);
+    const rPedTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.155, 0.162, 0.012, 28),
+      engine.marbleMat(0xf6f2ea, 0.48)
+    );
+    rPedTop.position.y = 0.024;
+    rPedTop.receiveShadow = true;
+    researcherPed.add(rPedTop);
+    const rPedRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.166, 0.007, 10, 32),
+      engine.goldMat(0xe2b84a)
+    );
+    rPedRim.rotation.x = Math.PI / 2;
+    rPedRim.position.y = 0.018;
+    researcherPed.add(rPedRim);
     group.add(researcherPed);
 
     const researcher = engine.createClassicalFigure({

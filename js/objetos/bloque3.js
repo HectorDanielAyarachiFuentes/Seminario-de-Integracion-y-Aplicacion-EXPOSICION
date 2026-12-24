@@ -547,29 +547,47 @@ window.Presentation3D_Objects["anim_12"] = {
 
     // ── ELENCO DE DAVIDS (GESTIÓN DEL RENDIMIENTO): Saltador + Gestor con planilla + Corredor ──
     const cast12 = [
-      { x: -0.92, z: 0.36, scale: 0.44, pose: "open", col: 0x1652c4, rotY: 0.38, laurel: false, role: "jumper" },
-      { x:  0.00, z: 0.44, scale: 0.48, pose: "open", col: 0x123e96, rotY: 0.00, laurel: true,  role: "manager" },
-      { x:  0.92, z: 0.36, scale: 0.44, pose: "open", col: 0x7c3aed, rotY: -0.52, laurel: false, role: "runner" }
+      { x: -0.92, z: 0.48, scale: 0.44, pose: "open", col: 0x1652c4, rotY: 0.38, laurel: false, role: "jumper" },
+      { x:  0.00, z: 0.54, scale: 0.48, pose: "open", col: 0x123e96, rotY: 0.00, laurel: true,  role: "manager" },
+      { x:  0.92, z: 0.48, scale: 0.44, pose: "open", col: 0x7c3aed, rotY: -0.52, laurel: false, role: "runner" }
     ];
     engine.anim12_figs = [];
     cast12.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.19, 0.06, 28),
-        engine.marbleMat(0xf6f2ea, 0.40)
+      const pedGrp = new THREE.Group();
+      pedGrp.position.set(actor.x, -1.0085, actor.z);
+      const pedBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.185, 0.048, 28),
+        engine.graniteMat(0x1e293b, 0.50, 0.16)
       );
-      ped.position.set(actor.x, -1.0085, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
+      pedBase.position.y = -0.006;
+      pedBase.castShadow = true;
+      pedBase.receiveShadow = true;
+      pedGrp.add(pedBase);
+      const pedTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.156, 0.012, 28),
+        engine.marbleMat(0xf6f2ea, 0.48)
+      );
+      pedTop.position.y = 0.024;
+      pedTop.receiveShadow = true;
+      pedGrp.add(pedTop);
+      const pedRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.162, 0.007, 10, 32),
+        engine.brassMat(actor.col)
+      );
+      pedRim.rotation.x = Math.PI / 2;
+      pedRim.position.y = 0.018;
+      pedGrp.add(pedRim);
+      g.add(pedGrp);
 
-      // Aro dorado en el pedestal del saltador y del corredor marcando desempeño activo
+      // Onda suave al ras del plinto alrededor del pedestal (sin flotar ni cortar el chasis)
       let fxRing = null;
       if (actor.role !== "manager") {
         fxRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.175, 0.205, 32),
-          new THREE.MeshBasicMaterial({ color: actor.role === "jumper" ? 0xe2b84a : 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+          new THREE.RingGeometry(0.195, 0.222, 32),
+          new THREE.MeshBasicMaterial({ color: actor.role === "jumper" ? 0xe2b84a : 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
         );
         fxRing.rotation.x = -Math.PI / 2;
-        fxRing.position.set(actor.x, -0.974, actor.z);
+        fxRing.position.set(actor.x, -1.032, actor.z);
         g.add(fxRing);
       }
 
