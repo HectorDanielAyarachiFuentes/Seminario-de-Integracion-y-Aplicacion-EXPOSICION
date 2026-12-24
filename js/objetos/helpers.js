@@ -1478,7 +1478,9 @@
           uLeftArmX: { value: 0 },
           uLeftArmZ: { value: 0 },
           uRightArmX: { value: 0 },
-          uRightArmZ: { value: 0 }
+          uRightArmZ: { value: 0 },
+          uLeftLegX: { value: 0 },
+          uRightLegX: { value: 0 }
         };
 
         const mat = new THREE.MeshStandardMaterial({
@@ -1487,7 +1489,7 @@
           metalness: 0.04,
           envMapIntensity: 0.62
         });
-        mat.customProgramCacheKey = () => "david_real_rig_v1";
+        mat.customProgramCacheKey = () => "david_real_rig_v2";
         mat.onBeforeCompile = (shader) => {
           Object.assign(shader.uniforms, animUniforms);
           shader.vertexShader = shader.vertexShader
@@ -1504,6 +1506,8 @@
               uniform float uLeftArmZ;
               uniform float uRightArmX;
               uniform float uRightArmZ;
+              uniform float uLeftLegX;
+              uniform float uRightLegX;
               vec2 davidRot2D(vec2 v, float a) {
                 float s = sin(a);
                 float c = cos(a);
@@ -1514,6 +1518,37 @@
               "#include <begin_vertex>",
               `#include <begin_vertex>
               vec3 dP = transformed;
+              // Piernas independientes (pivot cadera y=0.60, bajo el ruedo de la túnica) con flexión de rodilla
+              float lLegW = smoothstep(0.66, 0.48, dP.y) * smoothstep(0.015, 0.055, -dP.x);
+              if (lLegW > 0.001 && abs(uLeftLegX) > 0.0005) {
+                float lKneeW = smoothstep(0.38, 0.24, dP.y) * lLegW;
+                if (lKneeW > 0.001) {
+                  float lKnee = abs(uLeftLegX) * 0.68;
+                  vec3 lkc = dP - vec3(-0.11, 0.34, 0.0);
+                  vec2 lkr = davidRot2D(lkc.yz, lKnee * lKneeW);
+                  lkc.y = lkr.x; lkc.z = lkr.y;
+                  dP = lkc + vec3(-0.11, 0.34, 0.0);
+                }
+                vec3 lhc = dP - vec3(-0.11, 0.60, 0.0);
+                vec2 lhr = davidRot2D(lhc.yz, uLeftLegX * lLegW);
+                lhc.y = lhr.x; lhc.z = lhr.y;
+                dP = lhc + vec3(-0.11, 0.60, 0.0);
+              }
+              float rLegW = smoothstep(0.66, 0.48, dP.y) * smoothstep(0.015, 0.055, dP.x);
+              if (rLegW > 0.001 && abs(uRightLegX) > 0.0005) {
+                float rKneeW = smoothstep(0.38, 0.24, dP.y) * rLegW;
+                if (rKneeW > 0.001) {
+                  float rKnee = abs(uRightLegX) * 0.68;
+                  vec3 rkc = dP - vec3(0.11, 0.34, 0.0);
+                  vec2 rkr = davidRot2D(rkc.yz, rKnee * rKneeW);
+                  rkc.y = rkr.x; rkc.z = rkr.y;
+                  dP = rkc + vec3(0.11, 0.34, 0.0);
+                }
+                vec3 rhc = dP - vec3(0.11, 0.60, 0.0);
+                vec2 rhr = davidRot2D(rhc.yz, uRightLegX * rLegW);
+                rhc.y = rhr.x; rhc.z = rhr.y;
+                dP = rhc + vec3(0.11, 0.60, 0.0);
+              }
               float headW = smoothstep(1.55, 1.66, dP.y) * (1.0 - smoothstep(0.15, 0.22, abs(dP.x)));
               if (headW > 0.001) {
                 vec3 hc = dP - vec3(0.0, 1.60, -0.02);
@@ -1905,7 +1940,8 @@
           keys: [
             "uBreath", "uTorsoYaw", "uTorsoPitch", "uTorsoRoll",
             "uHeadYaw", "uHeadPitch",
-            "uLeftArmX", "uLeftArmZ", "uRightArmX", "uRightArmZ"
+            "uLeftArmX", "uLeftArmZ", "uRightArmX", "uRightArmZ",
+            "uLeftLegX", "uRightLegX"
           ],
           styles: {
             energetic:  { mult: 1.42, zeta: 0.80, headBoost: 1.35 },
@@ -1916,8 +1952,8 @@
             heavy:      { mult: 0.62, zeta: 1.00, headBoost: 0.88 }
           },
           defStyle: { mult: 1.08, zeta: 0.90, headBoost: 1.20 },
-          baseK: [6.2, 8.4, 8.2, 7.8, 9.8, 9.4, 8.6, 8.8, 8.6, 8.8],
-          isHead: [0, 0, 0, 0, 1, 1, 0, 0, 0, 0]
+          baseK: [6.2, 8.4, 8.2, 7.8, 9.8, 9.4, 8.6, 8.8, 8.6, 8.8, 10.6, 10.6],
+          isHead: [0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]
         };
       }
       const C = window._davidPoseConst;
@@ -1931,7 +1967,7 @@
       if (!state || !vel || opts.instant) {
         state = {};
         vel = {};
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 12; i++) {
           const k = keys[i];
           state[k] = target[k] || 0;
           vel[k] = 0;
@@ -1948,7 +1984,7 @@
         fig.userData._poseLastMs = nowMs;
 
         const zeta2 = 2 * prof.zeta;
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 12; i++) {
           const k = keys[i];
           const goal = target[k] || 0;
           const omega = C.baseK[i] * scale * (C.isHead[i] ? prof.headBoost : 1);
@@ -1977,6 +2013,8 @@
         u.uLeftArmZ.value = state.uLeftArmZ;
         u.uRightArmX.value = state.uRightArmX;
         u.uRightArmZ.value = state.uRightArmZ;
+        if (u.uLeftLegX) u.uLeftLegX.value = state.uLeftLegX;
+        if (u.uRightLegX) u.uRightLegX.value = state.uRightLegX;
       }
       if (fig.upperBody) {
         fig.upperBody.rotation.set(state.uTorsoPitch, state.uTorsoYaw + microSway, state.uTorsoRoll + microSway * 0.55);

@@ -709,14 +709,43 @@ window.Presentation3D_Objects["anim_07"] = {
       return tex;
     };
 
+    const makeMiniBubble = (text, bgHex, borderHex, textHex) => {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.arc(64, 64, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = borderHex;
+      ctx.lineWidth = 9;
+      ctx.stroke();
+      ctx.fillStyle = textHex;
+      ctx.font = "900 54px 'Inter', Georgia, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 64, 68);
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false })
+      );
+      sp.scale.set(0.001, 0.001, 1);
+      return sp;
+    };
+
     engine.anim07_data = {
       presFigs: [],
+      askBubble: null,
       profFig: null,
       profStylus: null,
       remFigs: [],
       remTablet: null,
+      liveBubble: null,
       nodeBeads: [],
-      pulses: []
+      pulses: [],
+      tmpV: new THREE.Vector3()
     };
 
     // ══════════════════════════════════════════════════════════════════════
@@ -764,8 +793,13 @@ window.Presentation3D_Objects["anim_07"] = {
       fig.rotation.y = st.rotY;
       let stylus = null;
       if (st.role === "writer") {
-        stylus = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.0025, 0.10, 8), goldMat);
+        stylus = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.003, 0.135, 8), goldMat);
         fig.add(stylus);
+      } else {
+        const askBubble = makeMiniBubble("?", "#fef3c7", "#d98a0b", "#92400e");
+        askBubble.position.set(st.x, aulaTop + 0.67, st.z);
+        aulaIsland.add(askBubble);
+        engine.anim07_data.askBubble = { sprite: askBubble, baseY: aulaTop + 0.67 };
       }
       aulaIsland.add(fig);
       engine.anim07_data.presFigs.push({ fig, role: st.role, scale: 0.42, stylus });
@@ -778,7 +812,7 @@ window.Presentation3D_Objects["anim_07"] = {
       false,
       { x: 0.72 }
     );
-    lblPresencial.position.set(-1.02, floorY + 0.92, 0.24);
+    lblPresencial.position.set(-1.02, floorY + 1.02, 0.24);
     g.add(lblPresencial);
 
     // ══════════════════════════════════════════════════════════════════════
@@ -843,7 +877,7 @@ window.Presentation3D_Objects["anim_07"] = {
     profDesk.add(profBook);
     profIsland.add(profDesk);
 
-    // David Docente: ubicado a la izquierda del escritorio, despejado bajo el pizarrón
+    // David Docente: ubicado a la izquierda del escritorio, despejado bajo el pizarrón, con puntero dorado
     const profFig = engine.createClassicalFigure({
       scale: 0.45,
       pose: "open",
@@ -851,8 +885,14 @@ window.Presentation3D_Objects["anim_07"] = {
       laurel: true
     });
     profFig.position.set(-0.18, profTop, 0.06);
+    const profStylus = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.0055, 0.0085, 0.19, 10),
+      goldMat
+    );
+    profFig.add(profStylus);
     profIsland.add(profFig);
     engine.anim07_data.profFig = profFig;
+    engine.anim07_data.profStylus = profStylus;
 
     const lblDocente = engine.createLabelSprite(
       "DOCENTE DE CÁTEDRA",
@@ -935,6 +975,10 @@ window.Presentation3D_Objects["anim_07"] = {
         tablet = new THREE.Mesh(engine.getRoundedBoxGeo(0.14, 0.17, 0.014, 0.004, 2), slateMat);
         fig.add(tablet);
         engine.anim07_data.remTablet = tablet;
+        const liveBubble = makeMiniBubble("●", "#e0f2fe", "#0284c7", "#0369a1");
+        liveBubble.position.set(r.x, nodosTop + 0.67, r.z);
+        nodosIsland.add(liveBubble);
+        engine.anim07_data.liveBubble = { sprite: liveBubble, baseY: nodosTop + 0.67 };
       }
       nodosIsland.add(fig);
       engine.anim07_data.remFigs.push({ fig, role: r.role, scale: 0.42 });
@@ -947,7 +991,7 @@ window.Presentation3D_Objects["anim_07"] = {
       false,
       { x: 0.78 }
     );
-    lblHibrido.position.set(1.02, floorY + 0.92, 0.24);
+    lblHibrido.position.set(1.02, floorY + 1.02, 0.24);
     g.add(lblHibrido);
 
     // ── CONEXIÓN BIDIRECCIONAL ENTRE TUTORÍA VIRTUAL (DOCENTE) Y 10 NODOS ──
@@ -999,117 +1043,179 @@ window.Presentation3D_Objects["anim_07"] = {
     const D = engine.anim07_data;
     if (!D) return;
 
-    // 1. DOCENTE DE CÁTEDRA: alterna entre Aula Presencial (izq), Pizarrón y Tutoría Virtual (der)
+    const tmp = D.tmpV || (D.tmpV = new THREE.Vector3());
+    // Ciclo coordinado de 9s: 0-3s Aula Presencial | 3-6s Pizarrón | 6-9s Tutoría Virtual
+    const cycle = t % 9.0;
+    const isPresPhase = cycle < 3.0;
+    const isBoardPhase = cycle >= 3.0 && cycle < 6.0;
+    const isVirtualPhase = cycle >= 6.0;
+
+    // 1. DOCENTE DE CÁTEDRA: da clase al Aula, señala el pizarrón con puntero dorado y tipea la Tutoría Virtual
     if (D.profFig) {
-      const slot = (t / 3.2) % 3;
       let targetYaw = 0;
-      let lookBoard = 0;
-      let toVirtual = 0;
-      if (slot < 1.0) {
-        targetYaw = -0.58; // Habla con el Aula Presencial
-      } else if (slot < 2.0) {
-        targetYaw = -0.12;
-        lookBoard = Math.sin((slot - 1.0) * Math.PI); // Señala hacia el pizarrón arriba
+      let pTarget;
+      if (isPresPhase) {
+        targetYaw = -0.66;
+        const lect = Math.sin(t * 3.0);
+        const lect2 = Math.cos(t * 2.2);
+        pTarget = {
+          uBreath: 0.040,
+          uTorsoPitch: 0.10 + lect * 0.04,
+          uTorsoYaw: lect2 * 0.14,
+          uTorsoRoll: lect * 0.03,
+          uHeadPitch: 0.02 + lect * 0.05,
+          uHeadYaw: lect2 * 0.18,
+          // Gesto docente alternado con ambas manos a altura de pecho
+          uLeftArmX: 1.12 - lect * 0.16,
+          uLeftArmZ: 0.22,
+          uRightArmX: 1.04 + lect * 0.18,
+          uRightArmZ: 0.20 + lect2 * 0.08
+        };
+      } else if (isBoardPhase) {
+        const uB = (cycle - 3.0) / 3.0;
+        const sweep = Math.sin(uB * Math.PI * 2) * 0.22;
+        const pointUp = Math.sin(uB * Math.PI);
+        targetYaw = -0.10 + sweep * 0.45;
+        pTarget = {
+          uBreath: 0.036,
+          uTorsoPitch: -0.08 * pointUp,
+          uTorsoYaw: sweep,
+          uTorsoRoll: -sweep * 0.15,
+          // Mira hacia arriba al pizarrón mientras subraya con el puntero dorado
+          uHeadPitch: -0.32 * pointUp,
+          uHeadYaw: sweep * 1.1,
+          uLeftArmX: 1.56,
+          uLeftArmZ: 0.24,
+          uRightArmX: 0.34 + Math.cos(uB * Math.PI * 2) * 0.08,
+          uRightArmZ: 0.06 + sweep * 0.45
+        };
       } else {
-        targetYaw = 0.62;
-        toVirtual = Math.sin((slot - 2.0) * Math.PI); // Atiende la Tutoría Virtual
+        const uV = (cycle - 6.0) / 3.0;
+        targetYaw = 0.56;
+        const wave = uV > 0.66 ? Math.sin(((uV - 0.66) / 0.34) * Math.PI) : 0;
+        const type = Math.sin(t * 7.2);
+        pTarget = {
+          uBreath: 0.036,
+          uTorsoPitch: 0.18 * (1 - wave) + 0.04 * wave,
+          uTorsoYaw: Math.sin(t * 1.4) * 0.08,
+          uTorsoRoll: 0,
+          // Baja la mirada para tipear en la laptop de Tutoría Virtual y luego saluda a los nodos
+          uHeadPitch: 0.24 * (1 - wave) - 0.06 * wave,
+          uHeadYaw: Math.sin(t * 1.8) * 0.10,
+          uLeftArmX: 1.24 + type * 0.06 * (1 - wave) + 0.30 * wave,
+          uLeftArmZ: -0.18 * (1 - wave) + 0.22 * wave,
+          uRightArmX: (1.24 - type * 0.06) * (1 - wave) + 0.46 * wave,
+          uRightArmZ: 0.18 * (1 - wave) + Math.sin(t * 8.0) * 0.16 * wave
+        };
       }
-      D.profFig.rotation.y += (targetYaw - D.profFig.rotation.y) * 0.08;
-      const g = Math.sin(t * 2.4);
-      engine.applyDavidPose(D.profFig, {
-        uBreath: 0.038,
-        uTorsoPitch: 0.08 * (1 - lookBoard) - 0.06 * lookBoard + 0.06 * toVirtual,
-        uTorsoYaw: g * 0.12,
-        uTorsoRoll: g * 0.03,
-        uHeadPitch: 0.02 - 0.22 * lookBoard + 0.10 * toVirtual,
-        uHeadYaw: g * 0.14,
-        // Brazos naturales a altura de pecho/escritorio; solo señala al pizarrón en su turno
-        uLeftArmX: 1.54,
-        uLeftArmZ: 0.22,
-        uRightArmX: (1.06 + g * 0.16) * (1 - lookBoard) + 0.56 * lookBoard,
-        uRightArmZ: 0.20 + g * 0.10
-      }, { style: "heroic" });
+      D.profFig.rotation.y += (targetYaw - D.profFig.rotation.y) * 0.10;
+      const actual = engine.applyDavidPose(D.profFig, pTarget, { style: isBoardPhase ? "heroic" : (isVirtualPhase ? "methodical" : "energetic") });
+      if (D.profStylus) {
+        const rp = engine.evalDavidHandLocal("right", 0.45, actual, tmp);
+        D.profStylus.position.set(rp.x + 0.015, rp.y + 0.045, rp.z + 0.02);
+        D.profStylus.rotation.set(isBoardPhase ? -0.30 : -0.82, 0, isBoardPhase ? -0.18 : -0.32);
+        D.profStylus.visible = !isVirtualPhase;
+      }
     }
 
-    // 2. AULA PRESENCIAL: Estudiante A toma apuntes; Estudiante B escucha, levanta la mano y comenta
-    D.presFigs.forEach(({ fig, role, scale, stylus }, idx) => {
+    // 2. AULA PRESENCIAL: A toma apuntes reales y mira al docente; B levanta la mano alto (?) y pregunta
+    D.presFigs.forEach(({ fig, role, scale, stylus }) => {
       if (role === "writer") {
-        const write = Math.sin(t * 4.6);
-        const lookUp = Math.max(0, Math.sin(t * 0.72) - 0.55) * 0.8;
-        const pose = {
+        // Escribe rítmicamente sobre el pupitre y levanta la mirada cuando el Docente señala el pizarrón
+        const lookBoard = isBoardPhase ? Math.sin(((cycle - 3.0) / 3.0) * Math.PI) : 0;
+        const writeX = Math.sin(t * 5.8);
+        const writeZ = Math.cos(t * 2.9);
+        const actual = engine.applyDavidPose(fig, {
           uBreath: 0.034,
-          uTorsoPitch: 0.20 - lookUp * 0.16,
-          uTorsoYaw: Math.sin(t * 0.8) * 0.10,
+          uTorsoPitch: 0.22 * (1 - lookBoard) + 0.02 * lookBoard,
+          uTorsoYaw: -0.06 + writeZ * 0.06 * (1 - lookBoard),
           uTorsoRoll: 0.02,
-          uHeadPitch: 0.28 - lookUp * 0.36,
-          uHeadYaw: Math.sin(t * 1.1) * 0.10,
+          uHeadPitch: 0.30 * (1 - lookBoard) - 0.16 * lookBoard,
+          uHeadYaw: 0.08 * lookBoard,
           uLeftArmX: 1.38,
-          uLeftArmZ: -0.28,
-          uRightArmX: 1.30 + write * 0.07,
-          uRightArmZ: 0.24 + Math.cos(t * 4.6) * 0.06
-        };
-        const actual = engine.applyDavidPose(fig, pose, { style: "methodical" });
+          uLeftArmZ: -0.24,
+          uRightArmX: (1.28 + writeX * 0.09) * (1 - lookBoard) + 1.36 * lookBoard,
+          uRightArmZ: (0.22 + writeZ * 0.09) * (1 - lookBoard) + 0.18 * lookBoard
+        }, { style: "methodical" });
         if (stylus) {
-          const rp = engine.evalDavidHandLocal("right", scale, actual);
-          stylus.position.copy(rp).add(new THREE.Vector3(-0.015, 0.01, 0.02));
-          stylus.rotation.set(0.65, 0.1, -0.45);
+          const rp = engine.evalDavidHandLocal("right", scale, actual, tmp);
+          stylus.position.set(rp.x - 0.014, rp.y + 0.01, rp.z + 0.022);
+          stylus.rotation.set(0.62, 0.10, -0.40);
         }
       } else {
-        const askCycle = (t / 4.0) % 1;
-        const raising = askCycle > 0.45 && askCycle < 0.82 ? Math.sin(((askCycle - 0.45) / 0.37) * Math.PI) : 0;
-        const chatPeer = Math.max(0, Math.sin(t * 0.9 + 1.2)) * 0.5 * (1 - raising);
+        // Pregunta en clase: escucha asintiendo, levanta alto la mano (?) al final de la fase presencial/pizarrón
+        const raiseWindow = (cycle > 1.2 && cycle < 3.4) ? Math.sin(((cycle - 1.2) / 2.2) * Math.PI) : 0;
+        const nod = isBoardPhase ? Math.sin(t * 4.2) * 0.08 : 0;
+        const talk = (cycle >= 3.4 && cycle < 5.0) ? Math.sin(t * 4.0) * 0.14 : 0;
+        const chatPeer = isVirtualPhase ? Math.max(0, Math.sin(t * 1.4)) * 0.55 : 0;
         engine.applyDavidPose(fig, {
-          uBreath: 0.036,
-          uTorsoPitch: 0.06 - raising * 0.08,
-          uTorsoYaw: -0.36 * chatPeer + Math.sin(t * 1.4 + idx) * 0.08,
-          uTorsoRoll: 0.03 * Math.sin(t * 1.5),
-          uHeadPitch: -0.06 - raising * 0.12 + Math.sin(t * 2.0) * 0.06,
-          uHeadYaw: -0.32 * chatPeer,
+          uBreath: 0.038,
+          uTorsoPitch: 0.08 - raiseWindow * 0.08,
+          uTorsoYaw: -0.42 * chatPeer + Math.sin(t * 1.2) * 0.06,
+          uTorsoRoll: Math.sin(t * 1.5) * 0.03,
+          uHeadPitch: -0.04 - raiseWindow * 0.12 + nod,
+          uHeadYaw: -0.34 * chatPeer,
           uLeftArmX: 1.56,
           uLeftArmZ: 0.22,
-          uRightArmX: 1.22 * (1 - raising) + 0.54 * raising,
-          uRightArmZ: 0.22 * (1 - raising) + 0.08 * raising
-        }, { style: raising > 0.2 ? "energetic" : "curious" });
+          // Mano bien alta al preguntar (uRightArmX: 0.24) y expresiva al comentar
+          uRightArmX: 0.24 * raiseWindow + (1.08 + talk) * (1 - raiseWindow) * (1 - chatPeer) + 1.48 * chatPeer,
+          uRightArmZ: -0.05 * raiseWindow + 0.22 * (1 - raiseWindow)
+        }, { style: raiseWindow > 0.2 ? "energetic" : "curious" });
+        if (D.askBubble) {
+          const pop = raiseWindow > 0.15 ? Math.min(1, (raiseWindow - 0.15) * 1.6) : 0;
+          const sc = 0.001 + pop * (0.14 + Math.sin(t * 6.0) * 0.012);
+          D.askBubble.sprite.scale.set(sc, sc, 1);
+          D.askBubble.sprite.position.y = D.askBubble.baseY + pop * 0.04 + Math.sin(t * 4.0) * 0.012 * pop;
+        }
       }
     });
 
-    // 3. 10 NODOS HÍBRIDOS: 2 Davids conectados en vivo + 10 balizas pulsando en secuencia
+    // 3. 10 NODOS HÍBRIDOS: conectan en tablet, saludan a la cámara en vivo y siguen la pantalla 5x2
     D.remFigs.forEach(({ fig, role, scale }) => {
       if (role === "remoteTablet") {
-        const tap = Math.sin(t * 3.4) * 0.5 + 0.5;
-        const waveCycle = (t / 4.6) % 1;
-        const waving = waveCycle > 0.55 && waveCycle < 0.88 ? Math.sin(((waveCycle - 0.55) / 0.33) * Math.PI) : 0;
-        const pose = {
+        // Durante Tutoría Virtual saluda en vivo a la cámara; el resto del tiempo opera la tablet
+        const wave = isVirtualPhase ? Math.sin(((cycle - 6.0) / 3.0) * Math.PI) : 0;
+        const tap = Math.sin(t * 4.6) * 0.5 + 0.5;
+        const actual = engine.applyDavidPose(fig, {
           uBreath: 0.038,
-          uTorsoPitch: 0.12 * (1 - waving),
-          uTorsoYaw: Math.sin(t * 1.1) * 0.14,
+          uTorsoPitch: 0.14 * (1 - wave) - 0.02 * wave,
+          uTorsoYaw: Math.sin(t * 1.1) * 0.10,
           uTorsoRoll: Math.sin(t * 1.7) * 0.03,
-          uHeadPitch: 0.18 * (1 - waving) - 0.16 * waving,
-          uHeadYaw: Math.sin(t * 1.3) * 0.16,
-          uLeftArmX: 1.20,
-          uLeftArmZ: -0.32,
-          uRightArmX: (1.12 + tap * 0.12) * (1 - waving) + 0.58 * waving,
-          uRightArmZ: 0.30 * (1 - waving) + Math.sin(t * 5.2) * 0.14 * waving
-        };
-        const actual = engine.applyDavidPose(fig, pose, { style: waving > 0.2 ? "energetic" : "methodical" });
+          uHeadPitch: 0.20 * (1 - wave) - 0.12 * wave,
+          uHeadYaw: Math.sin(t * 1.3) * 0.12,
+          uLeftArmX: 1.18,
+          uLeftArmZ: -0.26,
+          // Toca pantalla de la tablet; durante Tutoría Virtual saluda claro a la cámara
+          uRightArmX: (1.10 + tap * 0.14) * (1 - wave) + 0.30 * wave,
+          uRightArmZ: 0.28 * (1 - wave) + Math.sin(t * 7.8) * 0.20 * wave
+        }, { style: wave > 0.2 ? "energetic" : "methodical" });
         if (D.remTablet) {
-          const lp = engine.evalDavidHandLocal("left", scale, actual);
-          D.remTablet.position.copy(lp).add(new THREE.Vector3(0.04, 0.03, 0.03));
+          const lp = engine.evalDavidHandLocal("left", scale, actual, tmp);
+          D.remTablet.position.set(lp.x + 0.04, lp.y + 0.03, lp.z + 0.03);
           D.remTablet.rotation.set(-0.34, 0.22, 0);
         }
+        if (D.liveBubble) {
+          const pop = wave > 0.15 ? Math.min(1, (wave - 0.15) * 1.6) : 0;
+          const sc = 0.001 + pop * (0.125 + Math.sin(t * 6.5) * 0.014);
+          D.liveBubble.sprite.scale.set(sc, sc, 1);
+          D.liveBubble.sprite.position.y = D.liveBubble.baseY + pop * 0.035 + Math.sin(t * 4.5) * 0.01 * pop;
+        }
       } else {
-        const talk = Math.sin(t * 2.1);
+        // Sigue la grilla de los 10 Nodos en pantalla, señala el nodo activo y responde cuando el Docente se conecta
+        const nodeLook = Math.sin(t * 1.2) * 0.30;
+        const pointScreen = isBoardPhase ? 0.5 : (isVirtualPhase ? 0.9 : 0.25);
+        const talk = Math.sin(t * 2.8) * 0.14;
         engine.applyDavidPose(fig, {
           uBreath: 0.036,
-          uTorsoPitch: 0.08 + talk * 0.05,
-          uTorsoYaw: -0.18 + Math.sin(t * 0.9) * 0.26,
-          uTorsoRoll: talk * 0.035,
-          uHeadPitch: -0.06 + Math.sin(t * 2.2) * 0.08,
-          uHeadYaw: Math.sin(t * 1.2) * 0.24,
+          uTorsoPitch: 0.06,
+          uTorsoYaw: -0.22 + nodeLook,
+          uTorsoRoll: Math.sin(t * 1.8) * 0.03,
+          uHeadPitch: -0.10 + Math.sin(t * 2.4) * 0.08,
+          uHeadYaw: nodeLook * 1.15,
           uLeftArmX: 1.54,
           uLeftArmZ: 0.22,
-          uRightArmX: 1.14 + talk * 0.18,
-          uRightArmZ: 0.22
+          uRightArmX: 1.26 * (1 - pointScreen) + (0.68 + talk) * pointScreen,
+          uRightArmZ: 0.20 + nodeLook * 0.25
         }, { style: "graceful" });
       }
     });

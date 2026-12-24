@@ -747,6 +747,7 @@ window.Presentation3D_Objects["anim_12"] = {
           }
           fig.position.set(baseX, baseY + jumpY, baseZ);
           fig.scale.set(sx, sy, sx);
+          const legTuck = p < 0.22 ? -0.34 * (p / 0.22) : (p < 0.74 ? -0.46 * Math.sin(((p - 0.22) / 0.52) * Math.PI) : -0.22 * Math.sin(((p - 0.74) / 0.26) * Math.PI));
           engine.applyDavidPose(fig, {
             uBreath: 0.06,
             uTorsoPitch: torsoPitch,
@@ -757,7 +758,9 @@ window.Presentation3D_Objects["anim_12"] = {
             uLeftArmX: armX,
             uLeftArmZ: armZ,
             uRightArmX: armX,
-            uRightArmZ: -armZ
+            uRightArmZ: -armZ,
+            uLeftLegX: legTuck,
+            uRightLegX: legTuck
           }, { style: "energetic" });
 
           if (fxRing) {
@@ -815,12 +818,12 @@ window.Presentation3D_Objects["anim_12"] = {
             if (gearBubble.userData.gearB) gearBubble.userData.gearB.rotation.z = -t * spinSpeed * (8 / 6);
           }
         } else {
-          // 3. CORREDOR: zancada enérgica inclinado adelante bombeando brazos opuestos y rebotando
-          const stride = t * 7.2;
+          // 3. CORREDOR: zancada real de piernas y rodillas en GPU + bombeo opuesto de brazos y rebote mínimo
+          const stride = t * 7.8;
           const pump = Math.sin(stride);
-          const bounce = Math.abs(Math.sin(stride)) * 0.052;
-          fig.position.set(baseX, baseY + bounce, baseZ + Math.cos(stride * 0.5) * 0.025);
-          fig.scale.set(1, 0.96 + (bounce / 0.052) * 0.06, 1);
+          const bounce = Math.abs(Math.sin(stride)) * 0.022;
+          fig.position.set(baseX, baseY + bounce, baseZ);
+          fig.scale.set(1, 0.98 + (bounce / 0.022) * 0.03, 1);
           engine.applyDavidPose(fig, {
             uBreath: 0.075 + Math.abs(pump) * 0.025,
             uTorsoPitch: 0.28, // Inclinación deportiva de carrera
@@ -828,17 +831,19 @@ window.Presentation3D_Objects["anim_12"] = {
             uTorsoRoll: -pump * 0.05,
             uHeadPitch: -0.14, // Mirada firme al frente
             uHeadYaw: -pump * 0.16,
-            // Bombeo opuesto clásico de brazos de corredor (entre cintura y pecho)
+            // Bombeo opuesto real: brazo izq atrás (1.70) <-> pierna izq adelante (-0.72)
             uLeftArmX: 1.24 + pump * 0.46,
             uLeftArmZ: 0.16,
             uRightArmX: 1.24 - pump * 0.46,
-            uRightArmZ: -0.16
+            uRightArmZ: -0.16,
+            uLeftLegX: -pump * 0.72,
+            uRightLegX: pump * 0.72
           }, { style: "energetic" });
 
           if (fxRing) {
-            const sp = 0.95 + Math.abs(pump) * 0.30;
+            const sp = 0.95 + Math.abs(pump) * 0.26;
             fxRing.scale.set(sp, sp, 1);
-            fxRing.material.opacity = 0.28 + Math.abs(pump) * 0.45;
+            fxRing.material.opacity = 0.28 + Math.abs(pump) * 0.42;
           }
         }
       });
