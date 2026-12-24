@@ -1459,7 +1459,7 @@ window.Presentation3D_Objects["anim_20"] = {
     engine.anim20_data.talkOrb = talkOrb;
     engine.anim20_data.talkOrbBaseY = iTop + 0.38;
 
-    // Etiqueta baja al frente para no tapar el prisma de Triangulación
+    // Etiqueta sobre las cabezas de los entrevistadores (sin tapar sus gestos ni el prisma superior)
     const lblInt = engine.createLabelSprite(
       "2. ENTREVISTAS (ANEXO I)",
       "Por rol • Análisis Temático (Bardin)",
@@ -1467,7 +1467,7 @@ window.Presentation3D_Objects["anim_20"] = {
       false,
       { x: 0.72, y: 0.14 }
     );
-    lblInt.position.set(0.0, floorY + 0.36, 0.86);
+    lblInt.position.set(0.0, floorY + 0.74, 0.46);
     g.add(lblInt);
 
     // ── 4. ISLA DERECHA: 3. SONDEO BREVE (ANEXO II) ──

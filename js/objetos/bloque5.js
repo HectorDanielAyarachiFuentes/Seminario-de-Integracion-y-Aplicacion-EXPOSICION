@@ -399,7 +399,7 @@ window.Presentation3D_Objects["anim_21"] = {
     viabIsl.add(resourceFig);
     engine.anim21_data.resourceFig = resourceFig;
 
-    // Etiqueta baja al frente para no ocluir el Cronograma central
+    // Etiqueta sobre el David y la moneda "$0" (sin tapar el puesto ni la espiral)
     const lblViab = engine.createLabelSprite(
       "VIABILIDAD • $0 CURZAS",
       "$160k Propios • Software Libre",
@@ -407,7 +407,7 @@ window.Presentation3D_Objects["anim_21"] = {
       false,
       { x: 0.64, y: 0.14 }
     );
-    lblViab.position.set(0.0, floorY + 0.36, 0.86);
+    lblViab.position.set(0.0, floorY + 0.76, 0.44);
     g.add(lblViab);
 
     // ── ARCOS DORADOS CONECTANDO LAS 3 ISLAS AL CRONOGRAMA CENTRAL ──

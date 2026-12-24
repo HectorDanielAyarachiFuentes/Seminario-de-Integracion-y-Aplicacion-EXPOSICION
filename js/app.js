@@ -115,8 +115,8 @@ class PresentationApp {
     setTimeout(() => window.loadScriptOnce("js/objetos/bloque2.js?v=12.3"), 450);
     setTimeout(() => window.loadScriptOnce("js/objetos/bloque3.js?v=12.0"), 1100);
     setTimeout(() => {
-      window.loadScriptOnce("js/objetos/bloque4.js?v=11.7");
-      window.loadScriptOnce("js/objetos/bloque5.js?v=12.1");
+      window.loadScriptOnce("js/objetos/bloque4.js?v=11.8");
+      window.loadScriptOnce("js/objetos/bloque5.js?v=12.2");
     }, 1750);
     setTimeout(() => this.ensureRespaldoLoaded(), 2400);
   }
