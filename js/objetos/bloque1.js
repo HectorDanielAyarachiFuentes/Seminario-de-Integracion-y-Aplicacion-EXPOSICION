@@ -235,8 +235,8 @@ function getTFGRightPageTexture() {
 
 window.Presentation3D_Objects["anim_01"] = {
   build(engine, g) {
-    // 1. Basamento monumental de museo
-    engine.createMuseumPlinth(g, 1.45, 0.22, -1.22);
+    // 1. Basamento monumental de museo (ampliado para el equipo constructor en la base)
+    engine.createMuseumPlinth(g, 1.78, 0.22, -1.22);
 
     // 2. Pedestal secundario octogonal de granito negro y molduras de latón
     const pedestalBase = new THREE.Mesh(
@@ -584,11 +584,182 @@ window.Presentation3D_Objects["anim_01"] = {
       ["SEDE VIEDMA Y 10 NODOS"],
       { theme: "dark", floorY: -1.0385 }
     );
-    frontPlaque.position.set(0, 0, 0.88);
+    frontPlaque.position.set(0, 0, 1.14);
     g.add(frontPlaque);
+
+    // ── OBRA DEL PROYECTO: 3 Davids construyendo una casita de madera ──
+    const floorY = -1.0385;
+    const slateMat = engine.graniteMat(0x1e293b, 0.50, 0.16);
+    const ivoryMat = engine.marbleMat(0xf6f2ea, 0.48);
+    const goldMat = engine.goldMat(0xe2b84a);
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0xb07d44, roughness: 0.72, metalness: 0.04 });
+    const woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x855324, roughness: 0.78, metalness: 0.04 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.78 });
+
+    const makePad = (x, z, r, rimHex) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, floorY, z);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.06, 0.036, 28), slateMat);
+      b.position.y = 0.018;
+      b.castShadow = true;
+      b.receiveShadow = true;
+      grp.add(b);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 0.96, 0.010, 28), ivoryMat);
+      top.position.y = 0.041;
+      top.receiveShadow = true;
+      grp.add(top);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, 0.006, 10, 32), engine.brassMat(rimHex));
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.038;
+      grp.add(rim);
+      g.add(grp);
+      return floorY + 0.046;
+    };
+
+    const makePlank = (len = 0.28) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.022, 0.056), woodMat);
+      m.castShadow = true;
+      return m;
+    };
+
+    // 1) Acopio de madera a la izquierda
+    const depotTopY = makePad(-1.02, 0.44, 0.26, 0x0d8c7b);
+    for (let i = 0; i < 4; i++) {
+      const p = makePlank(0.30);
+      p.position.set(-1.02 + (i % 2 === 0 ? -0.02 : 0.02), depotTopY + 0.011 + i * 0.023, 0.44 + (i % 2 === 0 ? -0.03 : 0.03));
+      p.rotation.y = i % 2 === 0 ? 0.18 : -0.14;
+      g.add(p);
+    }
+
+    // 2) Casita de madera en construcción a la derecha (estructura + medio techo clavado)
+    const houseX = 0.98;
+    const houseZ = 0.02;
+    const houseGrp = new THREE.Group();
+    houseGrp.position.set(houseX, floorY, houseZ);
+
+    const hSlab = new THREE.Mesh(engine.getRoundedBoxGeo(0.62, 0.048, 0.52, 0.010, 2), slateMat);
+    hSlab.position.y = 0.024;
+    hSlab.castShadow = true;
+    hSlab.receiveShadow = true;
+    houseGrp.add(hSlab);
+    const hFloor = new THREE.Mesh(engine.getRoundedBoxGeo(0.56, 0.014, 0.46, 0.004, 2), woodDarkMat);
+    hFloor.position.y = 0.055;
+    houseGrp.add(hFloor);
+
+    const hY0 = 0.062;
+    const postH = 0.36;
+    [[-0.24, -0.19], [0.24, -0.19], [-0.24, 0.19], [0.24, 0.19]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.036, postH, 0.036), woodDarkMat);
+      post.position.set(px, hY0 + postH / 2, pz);
+      post.castShadow = true;
+      houseGrp.add(post);
+    });
+    // Paredes bajas laterales/traseras de tablas en avance
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.22, 0.024), woodMat);
+    backWall.position.set(0, hY0 + 0.11, -0.19);
+    houseGrp.add(backWall);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.18, 0.40), woodMat);
+    rightWall.position.set(0.24, hY0 + 0.09, 0);
+    houseGrp.add(rightWall);
+
+    // Vigas superiores del techo
+    [-0.19, 0.19].forEach((bz) => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.032, 0.036), woodDarkMat);
+      beam.position.set(0, hY0 + postH, bz);
+      houseGrp.add(beam);
+    });
+    [-0.24, 0.24].forEach((bx) => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.032, 0.44), woodDarkMat);
+      beam.position.set(bx, hY0 + postH, 0);
+      houseGrp.add(beam);
+    });
+    // Cumbrera + cabios a dos aguas
+    const ridgeY = hY0 + postH + 0.20;
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.034, 0.46), woodDarkMat);
+    ridge.position.set(0, ridgeY, 0);
+    houseGrp.add(ridge);
+    [-0.18, 0.0, 0.18].forEach((rz) => {
+      [-1, 1].forEach((side) => {
+        const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.024, 0.026), woodMat);
+        rafter.position.set(side * 0.125, hY0 + postH + 0.10, rz);
+        rafter.rotation.z = side * -0.68;
+        houseGrp.add(rafter);
+      });
+    });
+    // Faldón izquierdo ya entablado + tabla derecha en colocación
+    const roofDone = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.018, 0.44), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.68 }));
+    roofDone.position.set(-0.135, hY0 + postH + 0.115, 0);
+    roofDone.rotation.z = 0.68;
+    roofDone.castShadow = true;
+    houseGrp.add(roofDone);
+
+    // Chispita dorada al clavar en la viga frontal
+    const nailSpark = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.036, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.0 })
+    );
+    nailSpark.position.set(-0.12, hY0 + postH + 0.04, 0.20);
+    houseGrp.add(nailSpark);
+    g.add(houseGrp);
+
+    // 3) David #1: CARGADOR (camina trayendo madera desde el acopio hasta el pasador)
+    const carrierFig = engine.createClassicalFigure({
+      scale: 0.36,
+      pose: "open",
+      togaColor: 0x0d8c7b,
+      laurel: true
+    });
+    carrierFig.position.set(-0.68, floorY, 0.64);
+    carrierFig.rotation.y = Math.PI / 2;
+    const carrierPlank = makePlank(0.28);
+    carrierFig.add(carrierPlank);
+    g.add(carrierFig);
+
+    // 4) David #2: PASADOR (recibe la tabla del cargador y se la pasa al carpintero)
+    const passerTopY = makePad(0.38, 0.56, 0.155, 0xd98a0b);
+    const passerFig = engine.createClassicalFigure({
+      scale: 0.36,
+      pose: "open",
+      togaColor: 0xd98a0b,
+      laurel: true
+    });
+    passerFig.position.set(0.38, passerTopY, 0.56);
+    passerFig.rotation.y = -0.35;
+    const passerPlank = makePlank(0.26);
+    passerFig.add(passerPlank);
+    g.add(passerFig);
+
+    // 5) David #3: CARPINTERO (martilla y clava la madera en la casita)
+    const carpTopY = makePad(0.92, 0.52, 0.16, 0x1652c4);
+    const carpFig = engine.createClassicalFigure({
+      scale: 0.38,
+      pose: "open",
+      togaColor: 0x1652c4,
+      laurel: true
+    });
+    carpFig.position.set(0.92, carpTopY, 0.52);
+    carpFig.rotation.y = Math.PI - 0.25; // Mirando hacia la casita (lado 3/4 legible)
+    // Martillo en mano derecha
+    const hammer = new THREE.Group();
+    const hHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.010, 0.15, 8), woodDarkMat);
+    hHandle.position.y = 0.06;
+    const hHead = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.028, 0.026), steelMat);
+    hHead.position.y = 0.13;
+    hammer.add(hHandle, hHead);
+    carpFig.add(hammer);
+    g.add(carpFig);
 
     engine.anim01_desk = deskGroup;
     engine.anim01_ribbonTail = ribbonTail;
+    engine.anim01_build = {
+      floorY,
+      carrierFig, carrierPlank,
+      passerFig, passerPlank,
+      carpFig, hammer,
+      nailSpark,
+      tmpV: new THREE.Vector3(),
+      tmpV2: new THREE.Vector3()
+    };
   },
 
   animate(engine, t) {
@@ -601,6 +772,91 @@ window.Presentation3D_Objects["anim_01"] = {
       engine.anim01_ribbonTail.rotation.z = Math.sin(t * 1.8) * 0.06;
       engine.anim01_ribbonTail.rotation.x = 0.18 + Math.cos(t * 1.5) * 0.04;
     }
+
+    // Coreografía de construcción de la casita (ciclo de 5.2 s)
+    const B = engine.anim01_build;
+    if (!B) return;
+    const p = (t % 5.2) / 5.2;
+
+    // 1. CARGADOR: camina trayendo tabla (0..0.45) -> entrega (0.45..0.55) -> vuelve sin tabla (0.55..1.0)
+    const goingRight = p < 0.50;
+    const walkU = goingRight ? (p / 0.50) : ((p - 0.50) / 0.50);
+    const smoothX = goingRight
+      ? -0.78 + walkU * 0.88
+      : 0.10 - walkU * 0.88;
+    const isPausing = p > 0.44 && p < 0.56;
+    const stride = t * 7.4;
+    const pump = isPausing ? 0 : Math.sin(stride);
+    const carrying = p < 0.48;
+    B.carrierFig.position.set(smoothX, B.floorY + Math.abs(pump) * 0.016, 0.64);
+    B.carrierFig.rotation.y += ((goingRight ? Math.PI / 2 : -Math.PI / 2) - B.carrierFig.rotation.y) * 0.14;
+    const cPose = engine.applyDavidPose(B.carrierFig, {
+      uBreath: 0.048,
+      uTorsoPitch: carrying ? 0.16 : 0.08,
+      uTorsoYaw: pump * 0.16,
+      uHeadPitch: -0.04,
+      uLeftArmX: carrying ? 1.12 : 1.32 + pump * 0.34,
+      uLeftArmZ: carrying ? -0.22 : 0.18,
+      uRightArmX: carrying ? 1.12 : 1.32 - pump * 0.34,
+      uRightArmZ: carrying ? 0.22 : -0.18,
+      uLeftLegX: -pump * 0.62,
+      uRightLegX: pump * 0.62
+    }, { style: "energetic" });
+    B.carrierPlank.visible = carrying;
+    if (carrying) {
+      const lp = engine.evalDavidHandLocal("left", 0.36, cPose, B.tmpV);
+      const rp = engine.evalDavidHandLocal("right", 0.36, cPose, B.tmpV2);
+      B.carrierPlank.position.set((lp.x + rp.x) * 0.5, (lp.y + rp.y) * 0.5 + 0.018, (lp.z + rp.z) * 0.5 + 0.02);
+      B.carrierPlank.rotation.set(0.08, 0, Math.PI * 0.02);
+    }
+
+    // 2. PASADOR: gira hacia el cargador para recibir (0.35..0.55) -> gira a la casita y la pasa al carpintero
+    const hasPassPlank = p >= 0.48 && p < 0.88;
+    const turnToCarp = p < 0.52 ? -0.88 : (p < 0.86 ? 0.92 : -0.15);
+    B.passerFig.rotation.y += (turnToCarp - B.passerFig.rotation.y) * 0.10;
+    const passLift = hasPassPlank ? Math.sin(((p - 0.48) / 0.40) * Math.PI) : 0;
+    const pPose = engine.applyDavidPose(B.passerFig, {
+      uBreath: 0.036,
+      uTorsoPitch: 0.10,
+      uTorsoYaw: Math.sin(t * 1.4) * 0.08,
+      uHeadPitch: -0.06 * passLift,
+      uLeftArmX: hasPassPlank ? 1.08 - passLift * 0.22 : 1.50,
+      uLeftArmZ: hasPassPlank ? -0.22 : 0.22,
+      uRightArmX: hasPassPlank ? 1.08 - passLift * 0.22 : 1.24,
+      uRightArmZ: hasPassPlank ? 0.22 : 0.16
+    }, { style: "graceful" });
+    B.passerPlank.visible = hasPassPlank;
+    if (hasPassPlank) {
+      const lp = engine.evalDavidHandLocal("left", 0.36, pPose, B.tmpV);
+      const rp = engine.evalDavidHandLocal("right", 0.36, pPose, B.tmpV2);
+      B.passerPlank.position.set((lp.x + rp.x) * 0.5, (lp.y + rp.y) * 0.5 + 0.018, (lp.z + rp.z) * 0.5 + 0.02);
+      B.passerPlank.rotation.set(0.06, 0.05, 0);
+    }
+
+    // 3. CARPINTERO: martilla rítmicamente la viga de la casita con chispitas doradas
+    const hitCycle = (t * 2.3) % 1.0;
+    const swing = hitCycle < 0.55
+      ? Math.sin((hitCycle / 0.55) * Math.PI * 0.5) // Sube martillo
+      : 1 - Math.pow((hitCycle - 0.55) / 0.45, 0.55); // ¡Golpe rápido abajo!
+    const carpPose = engine.applyDavidPose(B.carpFig, {
+      uBreath: 0.042,
+      uTorsoPitch: 0.14 - swing * 0.10,
+      uTorsoYaw: -0.10 + swing * 0.12,
+      uHeadPitch: 0.10 - swing * 0.08,
+      uLeftArmX: 1.18, // Sostiene la tabla
+      uLeftArmZ: -0.18,
+      uRightArmX: 1.16 - swing * 0.82, // Arco amplio de martillazo
+      uRightArmZ: 0.18
+    }, { style: "heroic" });
+    const hr = engine.evalDavidHandLocal("right", 0.38, carpPose, B.tmpV);
+    B.hammer.position.set(hr.x, hr.y + 0.01, hr.z + 0.015);
+    B.hammer.rotation.set(0.45 + (1 - swing) * 0.95, 0, -0.12);
+
+    // Chispa dorada justo en el impacto del martillo
+    const impact = hitCycle > 0.86 ? (1 - (hitCycle - 0.86) / 0.14) : 0;
+    B.nailSpark.material.opacity = impact * 0.92;
+    B.nailSpark.scale.setScalar(0.3 + impact * 1.15);
+    B.nailSpark.rotation.y = t * 5.0;
   }
 };
 
@@ -748,10 +1004,101 @@ window.Presentation3D_Objects["anim_03"] = {
     foundationGroup.add(baseBridge);
 
     const items = [
-      { x: -0.92, z: 0.06, h: 0.70, title: "1. EL PROBLEMA", sub: "Ámbito y Objetivos", meta: "EJE 1 • F3–F7", labelOffY: 0.68 },
-      { x: 0.00, z: -0.06, h: 0.92, title: "2. ESTADO DE LA CUESTIÓN", sub: "y Marco Teórico", meta: "EJE 2 • F8–F11", labelOffY: 0.74 },
-      { x: 0.92, z: 0.06, h: 1.12, title: "3. METODOLOGÍA", sub: "CUAL→cuan y Ética", meta: "EJE 3 • F12–F15", labelOffY: 0.80 }
+      { x: -0.92, z: 0.06, h: 0.70, num: "1", title: "EL PROBLEMA", sub: "Ámbito y Objetivos", meta: "EJE 1 • F3–F7", accent: "#0d8c7b", labelOffY: 0.68 },
+      { x: 0.00, z: -0.06, h: 0.92, num: "2", title: "ESTADO Y TEORÍA", sub: "Marco y Antecedentes", meta: "EJE 2 • F8–F11", accent: "#1652c4", labelOffY: 0.74 },
+      { x: 0.92, z: 0.06, h: 1.12, num: "3", title: "METODOLOGÍA", sub: "CUAL + cuan • Ética", meta: "EJE 3 • F12–F15", accent: "#d98a0b", labelOffY: 0.80 }
     ];
+
+    // Placa frontal grande y nítida (toneMapped: false) para lectura instantánea en cada bloque
+    const makeBigAxisPlaque = (w, h, num, title, sub, meta, accentHex) => {
+      const grp = new THREE.Group();
+      const frame = new THREE.Mesh(
+        engine.getRoundedBoxGeo(w + 0.022, h + 0.022, 0.018, 0.008, 2),
+        engine.goldMat(0xe2b84a)
+      );
+      grp.add(frame);
+
+      const cw = 768;
+      const ch = Math.max(512, Math.round(cw * (h / w)));
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#0d2346";
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Franja superior de color de eje
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 0, cw, 28);
+
+      // Marco interior fino dorado
+      ctx.strokeStyle = "rgba(226, 184, 74, 0.78)";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 42, cw - 48, ch - 66);
+
+      // Número gigante dentro de círculo dorado arriba
+      const cyNum = Math.round(ch * 0.25);
+      ctx.fillStyle = accentHex;
+      ctx.beginPath();
+      ctx.arc(cw / 2, cyNum, 66, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 84px 'Inter', Georgia, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(num, cw / 2, cyNum + 3);
+
+      // Título principal grande en dorado cálido (autoajustado)
+      const drawFit = (txt, maxPx, minPx, weight, fontFam, color, yPos) => {
+        let px = maxPx;
+        ctx.font = `${weight} ${px}px ${fontFam}`;
+        while (px > minPx && ctx.measureText(txt).width > cw - 84) {
+          px -= 3;
+          ctx.font = `${weight} ${px}px ${fontFam}`;
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(txt, cw / 2, yPos);
+      };
+
+      drawFit(title, 82, 46, "900", "'Cinzel', 'Inter', Georgia, serif", "#fde68a", Math.round(ch * 0.52));
+
+      // Línea divisoria sutil
+      ctx.strokeStyle = "rgba(226, 184, 74, 0.65)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(110, Math.round(ch * 0.62));
+      ctx.lineTo(cw - 110, Math.round(ch * 0.62));
+      ctx.stroke();
+
+      // Subtítulo grande en blanco puro
+      drawFit(sub, 58, 36, "700", "'Inter', Arial, sans-serif", "#ffffff", Math.round(ch * 0.72));
+
+      // Pastilla inferior EJE • FILMINAS
+      const pillW = 460;
+      const pillH = 74;
+      const pillY = Math.round(ch * 0.87) - pillH / 2;
+      ctx.fillStyle = accentHex;
+      ctx.fillRect((cw - pillW) / 2, pillY, pillW, pillH);
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 3;
+      ctx.strokeRect((cw - pillW) / 2, pillY, pillW, pillH);
+      drawFit(meta, 42, 30, "800", "'Inter', Arial, sans-serif", "#ffffff", Math.round(ch * 0.87) + 2);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      const face = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
+      );
+      face.position.z = 0.011;
+      grp.add(face);
+      return grp;
+    };
 
     // Helper para mini insignias expresivas ("!", "?", estrellas de flex) en estilo marfil/oro
     const makeBadgeSprite = (symbol, accentHex, size = 0.095) => {
@@ -925,15 +1272,17 @@ window.Presentation3D_Objects["anim_03"] = {
       blockMesh.receiveShadow = true;
       blockGroup.add(blockMesh);
 
-      const plaque = engine.createEngravedPlaque(
-        0.44,
-        0.20,
+      const plaqueH = Math.min(item.h - 0.19, 0.62);
+      const plaque = makeBigAxisPlaque(
+        0.46,
+        plaqueH,
+        item.num,
         item.title,
         item.sub,
-        [item.meta],
-        { theme: "dark" }
+        item.meta,
+        item.accent
       );
-      plaque.position.set(0, 0.02, 0.26);
+      plaque.position.set(0, 0.015, 0.258);
       blockGroup.add(plaque);
 
       const topCap = new THREE.Mesh(

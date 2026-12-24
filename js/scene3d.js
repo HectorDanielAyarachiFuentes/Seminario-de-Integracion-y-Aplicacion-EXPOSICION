@@ -100,7 +100,7 @@ class Presentation3D {
     // Atmósfera institucional CURZAS-UNCo en azul-niebla suave para recortar el mármol blanco
     this.scene.fog = new THREE.FogExp2(0xcddfed, 0.020);
 
-    this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 100);
     this.camera.position.copy(this.currentCamPos);
     this.updateCameraViewOffset();
 
@@ -405,11 +405,11 @@ class Presentation3D {
   getBlockScriptForScene(id) {
     if (!id) return null;
     const num = parseInt(String(id).replace("anim_", ""), 10);
-    if (num >= 1 && num <= 5) return "js/objetos/bloque1.js?v=11.3";
+    if (num >= 1 && num <= 5) return "js/objetos/bloque1.js?v=11.5";
     if (num >= 6 && num <= 10) return "js/objetos/bloque2.js?v=12.0";
     if ((num >= 11 && num <= 15) || num === 29) return "js/objetos/bloque3.js?v=11.9";
     if (num >= 16 && num <= 20) return "js/objetos/bloque4.js?v=11.6";
-    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=11.7";
+    if (num >= 21 && num <= 28) return "js/objetos/bloque5.js?v=12.1";
     return null;
   }
 
@@ -666,7 +666,7 @@ class Presentation3D {
     // Aplicar pan y zoom inicial sin tirón al abrir la presentación
     this._tmpCamDir.subVectors(this.targetCamPos, this.targetLookAt).normalize();
     const initDist = this.targetCamPos.distanceTo(this.targetLookAt);
-    const initEffDist = Math.max(2.2, Math.min(12.5, initDist + this.userZoom));
+    const initEffDist = Math.max(0.55, Math.min(16.0, initDist + this.userZoom));
     this.currentCamPos.copy(this.targetLookAt).addScaledVector(this._tmpCamDir, initEffDist);
     this.currentCamPos.x += this.userPan.x;
     this.currentCamPos.y += this.userPan.y;
@@ -729,9 +729,9 @@ class Presentation3D {
     const pose = {
       rotX: round4(Math.max(-0.65, Math.min(0.65, this.targetUserRotation.x || 0))),
       rotY: round4(this.targetUserRotation.y || 0),
-      panX: round4(Math.max(-1.8, Math.min(1.8, this.targetUserPan.x || 0))),
-      panY: round4(Math.max(-1.2, Math.min(1.2, this.targetUserPan.y || 0))),
-      zoom: round4(Math.max(-3.5, Math.min(4.5, this.targetUserZoom || 0)))
+      panX: round4(Math.max(-2.6, Math.min(2.6, this.targetUserPan.x || 0))),
+      panY: round4(Math.max(-1.8, Math.min(1.8, this.targetUserPan.y || 0))),
+      zoom: round4(Math.max(-6.8, Math.min(8.5, this.targetUserZoom || 0)))
     };
     const isDefault =
       Math.abs(pose.rotX) < 0.002 &&
@@ -898,8 +898,8 @@ class Presentation3D {
       e.preventDefault();
       this._lastInteractMs = performance.now();
       this.cancelPoseTweens();
-      const zoomDelta = e.deltaY * 0.0022;
-      this.targetUserZoom = Math.max(-3.5, Math.min(4.5, this.targetUserZoom + zoomDelta));
+      const zoomDelta = e.deltaY * 0.0026;
+      this.targetUserZoom = Math.max(-6.8, Math.min(8.5, this.targetUserZoom + zoomDelta));
       this.scheduleSavePose(this.currentSceneId);
     }, { passive: false });
 
@@ -928,8 +928,8 @@ class Presentation3D {
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
-        const diff = (initialTouchDist - currentDist) * 0.006;
-        this.targetUserZoom = Math.max(-3.5, Math.min(4.5, this.targetUserZoom + diff));
+        const diff = (initialTouchDist - currentDist) * 0.0075;
+        this.targetUserZoom = Math.max(-6.8, Math.min(8.5, this.targetUserZoom + diff));
         initialTouchDist = currentDist;
         this.scheduleSavePose(this.currentSceneId);
       }
@@ -1247,7 +1247,7 @@ class Presentation3D {
     // 2. Zoom Progresivo con Rueda: Dolly de la cámara respecto al objeto (Zero GC)
     this._tmpCamDir.subVectors(this.targetCamPos, this.targetLookAt).normalize();
     const baseDist = this.targetCamPos.distanceTo(this.targetLookAt);
-    const effectiveDist = Math.max(2.2, Math.min(12.5, baseDist + this.userZoom));
+    const effectiveDist = Math.max(0.55, Math.min(16.0, baseDist + this.userZoom));
 
     this._tmpDesiredCamPos
       .copy(this.targetLookAt)

@@ -1272,13 +1272,31 @@ window.Presentation3D_Objects["anim_25"] = {
 
     engine.anim25_figs = [];
     cast25.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.15, 0.18, 0.055, 28),
-        engine.marbleMat(0xf4f1e8, 0.42)
+      const pedGrp = new THREE.Group();
+      pedGrp.position.set(actor.x, actor.baseY, actor.z);
+      const pedBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.155, 0.18, 0.043, 28),
+        engine.graniteMat(0x1e293b, 0.50, 0.16)
       );
-      ped.position.set(actor.x, actor.baseY, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
+      pedBase.position.y = -0.006;
+      pedBase.castShadow = true;
+      pedBase.receiveShadow = true;
+      pedGrp.add(pedBase);
+      const pedTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.146, 0.152, 0.012, 28),
+        engine.marbleMat(0xf6f2ea, 0.48)
+      );
+      pedTop.position.y = 0.0215;
+      pedTop.receiveShadow = true;
+      pedGrp.add(pedTop);
+      const pedRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.156, 0.007, 10, 32),
+        engine.brassMat(actor.col)
+      );
+      pedRim.rotation.x = Math.PI / 2;
+      pedRim.position.y = 0.016;
+      pedGrp.add(pedRim);
+      g.add(pedGrp);
 
       const fig = engine.createClassicalFigure({
         scale: actor.scale,
@@ -1510,231 +1528,228 @@ window.Presentation3D_Objects["anim_25"] = {
 };
 
 // ──────────────────────────────────────────────────────────────────────────
-// 26. AGRADECIMIENTOS: Monumento Ceremonial de Gratitud Académica (CURZAS • UNCo)
+// 26. AGRADECIMIENTOS: Rotonda de Gratitud (Peristilo Clásico Minimalista)
+//     Solo 2 elementos de texto: título limpio + placa frontal (cero sobrecarga)
 // ──────────────────────────────────────────────────────────────────────────
 window.Presentation3D_Objects["anim_26"] = {
   build(engine, g) {
-    engine.createMuseumPlinth(g, 1.66, 0.22, -1.22);
+    engine.createMuseumPlinth(g, 1.76, 0.22, -1.22);
+    const floorY = -1.0385;
 
-    const baseChassis = engine.createMachinedChassis(1.66, 0.10, 1.14, { color: 0x1e293b });
-    baseChassis.position.set(0, -0.92, -0.10);
-    g.add(baseChassis);
+    const ivoryMat = engine.marbleMat(0xf6f2ea, 0.48);
+    const slateMat = engine.graniteMat(0x1e293b, 0.52, 0.16);
+    const brassMat = engine.brassMat(0xcfa346);
+    const goldMat = engine.goldMat(0xe2b84a);
 
-    // Atril frontal independiente oscuro y de alto contraste (sin reflejos blancos)
-    const subCradle = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.22, 0.13, 0.16, 0.015, 3),
-      engine.graniteMat(0x1e293b, 0.54, 0.15)
+    // ── TERRAZA CIRCULAR ESCALONADA (despejada de Dulce y el tomo TFG) ──
+    const tier1 = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.10, 1.14, 0.055, 56),
+      slateMat
     );
-    subCradle.position.set(0, -0.96, 0.84);
-    subCradle.castShadow = true;
-    subCradle.receiveShadow = true;
-    g.add(subCradle);
+    tier1.position.set(0, floorY + 0.0275, -0.04);
+    tier1.receiveShadow = true;
+    tier1.castShadow = true;
+    g.add(tier1);
 
-    const subPlaque = engine.createEngravedPlaque(
-      1.24,
-      0.24,
-      "PROFUNDA GRATITUD ACADÉMICA Y HUMANA",
-      "Dra. Deborah Noguera • Esp. Federico Abeiro • Esp. María Cecilia Aguirre",
-      ["Sede Viedma & 10 Nodos Territoriales • CURZAS-UNCo 2026"],
-      { theme: "dark" }
+    const tier1Rim = new THREE.Mesh(
+      new THREE.TorusGeometry(1.11, 0.009, 12, 64),
+      goldMat
     );
-    subPlaque.position.set(0, -0.87, 0.90);
-    subPlaque.rotation.x = -0.32;
-    g.add(subPlaque);
+    tier1Rim.rotation.x = Math.PI / 2;
+    tier1Rim.position.set(0, floorY + 0.055, -0.04);
+    g.add(tier1Rim);
 
-    const group = new THREE.Group();
-    group.position.set(0, -0.04, 0);
-
-    // Pedestal escalonado ceremonial bajo la estela central
-    const tierBase = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.48, 0.11, 0.72, 0.014, 3),
-      engine.marbleMat(0xf4f1e8)
+    const tier2 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.96, 1.00, 0.042, 56),
+      ivoryMat
     );
-    tierBase.position.set(0, -0.82, -0.22);
-    tierBase.castShadow = true;
-    tierBase.receiveShadow = true;
-    group.add(tierBase);
+    tier2.position.set(0, floorY + 0.076, -0.04);
+    tier2.receiveShadow = true;
+    g.add(tier2);
 
-    // Soportes de latón satinado uniendo la estela elevada con el zócalo
-    [-0.50, 0.50].forEach((sx) => {
-      const riser = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.042, 0.40, 20),
-        engine.brassMat(0xcfa346)
-      );
-      riser.position.set(sx, -0.60, -0.22);
-      group.add(riser);
+    const tier2Rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.97, 0.007, 10, 64),
+      brassMat
+    );
+    tier2Rim.rotation.x = Math.PI / 2;
+    tier2Rim.position.set(0, floorY + 0.097, -0.04);
+    g.add(tier2Rim);
+
+    const deckY = floorY + 0.097;
+
+    // ── PERISTILO SEMICIRCULAR ABIERTO (4 columnas + arco dorado + sello UNCo) ──
+    const colonnadeR = 0.88;
+    const colAnglesDeg = [-142, -110, -70, -38];
+    const colTopY = deckY + 1.02;
+    const archPts = [];
+
+    colAnglesDeg.forEach((deg) => {
+      const a = (deg * Math.PI) / 180;
+      const cx = Math.cos(a) * colonnadeR;
+      const cz = -0.04 + Math.sin(a) * colonnadeR;
+      const col = engine.createClassicalColumn(1.02, 0.058, 0xcfa346, true);
+      col.position.set(cx, deckY + 0.51, cz);
+      g.add(col);
     });
 
-    // Estela central arquitectónica elevada (+0.22) para que los Davids no tapen el texto
-    const wallSlab = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.38, 0.78, 0.10, 0.016, 3),
-      engine.graniteMat(0x1e293b, 0.50, 0.16)
+    // Arco arquitrabe dorado curvado apoyado exactamente sobre los 4 capiteles
+    for (let i = 0; i <= 28; i++) {
+      const deg = -148 + (i / 28) * 116;
+      const a = (deg * Math.PI) / 180;
+      archPts.push(new THREE.Vector3(Math.cos(a) * colonnadeR, colTopY + 0.032, -0.04 + Math.sin(a) * colonnadeR));
+    }
+    const archCurve = new THREE.CatmullRomCurve3(archPts);
+    const archTube = new THREE.Mesh(
+      new THREE.TubeGeometry(archCurve, 44, 0.028, 12, false),
+      goldMat
     );
-    wallSlab.position.set(0, -0.02, -0.22);
-    wallSlab.castShadow = true;
-    group.add(wallSlab);
+    archTube.castShadow = true;
+    g.add(archTube);
 
-    const cornice = new THREE.Mesh(
-      engine.getRoundedBoxGeo(1.46, 0.05, 0.14, 0.010, 2),
-      engine.goldMat(0xe2b84a)
+    // Segundo filete dorado paralelo superior para perfil escultórico clásico
+    const upperPts = archPts.map((p) => new THREE.Vector3(p.x, p.y + 0.052, p.z));
+    const upperTube = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(upperPts), 40, 0.012, 8, false),
+      brassMat
     );
-    cornice.position.set(0, 0.39, -0.22);
-    group.add(cornice);
+    g.add(upperTube);
 
-    const mainPlaque = engine.createEngravedPlaque(
-      1.24,
-      0.54,
-      "AGRADECIMIENTOS",
-      "Universidad Nacional del Comahue — CURZAS",
-      ["CCC Licenciatura en Gestión de Recursos Humanos", "Seminario de Integración y Aplicación (SIA 2026)"],
-      { theme: "dark" }
-    );
-    mainPlaque.position.set(0, -0.02, -0.155);
-    group.add(mainPlaque);
-
-    // Sello UNCo coronando el frontón de la estela
-    const topSeal = engine.createAcademicSeal(0.19);
+    // Sello institucional UNCo/CURZAS coronando el centro del peristilo abierto
+    const sealZ = -0.04 - colonnadeR;
+    const topSeal = engine.createAcademicSeal(0.21);
     topSeal.rotation.x = Math.PI / 2;
-    topSeal.position.set(0, 0.56, -0.20);
-    group.add(topSeal);
+    topSeal.position.set(0, colTopY + 0.28, sealZ);
+    g.add(topSeal);
 
-    // 4 Monumentos / Faros Honoríficos correspondientes a los 4 reconocimientos de Filmina 14
-    const honors = [
-      {
-        title: "CÁTEDRA SIA", sub: "Noguera • Abeiro • Aguirre",
-        x: -1.14, z: -0.34, h: 1.04, labelX: -1.30, labelY: 0.90, hex: 0x1a56c4, color: "#1a56c4", isOuter: true
-      },
-      {
-        title: "TRIBUNAL EVALUADOR", sub: "Lectura y Aportes",
-        x: 1.14, z: -0.34, h: 1.04, labelX: 1.30, labelY: 0.90, hex: 0xd98a0b, color: "#b4690e", isOuter: true
-      },
-      {
-        title: "CURZAS Y 10 NODOS", sub: "Dpto. Adm. Pública",
-        x: -1.18, z: 0.14, h: 0.44, labelX: -1.38, labelY: 0.16, hex: 0x0d8c7b, color: "#0d6e66", isOuter: false
-      },
-      {
-        title: "FAMILIA Y PARES", sub: "Sostén Cotidiano",
-        x: 1.18, z: 0.14, h: 0.44, labelX: 1.38, labelY: 0.16, hex: 0xb81d38, color: "#9f1d35", isOuter: false
-      }
+    const sealHalo = engine.createBrassArmillaryRing(0.28, 0.008);
+    sealHalo.position.set(0, colTopY + 0.28, sealZ);
+    g.add(sealHalo);
+    engine.anim26_sealHalo = sealHalo;
+
+    // ── 4 ESFERAS JOYA DE GRATITUD (sin carteles repetidos: pureza visual) ──
+    const orbSpecs = [
+      { deg: -126, y: deckY + 0.56, hex: 0x1652c4 }, // Cátedra SIA
+      { deg: -90,  y: deckY + 0.68, hex: 0x0d8c7b }, // CURZAS y 10 Nodos
+      { deg: -54,  y: deckY + 0.56, hex: 0xd98a0b }, // Tribunal
+      { deg: -90,  y: deckY + 0.42, hex: 0xb81d38 }  // Familia y Pares (centro cálido detrás de los Davids)
     ];
-
     engine.anim26_rings = [];
-    honors.forEach((hItem, idx) => {
-      if (hItem.isOuter) {
-        const col = engine.createClassicalColumn(hItem.h, 0.072, 0xcfa346, true);
-        col.position.set(hItem.x, -0.32, hItem.z);
-        group.add(col);
-      } else {
-        const podPts = [
-          new THREE.Vector2(0, -0.82),
-          new THREE.Vector2(0.14, -0.82),
-          new THREE.Vector2(0.10, -0.60),
-          new THREE.Vector2(0.13, -0.44),
-          new THREE.Vector2(0, -0.44)
-        ];
-        const pod = new THREE.Mesh(new THREE.LatheGeometry(podPts, 32), engine.marbleMat(0xf4f1e8));
-        pod.position.set(hItem.x, 0, hItem.z);
-        pod.castShadow = true;
-        group.add(pod);
-      }
+    engine.anim26_orbs = [];
+    orbSpecs.forEach((o, idx) => {
+      const a = (o.deg * Math.PI) / 180;
+      const r = idx === 3 ? colonnadeR - 0.14 : colonnadeR;
+      const ox = Math.cos(a) * r;
+      const oz = -0.04 + Math.sin(a) * r;
 
-      const gemY = hItem.isOuter ? 0.38 : -0.29;
-      const gem = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.105, 1),
-        engine.glassMat(hItem.hex, { opacity: 0.90, roughness: 0.10 })
+      const orb = new THREE.Mesh(
+        new THREE.OctahedronGeometry(idx === 3 ? 0.072 : 0.092, 1),
+        engine.glassMat(o.hex, { opacity: 0.92, roughness: 0.08 })
       );
-      gem.position.set(hItem.x, gemY, hItem.z);
-      group.add(gem);
+      orb.position.set(ox, o.y, oz);
+      g.add(orb);
+      engine.anim26_orbs.push({ mesh: orb, baseY: o.y, idx });
 
-      const ring = engine.createBrassArmillaryRing(0.155, 0.010);
-      ring.position.set(hItem.x, gemY, hItem.z);
+      const ring = engine.createBrassArmillaryRing(idx === 3 ? 0.11 : 0.14, 0.008);
+      ring.position.set(ox, o.y, oz);
       ring.rotation.x = idx % 2 === 0 ? 0.55 : -0.55;
-      group.add(ring);
+      g.add(ring);
       engine.anim26_rings.push(ring);
-
-      const honSprite = engine.createLabelSprite(
-        hItem.title,
-        hItem.sub,
-        hItem.color,
-        false,
-        { x: 0.62, y: 0.18 }
-      );
-      honSprite.position.set(hItem.labelX, hItem.labelY, hItem.z);
-      group.add(honSprite);
     });
 
-    const titleSprite = engine.createLabelSprite(
-      "AGRADECIMIENTOS",
-      "Reconocimiento Institucional y Humano • CURZAS-UNCo",
-      "#0f2d59",
-      true
-    );
-    titleSprite.position.set(0, 1.50, 0);
-    group.add(titleSprite);
+    // Destellos dorados ascendentes suaves (clima de cierre celebratorio)
+    engine.anim26_sparks = [];
+    const sparkGeo = new THREE.OctahedronGeometry(0.015, 0);
+    const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 14; i++) {
+      const sp = new THREE.Mesh(sparkGeo, sparkMat);
+      const ang = (i / 14) * Math.PI * 2;
+      const rad = 0.25 + (i % 4) * 0.24;
+      const sx = Math.cos(ang) * rad;
+      const sz = -0.18 + Math.sin(ang) * rad * 0.65;
+      sp.position.set(sx, deckY + 0.2 + (i * 0.11) % 1.1, sz);
+      g.add(sp);
+      engine.anim26_sparks.push({ mesh: sp, speed: 0.16 + (i % 5) * 0.04, phase: i * 0.55, baseY: deckY + 0.18 });
+    }
 
-    g.add(group);
-
-    // ── TODOS LOS DAVIDS DEL CONOCIMIENTO SALUDANDO EN CORO (PALETA JOYA VIVA, SIN TAPAR LA ESTELA) ──
+    // ── CORO DE 5 DAVIDS EN SEMICÍRCULO ABIERTO (con diademas doradas) ──
     const cast26 = [
-      { x: -0.84, z: 0.44, scale: 0.38, col: 0x1652c4, rotY: 0.34, laurel: false, phase: 0.0 },
-      { x: -0.42, z: 0.50, scale: 0.40, col: 0x0d8c7b, rotY: 0.16, laurel: false, phase: 0.7 },
-      { x: 0.0,   z: 0.54, scale: 0.43, col: 0x123e96, rotY: 0.0,  laurel: true,  phase: 1.4 },
-      { x: 0.42,  z: 0.50, scale: 0.40, col: 0xd98a0b, rotY: -0.16, laurel: false, phase: 2.1 },
-      { x: 0.84,  z: 0.44, scale: 0.38, col: 0xb81d38, rotY: -0.34, laurel: false, phase: 2.8 }
+      { x: -0.78, z: 0.18, scale: 0.40, col: 0x1652c4, rotY: 0.44,  phase: 0.0 },
+      { x: -0.40, z: 0.36, scale: 0.42, col: 0x0d8c7b, rotY: 0.20,  phase: 0.7 },
+      { x:  0.00, z: 0.42, scale: 0.45, col: 0x123e96, rotY: 0.00,  phase: 1.4 },
+      { x:  0.40, z: 0.36, scale: 0.42, col: 0xd98a0b, rotY: -0.20, phase: 2.1 },
+      { x:  0.78, z: 0.18, scale: 0.40, col: 0xb81d38, rotY: -0.44, phase: 2.8 }
     ];
     engine.anim26_figs = [];
     cast26.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.135, 0.16, 0.055, 24),
-        engine.marbleMat(0xf6f2ea, 0.42)
-      );
-      ped.position.set(actor.x, -1.01, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
-
       const fig = engine.createClassicalFigure({
         scale: actor.scale,
         pose: "waving",
         togaColor: actor.col,
-        laurel: actor.laurel
+        laurel: true
       });
-      fig.position.set(actor.x, -0.982, actor.z);
+      fig.position.set(actor.x, deckY, actor.z);
       fig.rotation.y = actor.rotY;
       g.add(fig);
       engine.anim26_figs.push({ fig, phase: actor.phase });
     });
 
-    // ── DULCE: Escultura fiel armonizada con la iluminación y brillo del estudio ──
-    const dulceX = -1.06;
-    const dulceZ = 0.86;
-    const dulceRotY = 0.30;
-    const dulceTopY = -0.9835;
+    // ── ÚNICO TÍTULO FLOTANTE + ÚNICA PLACA FRONTAL (limpio y elegante) ──
+    const titleSprite = engine.createLabelSprite(
+      "MUCHAS GRACIAS",
+      "Cátedra SIA • CURZAS–UNCo • Tribunal • Familia y Pares",
+      "#0f2d59",
+      true,
+      { x: 1.56 }
+    );
+    titleSprite.position.set(0, 1.18, -0.35);
+    g.add(titleSprite);
+
+    const subPlaque = engine.createMountedPlaque(
+      1.26,
+      0.26,
+      "GRATITUD ACADÉMICA Y HUMANA",
+      "Dra. Noguera • Esp. Abeiro • Esp. Aguirre",
+      ["Sede Viedma & 10 Nodos • Dulce • CURZAS–UNCo"],
+      { theme: "dark", floorY }
+    );
+    subPlaque.position.set(0, 0, 1.24);
+    g.add(subPlaque);
+
+    // ── DULCE: Escultura fiel en el foco frontal izquierdo (sin aro que cruce sus patas + placa limpia) ──
+    const dulceX = -1.10;
+    const dulceZ = 0.88;
+    const dulceRotY = 0.34;
+    const dulceTopY = floorY + 0.056;
 
     const dulcePed = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.205, 0.055, 32),
-      engine.marbleMat(0xf6f2ea, 0.44)
+      new THREE.CylinderGeometry(0.195, 0.215, 0.056, 36),
+      ivoryMat
     );
-    dulcePed.position.set(dulceX, -1.011, dulceZ);
+    dulcePed.position.set(dulceX, floorY + 0.028, dulceZ);
     dulcePed.receiveShadow = true;
     dulcePed.castShadow = true;
     g.add(dulcePed);
 
     const dulceRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.186, 0.008, 12, 48),
-      engine.goldMat(0xe2b84a)
+      new THREE.TorusGeometry(0.200, 0.009, 12, 48),
+      goldMat
     );
     dulceRim.rotation.x = Math.PI / 2;
-    dulceRim.position.set(dulceX, -0.986, dulceZ);
+    dulceRim.position.set(dulceX, floorY + 0.054, dulceZ);
     g.add(dulceRim);
 
-    const dulceCradle = new THREE.Mesh(
-      engine.getRoundedBoxGeo(0.32, 0.075, 0.10, 0.012, 2),
-      engine.graniteMat(0x1e293b, 0.54, 0.15)
+    // Cartelito limpio, derecho y nítido "DULCE" (grupo con rotation.y único evita inclinación en Z)
+    const dulceTagGrp = new THREE.Group();
+    dulceTagGrp.position.set(dulceX + Math.sin(dulceRotY) * 0.255, floorY, dulceZ + Math.cos(dulceRotY) * 0.255);
+    dulceTagGrp.rotation.y = dulceRotY;
+
+    const dulceStand = new THREE.Mesh(
+      engine.getRoundedBoxGeo(0.30, 0.052, 0.080, 0.010, 2),
+      slateMat
     );
-    dulceCradle.position.set(dulceX + 0.04, -1.00, dulceZ + 0.22);
-    dulceCradle.rotation.y = dulceRotY;
-    dulceCradle.castShadow = true;
-    g.add(dulceCradle);
+    dulceStand.position.set(0, 0.026, -0.015);
+    dulceStand.castShadow = true;
+    dulceTagGrp.add(dulceStand);
 
     const dulcePlaque = engine.createEngravedPlaque(
       0.34,
@@ -1744,34 +1759,35 @@ window.Presentation3D_Objects["anim_26"] = {
       [],
       { theme: "dark" }
     );
-    dulcePlaque.position.set(dulceX + 0.05, -0.96, dulceZ + 0.25);
-    dulcePlaque.rotation.set(-0.32, dulceRotY, 0);
-    g.add(dulcePlaque);
+    dulcePlaque.position.set(0, 0.068, 0.012);
+    dulcePlaque.rotation.x = -0.36;
+    dulceTagGrp.add(dulcePlaque);
+    g.add(dulceTagGrp);
 
-    // ── CONTRAPESO CEREMONIAL DERECHO (Equilibrio simétrico con Dulce) ──
-    const folioX = 1.06;
-    const folioZ = 0.86;
-    const folioRotY = -0.30;
+    // ── CONTRAPESO DERECHO: Libro ceremonial del TFG + gema dorada ──
+    const folioX = 1.10;
+    const folioZ = 0.88;
+    const folioRotY = -0.34;
 
     const folioPed = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.205, 0.055, 32),
-      engine.marbleMat(0xf6f2ea, 0.44)
+      new THREE.CylinderGeometry(0.195, 0.215, 0.056, 36),
+      ivoryMat
     );
-    folioPed.position.set(folioX, -1.011, folioZ);
+    folioPed.position.set(folioX, floorY + 0.028, folioZ);
     folioPed.receiveShadow = true;
     folioPed.castShadow = true;
     g.add(folioPed);
 
     const folioRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.186, 0.008, 12, 48),
-      engine.goldMat(0xe2b84a)
+      new THREE.TorusGeometry(0.200, 0.009, 12, 48),
+      goldMat
     );
     folioRim.rotation.x = Math.PI / 2;
-    folioRim.position.set(folioX, -0.986, folioZ);
+    folioRim.position.set(folioX, floorY + 0.054, folioZ);
     g.add(folioRim);
 
     const miniTome = new THREE.Group();
-    miniTome.position.set(folioX, -0.952, folioZ);
+    miniTome.position.set(folioX, floorY + 0.088, folioZ);
     miniTome.rotation.y = folioRotY + 0.22;
     const tomeCover = new THREE.Mesh(
       engine.getRoundedBoxGeo(0.24, 0.062, 0.19, 0.008, 2),
@@ -1781,7 +1797,7 @@ window.Presentation3D_Objects["anim_26"] = {
     miniTome.add(tomeCover);
     const tomePages = new THREE.Mesh(
       new THREE.BoxGeometry(0.22, 0.044, 0.175),
-      engine.marbleMat(0xf6f2ea, 0.56)
+      ivoryMat
     );
     tomePages.position.x = 0.01;
     miniTome.add(tomePages);
@@ -1793,31 +1809,19 @@ window.Presentation3D_Objects["anim_26"] = {
     miniTome.add(tomeRibbon);
     const tomeBand = new THREE.Mesh(
       new THREE.BoxGeometry(0.248, 0.014, 0.196),
-      engine.goldMat(0xe2b84a)
+      goldMat
     );
     miniTome.add(tomeBand);
     g.add(miniTome);
 
-    const folioCradle = new THREE.Mesh(
-      engine.getRoundedBoxGeo(0.32, 0.075, 0.10, 0.012, 2),
-      engine.graniteMat(0x1e293b, 0.54, 0.15)
+    const tomeStar = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.055, 0),
+      engine.glassMat(0xe2b84a, { opacity: 0.92, roughness: 0.08 })
     );
-    folioCradle.position.set(folioX - 0.04, -1.00, folioZ + 0.22);
-    folioCradle.rotation.y = folioRotY;
-    folioCradle.castShadow = true;
-    g.add(folioCradle);
-
-    const folioPlaque = engine.createEngravedPlaque(
-      0.34,
-      0.115,
-      "TFG 2026/27",
-      "CURZAS • UNCo",
-      [],
-      { theme: "dark" }
-    );
-    folioPlaque.position.set(folioX - 0.05, -0.96, folioZ + 0.25);
-    folioPlaque.rotation.set(-0.32, folioRotY, 0);
-    g.add(folioPlaque);
+    tomeStar.position.set(folioX, floorY + 0.28, folioZ);
+    g.add(tomeStar);
+    engine.anim26_tomeStar = tomeStar;
+    engine.anim26_tomeStarBaseY = floorY + 0.28;
 
     const dulcePivot = new THREE.Group();
     dulcePivot.position.set(dulceX, dulceTopY, dulceZ);
@@ -1957,11 +1961,33 @@ window.Presentation3D_Objects["anim_26"] = {
   },
 
   animate(engine, t) {
+    if (engine.anim26_sealHalo) {
+      engine.anim26_sealHalo.rotation.y = t * 0.45;
+      engine.anim26_sealHalo.rotation.x = Math.sin(t * 0.6) * 0.14;
+    }
     if (engine.anim26_rings) {
       engine.anim26_rings.forEach((ring, idx) => {
-        ring.rotation.y = t * (idx % 2 === 0 ? 0.65 : -0.65);
-        ring.rotation.z = Math.sin(t * 0.9 + idx) * 0.25;
+        ring.rotation.y = t * (idx % 2 === 0 ? 0.55 : -0.55);
+        ring.rotation.z = Math.sin(t * 0.8 + idx) * 0.22;
       });
+    }
+    if (engine.anim26_orbs) {
+      engine.anim26_orbs.forEach(({ mesh, baseY, idx }) => {
+        mesh.rotation.y = t * (0.5 + idx * 0.08);
+        mesh.position.y = baseY + Math.sin(t * 1.4 + idx * 1.2) * 0.028;
+      });
+    }
+    if (engine.anim26_sparks) {
+      engine.anim26_sparks.forEach(({ mesh, speed, phase, baseY }) => {
+        const u = (t * speed + phase) % 1.0;
+        mesh.position.y = baseY + u * 1.25;
+        mesh.rotation.y = t * 1.4 + phase;
+        mesh.scale.setScalar(Math.sin(u * Math.PI) * 1.15);
+      });
+    }
+    if (engine.anim26_tomeStar) {
+      engine.anim26_tomeStar.rotation.y = t * 0.9;
+      engine.anim26_tomeStar.position.y = engine.anim26_tomeStarBaseY + Math.sin(t * 2.0) * 0.026;
     }
     if (engine.anim26_figs) {
       // Coro de gratitud: cada David alterna reverencia respetuosa y saludo alegre con personalidad propia
@@ -2362,13 +2388,31 @@ window.Presentation3D_Objects["anim_27"] = {
     engine.anim27_evalHand = evalDavidHandLocal;
 
     cast27.forEach((actor) => {
-      const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.15, 0.18, 0.06, 28),
-        engine.marbleMat(0xf6f2ea, 0.42)
+      const pedGrp = new THREE.Group();
+      pedGrp.position.set(actor.x, -1.0085, actor.z);
+      const pedBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.155, 0.18, 0.048, 28),
+        engine.graniteMat(0x1e293b, 0.50, 0.16)
       );
-      ped.position.set(actor.x, -1.0085, actor.z);
-      ped.receiveShadow = true;
-      g.add(ped);
+      pedBase.position.y = -0.006;
+      pedBase.castShadow = true;
+      pedBase.receiveShadow = true;
+      pedGrp.add(pedBase);
+      const pedTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.146, 0.152, 0.012, 28),
+        engine.marbleMat(0xf6f2ea, 0.48)
+      );
+      pedTop.position.y = 0.024;
+      pedTop.receiveShadow = true;
+      pedGrp.add(pedTop);
+      const pedRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.156, 0.007, 10, 32),
+        engine.brassMat(actor.col)
+      );
+      pedRim.rotation.x = Math.PI / 2;
+      pedRim.position.y = 0.018;
+      pedGrp.add(pedRim);
+      g.add(pedGrp);
 
       const fig = engine.createClassicalFigure({
         scale: actor.scale,
